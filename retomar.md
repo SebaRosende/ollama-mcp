@@ -92,5 +92,7 @@ Respuestas del usuario, ya pasadas al SPEC:
 - 2026-12-14: aceptado el plan de 10 días (está en el SPEC, 7 bis). Mínimo de **200 etiquetas** (objetivo 300). La re-etiqueta de consistencia se hace **2 días** después. Orden de recorte: AutoGluon y después Olavarría ("vamos a llegar").
 - 2026-12-14: el usuario propone **evaluar Amazon Bedrock** (tiene créditos de AWS, región sa-east-1). Choca con la regla "solo Gemini o Groq" de AGENTS.md. **Pendiente de decidir** (ver la respuesta).
 
+- 2026-12-14: el usuario también tiene una **API key de OpenAI con 5 USD**. Proveedores posibles: Gemini (gratis), Groq (gratis), Bedrock (créditos de AWS) y OpenAI (5 USD). Hay que elegir generador y revisor. **Pendiente.**
+
 ## Próximo paso
 Decidir lo de Bedrock y arrancar la Fase 3.
