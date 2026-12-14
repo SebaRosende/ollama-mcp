@@ -176,3 +176,5 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Prueba real del hub con `curl`: OpenRouter aceptó la lista y `route=fallback`, respondió con `meta/muse-ember-1.1:free` y devolvió respuesta. Se usaron 16 tokens máximos; terminó por límite de salida, no por error de routing.
 - Prueba end-to-end del agente con `PROVEEDOR_GEN=openrouter`: ejecutó tools MCP, pausó antes de `registrar_trivia`, se reanudó el mismo `thread_id` con `approve` y guardó una trivia `pendiente` con proveedor `openrouter` y modelo `meta/muse-ember-1.1:free`.
 - La cola principal de la UI incluye también `pendiente`, para poder etiquetar trivias cuando el revisor OpenAI no tiene saldo; no se asignan etiquetas automáticamente.
+- Se corrigió la orquestación de generación: ante un fallo antes de guardar, recorre proveedores únicos en orden `PROVEEDOR_GEN → PROVEEDOR_RESPALDO → openrouter`; si ya hay registros del lote, detiene el reintento para evitar duplicados.
+- Validación después del cambio: compilación correcta y **82 tests pasan**.

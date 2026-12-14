@@ -97,30 +97,36 @@ async def correr(n, semilla, ruta_db=None):
     )
     inicio = time.monotonic()
     async with abrir_checkpointer() as checkpointer:
-        agente, _cliente = await crear_agente(
-            ruta_db, lote_id, checkpointer=checkpointer
-        )
-        try:
-            resultado = await ejecutar_con_progreso(
-                agente, pedido, 40 + 25 * len(temas), inicio, thread_id=lote_id
-            )
-        except Exception as error:
-            conn = db.conectar(ruta_db)
-            registros_lote = [t for t in db.listar_trivias(conn) if t["lote_id"] == lote_id]
-            conn.close()
-            if registros_lote:
-                raise
-            print(
-                f"Gemini falló antes de guardar ({type(error).__name__}); "
-                f"reintentando el lote con {config.PROVEEDOR_RESPALDO}.",
-                flush=True,
-            )
-            agente, _cliente = await crear_agente(
-                ruta_db, lote_id, proveedor=config.PROVEEDOR_RESPALDO, checkpointer=checkpointer
-            )
-            resultado = await ejecutar_con_progreso(
-                agente, pedido, 40 + 25 * len(temas), inicio, thread_id=lote_id
-            )
+        proveedores = []
+        for proveedor in (config.PROVEEDOR_GEN, config.PROVEEDOR_RESPALDO, "openrouter"):
+            if proveedor not in proveedores:
+                proveedores.append(proveedor)
+        resultado = None
+        ultimo_error = None
+        for proveedor in proveedores:
+            try:
+                print(f"Intentando proveedor {proveedor}...", flush=True)
+                agente, _cliente = await crear_agente(
+                    ruta_db, lote_id, proveedor=proveedor, checkpointer=checkpointer
+                )
+                resultado = await ejecutar_con_progreso(
+                    agente, pedido, 40 + 25 * len(temas), inicio, thread_id=lote_id
+                )
+                break
+            except Exception as error:
+                ultimo_error = error
+                conn = db.conectar(ruta_db)
+                registros_lote = [t for t in db.listar_trivias(conn) if t["lote_id"] == lote_id]
+                conn.close()
+                if registros_lote:
+                    raise
+                print(
+                    f"Proveedor {proveedor} falló ({type(error).__name__}); "
+                    "pasando al siguiente.",
+                    flush=True,
+                )
+        if resultado is None:
+            raise RuntimeError("Fallaron todos los proveedores de generación") from ultimo_error
     segundos = time.monotonic() - inicio
 
     conn = db.conectar(ruta_db)
