@@ -35,9 +35,14 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
   4. Alcance: **todos los deportes, foco en Argentina**, incluidos los referentes argentinos afuera (Messi, por ejemplo). El público son **deportistas y personas afines al deporte, no hinchas**.
 - Todo esto quedó en el SPEC: sección 4.5 (clasificador), alcance temático en la 3 y nueva Fase 5 "Clasificador" (las fases siguientes se corrieron a 6 y 7).
 
+- 2026-12-14, otra tanda de respuestas:
+  1. El usuario quiere etiquetar con los **botones de la UI que ya tiene** (`web/` + `scripts/revisar_trivias.py`: Aprobada / A revisión / Eliminar) y sumarle el clasificador. Choca con dos reglas: no modificar `web/` ni `scripts/` (son baseline) y "sin UI nueva". Le propuse opciones y está pendiente que elija.
+  2. **Gemini genera, Groq revisa.**
+  3. Las claves ya están en `.env`.
+  4. **Todavía no codear.**
+
 ## Preguntas abiertas
-- Proveedor del agente principal y del revisor (Gemini / Groq).
-- Si "con un botón" significa un botón de verdad en una web, choca con "sin UI nueva" del SPEC. Por ahora son opciones numeradas en consola.
+- Cómo se integra la UI (ver la respuesta 1 de arriba).
 - Confirmar con el profesor el formato y la fecha de entrega.
 
 ## Próximo paso
