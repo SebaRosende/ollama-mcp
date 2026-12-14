@@ -47,8 +47,14 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
   3. Se **reemplazan** los botones viejos por **Publicar / No publicar + motivo**.
   - En el SPEC quedó la nueva sección 4.6 (UI de revisión) y se ajustaron la 4.5 y la Fase 4.
 
-## Preguntas abiertas
-- `interrupt_on` con la UI: ¿el agente pausa y la UI lo reanuda, o el agente guarda como pendiente y no se usa `interrupt_on`?
+- 2026-12-14: **opción A para `interrupt_on`.** El agente pausa antes de `guardar_trivia` y la UI lo reanuda con la decisión humana. El usuario pidió **resolver definiciones antes de codear**.
+- Aclaración: `interrupt_on` no impide que la trivia se guarde. **Toda trivia se guarda** (regla de AGENTS.md). Lo que impide es que quede **publicable** sin el visto bueno humano, y registra cada decisión (sí/no + motivo) para medir la tasa de aprobación humana y entrenar el clasificador.
+
+## Preguntas abiertas (definiciones antes de codear)
+1. ¿Las trivias que rechazan los validadores o el revisor también pasan por la UI, o se guardan rechazadas sin revisión humana?
+2. ¿La UI muestra el veredicto del revisor y la predicción del clasificador antes de decidir, o recién después (para no sesgar las etiquetas)?
+3. ¿Tamaño del lote por corrida?
+4. ¿Se puede editar la trivia en la UI o solo aprobar/rechazar?
 - Confirmar con el profesor el formato y la fecha de entrega.
 
 ## Próximo paso
