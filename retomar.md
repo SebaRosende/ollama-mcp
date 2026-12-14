@@ -101,6 +101,8 @@ Respuestas del usuario, ya pasadas al SPEC:
 ## Avance de la Fase 3
 - [x] 2026-12-14: **migración a SQLite.** `almacen/db.py` (tablas trivias, etiquetas y temas; esquema portable a Postgres; export `.jsonl`). Adaptados migrar_baseline, evaluar y duplicados. `pytest`: 70 pasan. Corrí la migración real: 70 trivias, la tabla de filtros dio igual que antes. `datos/*.db` está en `.gitignore`.
 - [x] 2026-12-14: `datos/temas.csv` con 124 temas (47 de fútbol, 13 de básquet, 9 de tenis y el resto de otros 19 deportes; 81 deportistas). Se importa a la base sin errores. **Falta que el usuario lo corrija.**
+  - El usuario vio demasiado fútbol: lo bajé de 47 a 27 (21 %). Ahora son 130 temas de 32 deportes (sumé tenis adaptado, sóftbol, futsal, BMX, esgrima, canotaje, hockey sobre patines y otros).
+- 2026-12-14: **regla de git:** commit siempre; **push solo con autorización del usuario** (está en AGENTS.md).
 - [ ] Agente mínimo con Gemini (verificar versiones de deepagents y el modelo).
 
 ## Próximo paso

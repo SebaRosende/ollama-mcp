@@ -8,33 +8,20 @@ Javier Zanetti,fútbol,deportista,exterior,2
 Juan Román Riquelme,fútbol,deportista,local,2
 Ángel Di María,fútbol,deportista,exterior,2
 Emiliano Martínez,fútbol,deportista,exterior,2
-Julián Álvarez,fútbol,deportista,exterior,2
-Sergio Agüero,fútbol,deportista,exterior,2
-Carlos Tevez,fútbol,deportista,local,3
-Daniel Passarella,fútbol,deportista,local,3
-Ubaldo Fillol,fútbol,deportista,local,3
 Lionel Scaloni,fútbol,deportista,exterior,2
 César Luis Menotti,fútbol,deportista,local,2
-Carlos Bilardo,fútbol,deportista,local,2
 Marcelo Bielsa,fútbol,deportista,exterior,2
-Diego Simeone,fútbol,deportista,exterior,2
 Selección de fútbol de Argentina,fútbol,seleccion,local,1
 Copa Mundial de Fútbol de 1978,fútbol,torneo,local,1
 Copa Mundial de Fútbol de 1986,fútbol,torneo,local,1
 Copa Mundial de Fútbol de 2022,fútbol,torneo,local,1
-Copa América 2021,fútbol,torneo,local,2
 Club Atlético Boca Juniors,fútbol,club,local,1
 Club Atlético River Plate,fútbol,club,local,1
 Club Atlético Independiente,fútbol,club,local,2
 Racing Club,fútbol,club,local,2
 Club Atlético San Lorenzo de Almagro,fútbol,club,local,2
 Club Estudiantes de La Plata,fútbol,club,local,2
-Club Atlético Vélez Sarsfield,fútbol,club,local,3
-Club Atlético Newell's Old Boys,fútbol,club,local,3
-Club Atlético Rosario Central,fútbol,club,local,3
-Club Atlético Talleres,fútbol,club,local,3
 Copa Libertadores de América,fútbol,torneo,local,2
-Primera División de Argentina,fútbol,torneo,local,2
 Selección femenina de fútbol de Argentina,fútbol,seleccion,local,3
 Estefanía Banini,fútbol,deportista,exterior,3
 Emanuel Ginóbili,básquet,deportista,exterior,1
@@ -108,14 +95,7 @@ Sebastián Crismanich,taekwondo,deportista,exterior,2
 Carlos Espínola,windsurf,deportista,exterior,2
 Gabriel Deck,básquet,deportista,exterior,3
 Juan Ignacio Sánchez,básquet,deportista,exterior,3
-Martín Palermo,fútbol,deportista,local,2
-Ariel Ortega,fútbol,deportista,local,3
 Omar Sívori,fútbol,deportista,exterior,2
-José Manuel Moreno,fútbol,deportista,local,3
-Pedro Dellacha,fútbol,deportista,local,3
-Javier Mascherano,fútbol,deportista,exterior,2
-Hernán Crespo,fútbol,deportista,exterior,2
-Clásico de Avellaneda,fútbol,torneo,local,3
 Superclásico del fútbol argentino,fútbol,torneo,local,1
 Juegos Panamericanos de 1951,multideporte,torneo,local,2
 Juegos Olímpicos de la Juventud de 2018,multideporte,torneo,local,2
@@ -123,3 +103,29 @@ Medallero de Argentina en los Juegos Olímpicos,multideporte,torneo,exterior,2
 Gran Premio de Argentina,automovilismo,torneo,local,3
 Maratón de Buenos Aires,atletismo,torneo,local,3
 Federico Molinari,gimnasia,deportista,exterior,3
+Diego Schwartzman,tenis,deportista,exterior,2
+Nadia Podoroska,tenis,deportista,exterior,3
+Gustavo Fernández (tenista),tenis adaptado,deportista,exterior,2
+Selección femenina de voleibol de Argentina,vóley,seleccion,local,2
+Luciano De Cecco,vóley,deportista,exterior,3
+Ana Gallay,vóley de playa,deportista,exterior,3
+Selección de rugby 7 de Argentina,rugby,seleccion,local,1
+Marcos Moneta,rugby,deportista,exterior,3
+Juan Martín Hernández,rugby,deportista,exterior,2
+Carla Rebecchi,hockey,deportista,exterior,3
+Gonzalo Peillat,hockey,deportista,exterior,3
+Selección de hockey sobre patines de Argentina,hockey sobre patines,seleccion,local,2
+Eduardo Romero,golf,deportista,exterior,3
+José Froilán González,automovilismo,deportista,exterior,2
+Kevin Benavides,motociclismo,deportista,exterior,2
+Marcos Patronelli,cuatriciclos,deportista,exterior,3
+Víctor Galíndez,boxeo,deportista,exterior,3
+Juan Carlos Zabala,atletismo,deportista,exterior,2
+Noemí Simonetto,atletismo,deportista,exterior,3
+Belén Casetta,atletismo,deportista,exterior,3
+María Belén Pérez Maurice,esgrima,deportista,exterior,3
+José Torres Gil,BMX,deportista,exterior,2
+Agustín Vernice,canotaje,deportista,exterior,3
+Selección de sóftbol de Argentina,sóftbol,seleccion,local,2
+Selección de fútbol sala de Argentina,futsal,seleccion,local,2
+Maximiliano Richeze,ciclismo,deportista,exterior,3
