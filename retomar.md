@@ -103,7 +103,28 @@ Respuestas del usuario, ya pasadas al SPEC:
 - [x] 2026-12-14: `datos/temas.csv` con 124 temas (47 de fútbol, 13 de básquet, 9 de tenis y el resto de otros 19 deportes; 81 deportistas). Se importa a la base sin errores. **Falta que el usuario lo corrija.**
   - El usuario vio demasiado fútbol: lo bajé de 47 a 27 (21 %). Ahora son 130 temas de 32 deportes (sumé tenis adaptado, sóftbol, futsal, BMX, esgrima, canotaje, hockey sobre patines y otros).
 - 2026-12-14: **regla de git:** commit siempre; **push solo con autorización del usuario** (está en AGENTS.md).
-- [ ] Agente mínimo con Gemini (verificar versiones de deepagents y el modelo).
+- [x] 2026-12-14: **código del agente mínimo** (commit 9751c88, sin push):
+  - `agente/agente.py`: `create_deep_agent` con las tools del MCP, `registrar_trivia` y la skill montada de solo lectura en `/skills/`.
+  - `agente/tools.py`: `registrar_trivia` valida, mezcla y guarda siempre en la base (`pendiente` o `rechazada` con motivo).
+  - `agente/generar.py`: `python -m agente.generar --n 5 --semilla 1`. Elige temas balanceados por deporte.
+  - MCP: `obtener_articulo` ahora acota el texto (`max_caracteres`, 15000 por defecto) para no agotar la cuota.
+  - `reglas.md` de la skill, actualizado al alcance deportivo argentino y al tono neutro.
+  - Versiones instaladas (sin conflictos con `pip --dry-run`): deepagents 0.7.50, langchain-google-genai 4.6.0, langchain-openai 1.8.10, langchain-groq 1.2.1, langgraph-checkpoint-sqlite 3.2.0. **Todavía no están fijadas en `requirements.txt`.**
+  - `pytest`: 77 pasan.
+- [ ] **Corrida real: todavía no funcionó de punta a punta.**
+  - Con `gemini-3.5-flash`: error 503 (demanda alta) al primer llamado. No guardó nada.
+  - Prueba de modelos (14:20): responden `gemini-3.7-flash` y `gemini-3.5-flash-lite`; dan 503 `3.5`, `3.6` y `3.8-flash`; `2.5-flash` ya no existe (404).
+  - Corrida con `MODELO_GEN=gemini-3.7-flash`: en 9 minutos no obtuvo ningún artículo ni guardó nada. No se veía el progreso (salida con buffer), así que la corté. **No se sabe si estaba reintentando 503 o trabada.**
+  - Modelo de OpenAI para el revisor (Fase 4): están disponibles `gpt-5.4-mini` y `gpt-5.4-nano`. Falta verificar el precio.
+
+## Pasos a seguir (en orden)
+1. Mostrar el progreso en `agente/generar.py` (usar `astream` e imprimir cada llamada a una tool) y bajar `max_retries` / poner timeout en `config.modelo_generador()`, para ver dónde se traba. El usuario rechazó hacer este cambio en ese momento: **preguntarle antes de seguir.**
+2. Correr de nuevo el lote de 5 con `gemini-3.7-flash` (o con `gemini-3.5-flash-lite`). Criterio de la Fase 3: 5 trivias válidas (`pendiente`).
+3. Si Gemini sigue con 503: usar Groq de respaldo para generar (está en `.env`).
+4. Fijar las versiones nuevas en `requirements.txt` y limpiar lo viejo (`streamlit`, etc.). Crear `.env.example` con `OPENAI_API_KEY`.
+5. Actualizar `MODELO_GEN` por defecto en `agente/config.py` según lo que funcione.
+6. Fase 4: revisor (OpenAI mini), `interrupt_on` con checkpointer SQLite, y la UI (`web/` + `scripts/revisar_trivias.py`) con Publicar / No publicar + motivo.
+7. Pendientes del usuario: revisar `datos/temas.csv` (130 temas, 27 de fútbol); confirmar con el profesor; autorizar el push (hay commits locales sin subir).
 
 ## Próximo paso
 Fase 3: migrar a SQLite, armar `temas.csv` y el agente mínimo con Gemini.
