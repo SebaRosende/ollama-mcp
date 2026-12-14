@@ -166,3 +166,7 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Agregado `clasificador/features.py` con rasgos deterministas: longitudes, solapamiento pregunta/evidencia, similitud de distractores, veredictos de código/revisor y deporte.
 - Agregados tests unitarios de features. Validación total: **82 tests pasan**.
 - Todavía no se puede entrenar: faltan las etiquetas humanas mínimas y nuevas trivias del agente.
+
+## Prueba OpenAI de bajo costo (2026-12-14)
+- Se probó `/v1/responses` con `gpt-4.1-mini`, prompt mínimo y `max_output_tokens=16`, usando la clave de `.env` sin imprimirla.
+- El request llegó correctamente a OpenAI, pero respondió `insufficient_quota / credit_balance_exhausted`: no quedan créditos para completar llamadas.
