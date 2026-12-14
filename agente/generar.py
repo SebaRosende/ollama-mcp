@@ -81,7 +81,12 @@ async def correr(n, semilla, ruta_db=None):
         raise SystemExit("No quedan temas sin usar en datos/temas.csv")
 
     lote_id = datetime.now(timezone.utc).strftime("lote-%Y%m%d-%H%M%S")
-    print(f"{lote_id} · modelo {config.MODELO_GEN} · {len(temas)} temas:")
+    modelo_mostrado = {
+        "gemini": config.MODELO_GEN,
+        "groq": config.MODELO_RESPALDO,
+        "openrouter": config.MODELO_OPENROUTER,
+    }.get(config.PROVEEDOR_GEN, config.MODELO_GEN)
+    print(f"{lote_id} · proveedor {config.PROVEEDOR_GEN} · modelo {modelo_mostrado} · {len(temas)} temas:")
     for t in temas:
         print(f"  [{t['id']}] {t['tema']} ({t['deporte']})")
 
