@@ -29,6 +29,14 @@ PROVEEDOR_RESPALDO = os.getenv("PROVEEDOR_RESPALDO", "groq")
 MODELO_GEN = os.getenv("MODELO_GEN", "gemini-3.7-flash")
 MODELO_RESPALDO = os.getenv("MODELO_RESPALDO", "openai/gpt-oss-120b")
 MODELO_OPENROUTER = os.getenv("MODELO_OPENROUTER", "meta/muse-ember-1.1:free")
+MODELOS_OPENROUTER = tuple(
+    modelo.strip()
+    for modelo in os.getenv(
+        "MODELOS_OPENROUTER",
+        "meta/muse-ember-1.1:free,liquid/lfm-3-1.7b:free,nvidia/nemotron-3.5-super-vl:free",
+    ).split(",")
+    if modelo.strip()
+)
 MODELO_REV = os.getenv("MODELO_REV", "gpt-5.4-mini")
 REINTENTOS_GEN = int(os.getenv("REINTENTOS_GEN", "2"))
 TIMEOUT_GEN = float(os.getenv("TIMEOUT_GEN", "90"))
@@ -67,6 +75,10 @@ def modelo_generador(proveedor=PROVEEDOR_GEN):
             base_url="https://openrouter.ai/api/v1",
             max_retries=REINTENTOS_GEN,
             timeout=TIMEOUT_GEN,
+            extra_body={
+                "models": list(MODELOS_OPENROUTER),
+                "route": "fallback",
+            },
         )
 
     from langchain_google_genai import ChatGoogleGenerativeAI
