@@ -24,7 +24,9 @@ Usuario ──► Agente principal (DeepAgents, orquestador)
 ```
 **Alcance temático:** todos los deportes, con foco en Argentina, e incluye a los referentes argentinos que compiten afuera (por ejemplo, Messi). El público es deportistas y personas afines al deporte, no hinchas. El destino final es una app deportiva.
 
-**Selección de artículos:** una lista semilla curada en `datos/temas.csv` (100 a 150 temas: deportistas, clubes, torneos y selecciones argentinas de todos los deportes, más los referentes que compiten afuera). La arma el agente de código y la corrige el usuario. El agente recibe un tema de la lista y busca el artículo por MCP; no busca libremente.
+**Selección de artículos:** una lista semilla curada en `datos/temas.csv` (100 a 150 temas: deportistas, clubes, torneos y selecciones argentinas de todos los deportes, más los referentes que compiten afuera). La arma el agente de código y la corrige el usuario. El agente recibe un tema de la lista y busca el artículo por MCP; no busca libremente. Columnas: `tema, deporte, tipo (deportista|club|torneo|seleccion), ambito (local|exterior), prioridad`. Los lotes se balancean por deporte.
+
+**Tono:** español **neutro e impersonal** ("¿Quién…?", sin voseo).
 
 Flujo por trivia: elegir tema → buscar y leer artículo (MCP) → generar candidata → validar por código → revisor la critica → si pasa, pedir aprobación y guardar; si no, guardar como **rechazada con motivo**.
 
@@ -142,8 +144,16 @@ trivia-wikipedia/
 6. **Evaluación y reporte:** correr ambos brazos, `evaluar.py`, informe (`docs/informe.md`) **simple**, con resultados, límites y amenazas a la validez, sin revisión de literatura.
 7. **Entrega:** **reescribir el README** al terminar el TP, con instalación, `.env.example`, comandos, y qué se ejecutó y qué no.
 
+## 7 bis. Calendario
+**Entrega: 24/12/2026.** Lo más lento es juntar las etiquetas humanas, así que se prioriza tener el agente y la UI andando cuanto antes.
+
 ## 8. Fuera de alcance
 Ollama/modelos locales, UI nuevas aparte de la adaptación de `web/` (4.6), fine-tuning, uso de la API REST de Wikipedia desde el agente, despliegue.
+
+### Notas para la app (después del TP, no se implementan ahora)
+- **Objetivo de la app:** automatizar lo más posible (búsqueda de datos, pregunta, respuestas, dificultad), con una revisión humana final. El clasificador funcionaría como prefiltro antes de esa revisión. La dificultad se sigue guardando (`dificultad_llm`, `dificultad_revisor`) aunque el TP no la evalúe.
+- **Licencia:** el texto de Wikipedia es CC BY-SA. La app debe atribuir la fuente (link al artículo y a la revisión, que ya se guardan) y revisar en sus políticas el "compartir igual" de las trivias derivadas.
+- **Plan de Gemini:** en el plan gratuito Google puede usar los datos enviados y la cuota es baja. Para producción conviene el plan pago.
 
 ## 9. Riesgos y preguntas abiertas
 - Límites gratuitos de Gemini/Groq (429): reintentos con backoff y reanudación; guardar progreso.

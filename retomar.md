@@ -81,8 +81,13 @@ Respuestas del usuario, ya pasadas al SPEC:
   4. Columnas de `temas.csv` y lista de deportes.
   5. Plan gratuito de Gemini: uso de los datos y cuota.
 
-## Pendiente con el profesor
-- Formato y fecha de entrega.
+- 2026-12-14, respuestas al repaso:
+  1. Para la app, la idea es automatizar lo más posible (datos, pregunta, respuestas, dificultad), con una revisión humana al final. El clasificador sería un prefiltro.
+  2. La licencia CC BY-SA va en las políticas de la app. Anotado en el SPEC (Notas para la app).
+  3. Tono **neutro**.
+  4. Columnas de `temas.csv` aceptadas.
+  5. Plan pago de Gemini para la app: anotado. **Ahora, foco en el TP.**
+  6. **ENTREGA: 24/12/2026.** Quedan 10 días.
 
 ## Próximo paso
-Cerrar este repaso y pasar a la Fase 3: migrar a SQLite y armar `temas.csv`.
+Acordar el plan de 10 días y arrancar la Fase 3: migrar a SQLite, armar `temas.csv` y el agente mínimo.
