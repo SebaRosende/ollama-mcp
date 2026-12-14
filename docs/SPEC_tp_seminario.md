@@ -88,7 +88,10 @@ Campos de la revisión humana (ver 4.5): `publicable_humano` (bool), `motivo_hum
 - Lee y escribe `datos/trivias.jsonl` (ya no `datos/resultados_trivia.json`).
 - Los botones Aprobada / A revisión / Eliminar se **reemplazan** por **Publicar** / **No publicar**. "No publicar" despliega los 8 motivos de 4.5 como botones, más un comentario opcional.
 - Guarda `publicable_humano`, `motivo_humano`, `comentario_humano` y `revisado_en`.
-- Muestra la predicción del clasificador (sí/no, motivo, probabilidad) cuando exista.
+- Muestra la predicción del clasificador (sí/no, motivo, probabilidad) cuando exista, **recién después** de que el humano decide. Lo mismo con el veredicto del revisor, para no sesgar la etiqueta.
+- **No se edita** la trivia en la UI: solo Publicar / No publicar. Para un arreglo menor se marca "No publicar" con motivo `redaccion` y un comentario.
+- **Lotes de 10 trivias.** El agente pausa con `interrupt_on` antes de `guardar_trivia` y la UI reanuda con la decisión (checkpointer de LangGraph).
+- **Qué llega a la UI:** las que pasan el código y el revisor van a la cola principal. Las que **rechaza el revisor** van a una sección aparte, "Rechazadas por el revisor". Las que **rechaza el código** solo se guardan (estado `rechazada` + motivo) y no se muestran.
 
 ## 5. Evaluación (parte de datos del TP)
 Definir **hipótesis y métricas antes de correr** (pre-registro en `docs/preregistro.md`).

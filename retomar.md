@@ -50,7 +50,14 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - 2026-12-14: **opción A para `interrupt_on`.** El agente pausa antes de `guardar_trivia` y la UI lo reanuda con la decisión humana. El usuario pidió **resolver definiciones antes de codear**.
 - Aclaración: `interrupt_on` no impide que la trivia se guarde. **Toda trivia se guarda** (regla de AGENTS.md). Lo que impide es que quede **publicable** sin el visto bueno humano, y registra cada decisión (sí/no + motivo) para medir la tasa de aprobación humana y entrenar el clasificador.
 
-## Preguntas abiertas (definiciones antes de codear)
+- 2026-12-14, definiciones respondidas:
+  1. A la UI llegan también las **rechazadas por el revisor**, en una **sección aparte**. Las que rechaza el código solo se registran. Pendiente: si las del revisor se revisan a mano o quedan como registro.
+  2. El veredicto del revisor y la predicción del clasificador se muestran **después** de que el humano decide.
+  3. Lotes de **10**.
+  4. **No se edita** en la UI. Un arreglo menor se marca como "No publicar" con motivo `redaccion` y un comentario.
+  - Pasado al SPEC 4.6.
+
+## Preguntas abiertas (definiciones antes de codear) — viejas, ya respondidas arriba
 1. ¿Las trivias que rechazan los validadores o el revisor también pasan por la UI, o se guardan rechazadas sin revisión humana?
 2. ¿La UI muestra el veredicto del revisor y la predicción del clasificador antes de decidir, o recién después (para no sesgar las etiquetas)?
 3. ¿Tamaño del lote por corrida?
