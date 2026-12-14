@@ -24,10 +24,11 @@ for carpeta in (SKILL_SCRIPTS, ROOT):
         sys.path.insert(0, str(carpeta))
 
 # Modelos verificados el 2026-12-14 contra los listados de cada API.
-PROVEEDOR_GEN = "gemini"
+PROVEEDOR_GEN = os.getenv("PROVEEDOR_GEN", "gemini")
+PROVEEDOR_RESPALDO = os.getenv("PROVEEDOR_RESPALDO", "groq")
 MODELO_GEN = os.getenv("MODELO_GEN", "gemini-3.7-flash")
 MODELO_RESPALDO = os.getenv("MODELO_RESPALDO", "openai/gpt-oss-120b")
-MODELO_OPENROUTER = os.getenv("MODELO_OPENROUTER", "openai/gpt-4.1-mini")
+MODELO_OPENROUTER = os.getenv("MODELO_OPENROUTER", "meta/muse-ember-1.1:free")
 MODELO_REV = os.getenv("MODELO_REV", "gpt-5.4-mini")
 REINTENTOS_GEN = int(os.getenv("REINTENTOS_GEN", "2"))
 TIMEOUT_GEN = float(os.getenv("TIMEOUT_GEN", "90"))

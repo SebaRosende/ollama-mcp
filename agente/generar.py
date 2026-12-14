@@ -107,11 +107,11 @@ async def correr(n, semilla, ruta_db=None):
                 raise
             print(
                 f"Gemini falló antes de guardar ({type(error).__name__}); "
-                f"reintentando el lote con Groq ({config.MODELO_RESPALDO}).",
+                f"reintentando el lote con {config.PROVEEDOR_RESPALDO}.",
                 flush=True,
             )
             agente, _cliente = await crear_agente(
-                ruta_db, lote_id, proveedor="groq", checkpointer=checkpointer
+                ruta_db, lote_id, proveedor=config.PROVEEDOR_RESPALDO, checkpointer=checkpointer
             )
             resultado = await ejecutar_con_progreso(
                 agente, pedido, 40 + 25 * len(temas), inicio, thread_id=lote_id

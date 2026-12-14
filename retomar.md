@@ -171,3 +171,4 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Se probó `/v1/responses` con `gpt-4.1-mini`, prompt mínimo y `max_output_tokens=16`, usando la clave de `.env` sin imprimirla.
 - El request llegó correctamente a OpenAI, pero respondió `insufficient_quota / credit_balance_exhausted`: no quedan créditos para completar llamadas.
 - Se agregó `OPENROUTER_API_KEY` (presente en la línea 4 de `.env`) al `.env.example` y soporte opcional en `config.modelo_generador("openrouter")`, usando el endpoint compatible de OpenRouter. El modelo queda configurable con `MODELO_OPENROUTER`; no se activa automáticamente hasta verificar el modelo elegido.
+- Verificación del hub: `meta/muse-ember-1.1:free` respondió por OpenRouter; el catálogo lo marca compatible con tools y structured outputs. El flujo ahora permite `PROVEEDOR_GEN` y `PROVEEDOR_RESPALDO` (`gemini`, `groq` u `openrouter`), con defaults `gemini` y `groq` para conservar el SPEC.

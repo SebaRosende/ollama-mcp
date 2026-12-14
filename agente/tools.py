@@ -43,7 +43,7 @@ def _motivo(veredicto, duplicado):
     return "; ".join(motivos) or None
 
 
-def evaluar_y_guardar(conn, trivia, archivo, tema_id=None, lote_id=None, origen="agente"):
+def evaluar_y_guardar(conn, trivia, archivo, tema_id=None, lote_id=None, origen="agente", proveedor_gen=None):
     """Lógica de registrar_trivia, sin LLM (testeable). Devuelve un resumen."""
     articulo = leer_articulo(archivo)
     if not isinstance(trivia, dict):
@@ -84,8 +84,11 @@ def evaluar_y_guardar(conn, trivia, archivo, tema_id=None, lote_id=None, origen=
         "correcta_idx": trivia.get("correcta_idx") if pasa else (correctas[0] if len(correctas) == 1 else None),
         "evidencia": trivia.get("evidencia"),
         "explicacion": trivia.get("explicacion"),
-        "proveedor_gen": config.PROVEEDOR_GEN,
-        "modelo_gen": config.MODELO_GEN,
+        "proveedor_gen": proveedor_gen or config.PROVEEDOR_GEN,
+        "modelo_gen": {
+            "groq": config.MODELO_RESPALDO,
+            "openrouter": config.MODELO_OPENROUTER,
+        }.get(proveedor_gen or config.PROVEEDOR_GEN, config.MODELO_GEN),
         "veredicto_codigo": veredicto,
         # "pendiente" = pasó el código y espera revisor + decisión humana.
         "estado": "pendiente" if pasa else "rechazada",
@@ -102,7 +105,7 @@ def evaluar_y_guardar(conn, trivia, archivo, tema_id=None, lote_id=None, origen=
     }
 
 
-def crear_tools(ruta_db=None, lote_id=None):
+def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None):
     """Tools ligadas a una base y a un lote."""
 
     @tool
@@ -125,7 +128,10 @@ def crear_tools(ruta_db=None, lote_id=None):
             return json.dumps({"error": f"JSON inválido: {e}"}, ensure_ascii=False)
         conn = db.conectar(ruta_db)
         try:
-            resultado = evaluar_y_guardar(conn, trivia, archivo, tema_id, lote_id)
+            resultado = evaluar_y_guardar(
+                conn, trivia, archivo, tema_id, lote_id,
+                proveedor_gen=proveedor_gen,
+            )
         except ValueError as e:
             return json.dumps({"error": str(e)}, ensure_ascii=False)
         finally:
