@@ -51,18 +51,24 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - Aclaración: `interrupt_on` no impide que la trivia se guarde. **Toda trivia se guarda** (regla de AGENTS.md). Lo que impide es que quede **publicable** sin el visto bueno humano, y registra cada decisión (sí/no + motivo) para medir la tasa de aprobación humana y entrenar el clasificador.
 
 - 2026-12-14, definiciones respondidas:
-  1. A la UI llegan también las **rechazadas por el revisor**, en una **sección aparte**. Las que rechaza el código solo se registran. Pendiente: si las del revisor se revisan a mano o quedan como registro.
+  1. A la UI llegan también las **rechazadas por el revisor**, en una **sección aparte**. Las que rechaza el código solo se registran. Resuelto: la sección queda como **registro**, con botones opcionales, y el usuario revisa una **muestra al azar de ~30** para estimar cuánto falla el revisor.
   2. El veredicto del revisor y la predicción del clasificador se muestran **después** de que el humano decide.
   3. Lotes de **10**.
   4. **No se edita** en la UI. Un arreglo menor se marca como "No publicar" con motivo `redaccion` y un comentario.
   - Pasado al SPEC 4.6.
 
-## Preguntas abiertas (definiciones antes de codear) — viejas, ya respondidas arriba
-1. ¿Las trivias que rechazan los validadores o el revisor también pasan por la UI, o se guardan rechazadas sin revisión humana?
-2. ¿La UI muestra el veredicto del revisor y la predicción del clasificador antes de decidir, o recién después (para no sesgar las etiquetas)?
-3. ¿Tamaño del lote por corrida?
-4. ¿Se puede editar la trivia en la UI o solo aprobar/rechazar?
-- Confirmar con el profesor el formato y la fecha de entrega.
+## Revisión general de definiciones (en curso, 2026-12-14)
+El usuario pidió revisar las definiciones del proyecto en general antes de codear. Le pasé estas preguntas:
+1. Selección de artículos: ¿lista semilla curada o búsqueda libre del agente?
+2. Comparación con el baseline: el baseline es casi todo de Olavarría y el alcance nuevo es nacional.
+3. ¿Re-etiquetar las 68 trivias del baseline en la UI nueva?
+4. Fuga entre train y test: partir por artículo (GroupKFold).
+5. Dificultad: ¿se mantienen las métricas de Spearman y κ o se sacan?
+6. ¿Una segunda persona etiqueta una muestra (κ entre anotadores)?
+7. Hipótesis del pre-registro.
+
+## Pendiente con el profesor
+- Formato y fecha de entrega.
 
 ## Próximo paso
-Fase 3: agente mínimo con `create_deep_agent`.
+Cerrar la revisión general, pasarla al SPEC y recién ahí pasar a la Fase 3.
