@@ -24,6 +24,8 @@ Usuario ──► Agente principal (DeepAgents, orquestador)
 ```
 **Alcance temático:** todos los deportes, con foco en Argentina, e incluye a los referentes argentinos que compiten afuera (por ejemplo, Messi). El público es deportistas y personas afines al deporte, no hinchas. El destino final es una app deportiva.
 
+**Selección de artículos:** una lista semilla curada en `datos/temas.csv` (100 a 150 temas: deportistas, clubes, torneos y selecciones argentinas de todos los deportes, más los referentes que compiten afuera). La arma el agente de código y la corrige el usuario. El agente recibe un tema de la lista y busca el artículo por MCP; no busca libremente.
+
 Flujo por trivia: elegir tema → buscar y leer artículo (MCP) → generar candidata → validar por código → revisor la critica → si pasa, pedir aprobación y guardar; si no, guardar como **rechazada con motivo**.
 
 - Generador y revisor usan **proveedores distintos** (p. ej. generador Gemini, revisor Groq) para evitar que un modelo avale sus propios errores. Configurable por variables de entorno.
@@ -76,7 +78,7 @@ Campos de la revisión humana (ver 4.5): `publicable_humano` (bool), `motivo_hum
   6. `redaccion`: errores de redacción u ortografía.
   7. `fuera_de_alcance`: no es deportiva o no tiene relación con Argentina.
   8. `otro`: requiere comentario.
-- **Datos:** como mínimo **300 trivias etiquetadas**, con al menos 80 "no" (si faltan, se generan más). Una partición estratificada fija con semilla: 80 % para entrenar (con validación cruzada de 5 folds repetida) y 20 % de test, que se evalúa una sola vez al final.
+- **Datos:** como mínimo **300 trivias etiquetadas**, con al menos 80 "no" (si faltan, se generan más). Una partición estratificada fija con semilla y **agrupada por artículo**, para que las trivias de un mismo artículo no queden repartidas entre train y test: 80 % para entrenar (con validación cruzada de 5 folds repetida, también agrupada por artículo) y 20 % de test, que se evalúa una sola vez al final.
 - **Variables:** rasgos calculados por código (longitudes, solapamiento de la pregunta con la evidencia, similitud entre distractores, longitud del artículo, deporte, veredictos de los validadores y del revisor), más TF-IDF de la pregunta.
 - **Modelos:** una línea base trivial (la clase mayoritaria), el veredicto del revisor LLM tomado como clasificador, regresión logística y random forest. Si se puede instalar, AutoGluon con la misma partición y la misma métrica (conecta con la opción 1 del TP).
 - **Métrica principal:** F1 de la clase "no publicar" y PR-AUC, con IC por bootstrap. El motivo se reporta como matriz de confusión descriptiva, sin conclusiones si hay pocos casos por clase.
@@ -90,11 +92,17 @@ Campos de la revisión humana (ver 4.5): `publicable_humano` (bool), `motivo_hum
 - Guarda `publicable_humano`, `motivo_humano`, `comentario_humano` y `revisado_en`.
 - Muestra la predicción del clasificador (sí/no, motivo, probabilidad) cuando exista, **recién después** de que el humano decide. Lo mismo con el veredicto del revisor, para no sesgar la etiqueta.
 - **No se edita** la trivia en la UI: solo Publicar / No publicar. Para un arreglo menor se marca "No publicar" con motivo `redaccion` y un comentario.
-- **Lotes de 10 trivias.** El agente pausa con `interrupt_on` antes de `guardar_trivia` y la UI reanuda con la decisión (checkpointer de LangGraph).
+- **Lotes de 10 trivias.** El agente pausa con `interrupt_on` antes de `guardar_trivia` y la UI reanuda con la decisión (checkpointer de LangGraph en SQLite, para poder cerrar la UI y retomar el lote).
 - **Qué llega a la UI:** las que pasan el código y el revisor van a la cola principal. Las que **rechaza el revisor** van a una sección aparte, "Rechazadas por el revisor". Las que **rechaza el código** solo se guardan (estado `rechazada` + motivo) y no se muestran.
 
 ## 5. Evaluación (parte de datos del TP)
-Definir **hipótesis y métricas antes de correr** (pre-registro en `docs/preregistro.md`).
+Definir **hipótesis y métricas antes de correr** (pre-registro en `docs/preregistro.md`). Hipótesis acordadas:
+- **H1:** con el agente, la posición de la respuesta correcta es uniforme (χ² no significativo). En el baseline, el 79 % caía en la 2.ª opción.
+- **H2:** la tasa de aprobación humana del agente es igual o mayor que la del baseline, sobre los mismos artículos.
+- **H3:** el clasificador supera a la clase mayoritaria y al revisor LLM en F1 de la clase "no publicar".
+
+**Brazos:** el agente también genera sobre **los mismos artículos del baseline** (Olavarría), solo para la comparación baseline contra agente. El resto del trabajo usa el alcance nacional. Las 68 trivias del baseline se **re-etiquetan** en la UI con Publicar / No publicar, con el mismo criterio que las del agente, y esas etiquetas también cuentan para el clasificador.
+
 
 | Métrica | Baseline (70 trivias actuales) | Agente |
 |---|---|---|
@@ -102,10 +110,8 @@ Definir **hipótesis y métricas antes de correr** (pre-registro en `docs/prereg
 | Distribución de posición de la correcta (χ² contra uniforme) | 79 % en 2.ª posición | esperado ≈ 25 % cada una |
 | % con evidencia que sustenta la respuesta (muestra revisada a mano, n≥30) | medir | medir |
 | Tasa de rechazo y motivos | n/a | medir |
-| Dificultad vs proxy (Spearman: dificultad LLM vs longitud del artículo y/o vistas) | medir | medir |
-| Acuerdo generador–revisor en dificultad (κ) | n/a | medir |
 | Costo/latencia/429 por trivia aprobada | n/a | medir |
-| % aprobación humana en el panel | 50/70 revisadas | medir |
+| % aprobación humana en la UI (re-etiquetado) | medir | medir |
 
 Reglas: mismas semillas y mismos artículos para ambos brazos; reportar incertidumbre (IC) y n; no inferir de muestras chicas. Guardar resultados en `reportes/` con un script `evaluar.py` que regenere todas las tablas.
 
@@ -138,4 +144,4 @@ Ollama/modelos locales, UI nuevas aparte de la adaptación de `web/` (4.6), fine
 - Nombres de modelo y versiones de `deepagents`/`langchain-mcp-adapters` cambian: **verificar en la documentación vigente** antes de fijar `requirements.txt`; pinear versiones.
 - Confirmar con el profesor (Andrés Díaz Pace) la opción 4 con el clasificador propio (4.5) y cuánta evaluación esperan.
 - Llegar a 300 etiquetas humanas lleva tiempo y cuota de API: se generan en tandas y se guarda el progreso.
-- ¿Qué proxy de dificultad usamos si no hay acceso a vistas de Wikipedia? (por defecto: longitud del artículo).
+- Las métricas de dificultad (Spearman, κ) se sacaron del alcance (2026-12-14).

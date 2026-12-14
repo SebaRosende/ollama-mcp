@@ -57,18 +57,18 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
   4. **No se edita** en la UI. Un arreglo menor se marca como "No publicar" con motivo `redaccion` y un comentario.
   - Pasado al SPEC 4.6.
 
-## Revisión general de definiciones (en curso, 2026-12-14)
-El usuario pidió revisar las definiciones del proyecto en general antes de codear. Le pasé estas preguntas:
-1. Selección de artículos: ¿lista semilla curada o búsqueda libre del agente?
-2. Comparación con el baseline: el baseline es casi todo de Olavarría y el alcance nuevo es nacional.
-3. ¿Re-etiquetar las 68 trivias del baseline en la UI nueva?
-4. Fuga entre train y test: partir por artículo (GroupKFold).
-5. Dificultad: ¿se mantienen las métricas de Spearman y κ o se sacan?
-6. ¿Una segunda persona etiqueta una muestra (κ entre anotadores)?
-7. Hipótesis del pre-registro.
+## Revisión general de definiciones (2026-12-14)
+Respuestas del usuario, ya pasadas al SPEC:
+1. Lista semilla curada `datos/temas.csv` (100-150 temas). La armo yo y el usuario la corrige.
+2. El agente también genera sobre los artículos del baseline (Olavarría) para comparar ambos brazos; el resto usa el alcance nacional.
+3. Se re-etiquetan las 68 trivias del baseline en la UI.
+4. Se sacan las métricas de dificultad.
+5. No hay una segunda persona para etiquetar. El usuario preguntó si puede servir otro modelo (¿ChatGPT?) o un dataset público. **Pendiente**: le respondí que un LLM no reemplaza el acuerdo entre humanos y que no hay un dataset equivalente (ver la respuesta).
+6. Hipótesis H1-H3 aceptadas.
+- Decidido por mí: partición agrupada por artículo; checkpointer en SQLite; los nombres de modelo se verifican al codear; me ocupo de `.env.example` y de limpiar `requirements.txt`.
 
 ## Pendiente con el profesor
 - Formato y fecha de entrega.
 
 ## Próximo paso
-Cerrar la revisión general, pasarla al SPEC y recién ahí pasar a la Fase 3.
+Cerrar el punto 5 y pasar a la Fase 3.
