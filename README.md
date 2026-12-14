@@ -9,7 +9,11 @@ web/           panel de revisión (HTML/JS/CSS)
 datos/         resultados_trivia.json (trivias) y wikipedia/ (artículos, se regenera)
 experimentos/  pruebas sueltas (Gemini, Ollama)
 ollama/        Modelfile (qwen3:1.7b)
-docs/          spec_generacion_trivias.md (desactualizada)
+docs/          SPEC_tp_seminario.md (spec del TP), spec_generacion_trivias.md (desactualizada)
+skills/        trivia-quality: reglas + validadores (validar, mezclar, duplicados)
+evaluacion/    migrar_baseline.py, evaluar.py
+tests/         pytest
+reportes/      tablas generadas por evaluar.py
 ```
 
 ## Uso (siempre desde la raíz)
@@ -21,4 +25,11 @@ python scripts/generar_lote.py  # genera trivias
 python scripts/revisar_trivias.py   # panel web en http://127.0.0.1:8000
 streamlit run scripts/streamlit_app.py   # panel alternativo
 python scripts/ejecutar_objetivo.py      # recolecta + genera hasta TRIVIA_OBJETIVO (200)
+```
+
+## Evaluación (fase 1)
+```
+python evaluacion/migrar_baseline.py   # resultados_trivia.json -> datos/trivias.jsonl (sin tocar el original)
+python evaluacion/evaluar.py           # regenera reportes/tabla_filtros.md
+pytest
 ```

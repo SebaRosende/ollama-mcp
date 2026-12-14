@@ -2,3 +2,4 @@ streamlit>=1.40,<2
 google-genai
 groq
 requests
+pytest==9.2.0

@@ -9,3 +9,4 @@ datos/wikipedia/
 *.log
 *.tmp
 *.backup*
+.pytest_cache/
