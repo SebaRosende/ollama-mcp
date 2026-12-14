@@ -160,3 +160,9 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Pendiente: endpoint de la UI para listar la interrupción pendiente y reanudar el hilo con `Command(resume=...)`. La UI actual ya etiqueta trivias guardadas, pero todavía no reanuda un agente pausado.
 - Implementado `agente/reanudar.py` y `POST /api/lotes/{lote_id}/reanudar`; la UI tiene un campo para indicar el lote y reanudar el guardado con `approve`.
 - Validación adicional: `node --check web/app.js`, compilación Python y `pytest`: **80 pasan**.
+
+## Clasificador (preparación 2026-12-14)
+- La línea 5 de `.env` es un comentario (`# TRIVIA_MAX_ARTICULOS`), no una clave.
+- Agregado `clasificador/features.py` con rasgos deterministas: longitudes, solapamiento pregunta/evidencia, similitud de distractores, veredictos de código/revisor y deporte.
+- Agregados tests unitarios de features. Validación total: **82 tests pasan**.
+- Todavía no se puede entrenar: faltan las etiquetas humanas mínimas y nuevas trivias del agente.
