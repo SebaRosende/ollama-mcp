@@ -27,8 +27,11 @@ for carpeta in (SKILL_SCRIPTS, ROOT):
 PROVEEDOR_GEN = "gemini"
 MODELO_GEN = os.getenv("MODELO_GEN", "gemini-3.7-flash")
 MODELO_RESPALDO = os.getenv("MODELO_RESPALDO", "openai/gpt-oss-120b")
+MODELO_REV = os.getenv("MODELO_REV", "gpt-5.4-mini")
 REINTENTOS_GEN = int(os.getenv("REINTENTOS_GEN", "2"))
 TIMEOUT_GEN = float(os.getenv("TIMEOUT_GEN", "90"))
+REINTENTOS_REV = int(os.getenv("REINTENTOS_REV", "2"))
+TIMEOUT_REV = float(os.getenv("TIMEOUT_REV", "60"))
 
 # Texto máximo del artículo que se pasa al modelo (la copia en disco va entera).
 MAX_CARACTERES_ARTICULO = int(os.getenv("MAX_CARACTERES_ARTICULO", "15000"))

@@ -1,44 +1,11 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Revisión de trivias</title>
-  <link rel="stylesheet" href="/static/styles.css">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revisión humana de trivias</title><link rel="stylesheet" href="/static/styles.css">
 </head>
-<body>
-  <main class="shell">
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">Panel local</p>
-        <h1>Revisión de trivias</h1>
-        <p class="subtitle">Validá cada pregunta y clasificá su estado.</p>
-      </div>
-      <button id="refresh" class="button ghost">Actualizar</button>
-    </header>
-
-    <nav class="filters" aria-label="Filtrar trivias">
-      <button class="filter active" data-filter="validacion">Validación <span></span></button>
-      <button class="filter" data-filter="aprobada">Aprobadas <span></span></button>
-      <button class="filter" data-filter="a_revision">A revisión <span></span></button>
-      <button class="filter" data-filter="error">Errores <span></span></button>
-      <button class="filter" data-filter="eliminada">Eliminadas <span></span></button>
-      <label class="topic-filter">Tema
-        <select id="topic-filter" aria-label="Filtrar por tema">
-          <option value="todos">Todos los temas</option>
-          <option value="deportes">Deportes</option>
-          <option value="olavarria_zona">Olavarría y zona</option>
-          <option value="argentina">Argentina</option>
-          <option value="argentinos_mundo">Argentinos del mundo</option>
-          <option value="cultura_geografia">Cultura y geografía</option>
-          <option value="sin_definir">Sin definir</option>
-        </select>
-      </label>
-    </nav>
-
-    <section id="summary" class="summary"></section>
-    <section id="list" class="cards" aria-live="polite"></section>
-  </main>
-  <script src="/static/app.js"></script>
-</body>
-</html>
+<body><main class="shell">
+  <header class="topbar"><div><p class="eyebrow">Panel local</p><h1>Revisión humana</h1><p class="subtitle">Etiquetá de a diez: ¿publicarías esta trivia?</p></div><button id="refresh" class="button">Actualizar</button></header>
+  <nav class="filters"><button class="filter active" data-vista="cola">Cola principal</button><button class="filter" data-vista="rechazadas_revisor">Rechazadas por revisor</button><button class="filter" data-vista="todos">Todas</button></nav>
+  <p id="summary" class="summary"></p><section id="list" class="cards" aria-live="polite"></section>
+</main><script src="/static/app.js"></script></body></html>

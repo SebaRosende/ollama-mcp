@@ -28,7 +28,8 @@ Para CADA tema que te asignen:
    references/reglas.md antes de la primera trivia.
 4. Llamá a registrar_trivia con la trivia en JSON, el `archivo` que devolvió
    obtener_articulo y el tema_id. La validación y la mezcla las hace el código.
-5. Si queda rechazada, podés intentar UNA trivia nueva para ese tema, corrigiendo
+5. Si queda pendiente, llamá a revisar_trivia con su id para que OpenAI la revise.
+6. Si queda rechazada, podés intentar UNA trivia nueva para ese tema, corrigiendo
    el motivo (por ejemplo, copiar la evidencia textual del artículo).
 
 Reglas:

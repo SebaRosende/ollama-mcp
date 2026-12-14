@@ -145,3 +145,10 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Se probó `OPENAI_API_KEY` contra `OpenAI().models.list()` sin imprimir la clave.
 - Resultado: **HTTP 401 `AuthenticationError`**; la clave configurada no es válida. No se pudo verificar todavía la disponibilidad de `gpt-5.4-mini`/`gpt-5.4-nano`.
 - Verificación posterior con `curl.exe`, usando exactamente la clave de la línea 3 de `.env`: **HTTP 200** contra `https://api.openai.com/v1/models`. La prueba anterior con el SDK probablemente tomó una variable `OPENAI_API_KEY` preexistente, porque `load_dotenv()` no sobrescribe el entorno por defecto.
+
+## Fase 4 (avance 2026-12-14)
+- Implementado `agente/revisor.py` con `ChatOpenAI`, `gpt-5.4-mini` y salida estructurada. La clave se pasa explícitamente al cliente.
+- `agente/tools.py` expone `revisar_trivia`; `almacen/db.py` persiste el veredicto y mueve la trivia a `a_revision` o `rechazada`.
+- Adaptada la UI autorizada: SQLite como fuente, lotes de 10, botones `Publicar` / `No publicar`, 8 motivos fijos y comentario para `otro`. Se muestran veredicto del revisor y predicción si existen.
+- Validación: `pytest`: **80 pasan**; prueba HTTP: cola devuelve 10 trivias, 8 motivos e índice HTTP 200.
+- Prueba real del revisor: la API respondió **429, no credits remaining**. La clave es válida pero falta saldo para completar la llamada.

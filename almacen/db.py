@@ -199,6 +199,22 @@ def obtener_trivia(conn, trivia_id):
     return _a_dict(fila) if fila else None
 
 
+def guardar_veredicto_revisor(conn, trivia_id, veredicto, modelo, proveedor="openai"):
+    """Persiste el veredicto LLM y actualiza el estado de la trivia."""
+    pasa = veredicto["sustenta_respuesta"] and veredicto["unica_correcta"]
+    estado = "a_revision" if pasa else "rechazada"
+    motivo = None if pasa else veredicto.get("motivo")
+    with conn:
+        conn.execute(
+            """UPDATE trivias
+               SET proveedor_rev = ?, modelo_rev = ?, veredicto_revisor = ?,
+                   estado = ?, motivo_rechazo = ?, dificultad_revisor = ?
+               WHERE id = ?""",
+            (proveedor, modelo, json.dumps(veredicto, ensure_ascii=False),
+             estado, motivo, veredicto.get("dificultad_sugerida"), trivia_id),
+        )
+
+
 # -------------------------------------------------------------- etiquetas
 
 def guardar_etiqueta(conn, trivia_id, publicable, motivo=None, comentario=None,
