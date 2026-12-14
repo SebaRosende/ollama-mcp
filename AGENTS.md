@@ -22,3 +22,5 @@ Proyecto: agente de trivias desde Wikipedia (TP del seminario). **Leé `docs/SPE
 - Toda trivia generada se guarda, también las rechazadas, con motivo.
 - No afirmar que algo funciona sin haberlo ejecutado; informar qué se corrió y qué no.
 - Ante ambigüedad, preguntar.
+- Las preguntas al usuario van siempre numeradas (1., 2., 3.…), para que pueda responder por número.
+- Mantener `retomar.md` al día con lo que se habla y se decide, por si se corta el chat.

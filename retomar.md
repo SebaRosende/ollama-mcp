@@ -26,6 +26,7 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - 2026-12-14: **las etiquetas las pone el usuario** revisando las trivias a mano. Con esas etiquetas se entrena el modelo.
 - 2026-12-14: **destino:** el sistema va a una **app deportiva**, no solo de Olavarría. Hay que ampliar los temas y artículos más allá de Olavarría.
 - Descartado: el clasificador de dificultad (opción B).
+- 2026-12-14: las preguntas al usuario van siempre numeradas (quedó anotado en `AGENTS.md`).
 
 ## Preguntas abiertas
 - Motivos de "no": ¿categorías fijas o texto libre?
