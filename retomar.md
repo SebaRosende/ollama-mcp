@@ -89,5 +89,8 @@ Respuestas del usuario, ya pasadas al SPEC:
   5. Plan pago de Gemini para la app: anotado. **Ahora, foco en el TP.**
   6. **ENTREGA: 24/12/2026.** Quedan 10 días.
 
+- 2026-12-14: aceptado el plan de 10 días (está en el SPEC, 7 bis). Mínimo de **200 etiquetas** (objetivo 300). La re-etiqueta de consistencia se hace **2 días** después. Orden de recorte: AutoGluon y después Olavarría ("vamos a llegar").
+- 2026-12-14: el usuario propone **evaluar Amazon Bedrock** (tiene créditos de AWS, región sa-east-1). Choca con la regla "solo Gemini o Groq" de AGENTS.md. **Pendiente de decidir** (ver la respuesta).
+
 ## Próximo paso
-Acordar el plan de 10 días y arrancar la Fase 3: migrar a SQLite, armar `temas.csv` y el agente mínimo.
+Decidir lo de Bedrock y arrancar la Fase 3.

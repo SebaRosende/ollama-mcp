@@ -85,11 +85,11 @@ Campos de la revisión humana (ver 4.5): `publicable_humano` (bool), `motivo_hum
   6. `redaccion`: errores de redacción u ortografía.
   7. `fuera_de_alcance`: no es deportiva o no tiene relación con Argentina.
   8. `otro`: requiere comentario.
-- **Datos:** como mínimo **300 trivias etiquetadas**, con al menos 80 "no" (si faltan, se generan más). Una partición estratificada fija con semilla y **agrupada por artículo**, para que las trivias de un mismo artículo no queden repartidas entre train y test: 80 % para entrenar (con validación cruzada de 5 folds repetida, también agrupada por artículo) y 20 % de test, que se evalúa una sola vez al final.
+- **Datos:** mínimo aceptable de **200 trivias etiquetadas** (las 68 del baseline más unas 130 nuevas), con objetivo de **300**. Al menos 60 "no" (si faltan, se generan más). Con menos de 300 se aclara en el informe que los IC son más anchos. Una partición estratificada fija con semilla y **agrupada por artículo**, para que las trivias de un mismo artículo no queden repartidas entre train y test: 80 % para entrenar (con validación cruzada de 5 folds repetida, también agrupada por artículo) y 20 % de test, que se evalúa una sola vez al final.
 - **Variables:** rasgos calculados por código (longitudes, solapamiento de la pregunta con la evidencia, similitud entre distractores, longitud del artículo, deporte, veredictos de los validadores y del revisor), más TF-IDF de la pregunta.
 - **Modelos:** una línea base trivial (la clase mayoritaria), el veredicto del revisor LLM tomado como clasificador, regresión logística y random forest. Si se puede instalar, AutoGluon con la misma partición y la misma métrica (conecta con la opción 1 del TP).
 - **Métrica principal:** F1 de la clase "no publicar" y PR-AUC, con IC por bootstrap. El motivo se reporta como matriz de confusión descriptiva, sin conclusiones si hay pocos casos por clase.
-- **Consistencia del etiquetador:** hay un solo etiquetador. Para medir cuán estable es su criterio, unas semanas después la UI le vuelve a mostrar **40 trivias al azar**, sin indicar su decisión anterior, y se calcula el κ intra-anotador. Que haya un solo etiquetador figura en el informe como límite.
+- **Consistencia del etiquetador:** hay un solo etiquetador. Para medir cuán estable es su criterio, como mínimo **2 días después** la UI le vuelve a mostrar **40 trivias al azar**, sin indicar su decisión anterior, y se calcula el κ intra-anotador. Que haya un solo etiquetador figura en el informe como límite.
 - La UI muestra la predicción del clasificador en cada tarjeta, una vez entrenado.
 - **Código:** `clasificador/` (entrenar.py, features.py, evaluar.py), con tests de `features.py`.
 
@@ -140,12 +140,24 @@ trivia-wikipedia/
 2. **MCP:** conectar servidor Wikipedia, `buscar` y `obtener` desde un script mínimo. *Hecho cuando:* se obtiene un artículo en español y queda guardado con `revision_id`.
 3. **Agente mínimo:** `create_deep_agent` con tools MCP + locales y la skill, un solo proveedor. *Hecho cuando:* genera 5 trivias válidas de punta a punta.
 4. **Revisor + HITL:** subagente con otro proveedor, `interrupt_on` en guardar. *Hecho cuando:* rechazos quedan guardados con motivo y la aprobación humana se hace desde la UI (4.6) y queda guardada como etiqueta.
-5. **Clasificador:** con ≥300 etiquetas humanas, entrenar y evaluar según 4.5. *Hecho cuando:* hay una tabla de modelos con IC en `reportes/`.
+5. **Clasificador:** con ≥200 etiquetas humanas (objetivo 300), entrenar y evaluar según 4.5. *Hecho cuando:* hay una tabla de modelos con IC en `reportes/`.
 6. **Evaluación y reporte:** correr ambos brazos, `evaluar.py`, informe (`docs/informe.md`) **simple**, con resultados, límites y amenazas a la validez, sin revisión de literatura.
 7. **Entrega:** **reescribir el README** al terminar el TP, con instalación, `.env.example`, comandos, y qué se ejecutó y qué no.
 
 ## 7 bis. Calendario
 **Entrega: 24/12/2026.** Lo más lento es juntar las etiquetas humanas, así que se prioriza tener el agente y la UI andando cuanto antes.
+
+| Días | Qué |
+|---|---|
+| 15–16/12 | Fase 3: SQLite, `temas.csv`, agente mínimo |
+| 17–18/12 | Fase 4: revisor, UI Publicar / No publicar, `interrupt_on` |
+| 18–21/12 | Generar y etiquetar (~60–80 por día; las 68 del baseline primero) |
+| 21/12 | Re-etiqueta de consistencia (40 al azar) |
+| 22/12 | Clasificador y evaluación |
+| 23/12 | Informe simple y README |
+| 24/12 | Entrega |
+
+Si hay atraso, se recorta en este orden: primero AutoGluon y después la comparación sobre los artículos de Olavarría.
 
 ## 8. Fuera de alcance
 Ollama/modelos locales, UI nuevas aparte de la adaptación de `web/` (4.6), fine-tuning, uso de la API REST de Wikipedia desde el agente, despliegue.
