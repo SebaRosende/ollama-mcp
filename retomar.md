@@ -67,8 +67,13 @@ Respuestas del usuario, ya pasadas al SPEC:
 6. Hipótesis H1-H3 aceptadas.
 - Decidido por mí: partición agrupada por artículo; checkpointer en SQLite; los nombres de modelo se verifican al codear; me ocupo de `.env.example` y de limpiar `requirements.txt`.
 
+- 2026-12-14, cierre del punto 5:
+  1. Sí a re-etiquetar 40 al azar para medir la consistencia del usuario (κ intra-anotador).
+  2. Informe **simple**, sin citas de literatura. **Reescribir el README al terminar el TP.**
+  3. El usuario pregunta si usar **SQLite** en lugar de CSV/JSON. Pendiente de decidir (ver la respuesta).
+
 ## Pendiente con el profesor
 - Formato y fecha de entrega.
 
 ## Próximo paso
-Cerrar el punto 5 y pasar a la Fase 3.
+Decidir SQLite y pasar a la Fase 3.

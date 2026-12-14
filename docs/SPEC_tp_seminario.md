@@ -82,6 +82,7 @@ Campos de la revisión humana (ver 4.5): `publicable_humano` (bool), `motivo_hum
 - **Variables:** rasgos calculados por código (longitudes, solapamiento de la pregunta con la evidencia, similitud entre distractores, longitud del artículo, deporte, veredictos de los validadores y del revisor), más TF-IDF de la pregunta.
 - **Modelos:** una línea base trivial (la clase mayoritaria), el veredicto del revisor LLM tomado como clasificador, regresión logística y random forest. Si se puede instalar, AutoGluon con la misma partición y la misma métrica (conecta con la opción 1 del TP).
 - **Métrica principal:** F1 de la clase "no publicar" y PR-AUC, con IC por bootstrap. El motivo se reporta como matriz de confusión descriptiva, sin conclusiones si hay pocos casos por clase.
+- **Consistencia del etiquetador:** hay un solo etiquetador. Para medir cuán estable es su criterio, unas semanas después la UI le vuelve a mostrar **40 trivias al azar**, sin indicar su decisión anterior, y se calcula el κ intra-anotador. Que haya un solo etiquetador figura en el informe como límite.
 - La UI muestra la predicción del clasificador en cada tarjeta, una vez entrenado.
 - **Código:** `clasificador/` (entrenar.py, features.py, evaluar.py), con tests de `features.py`.
 
@@ -133,8 +134,8 @@ trivia-wikipedia/
 3. **Agente mínimo:** `create_deep_agent` con tools MCP + locales y la skill, un solo proveedor. *Hecho cuando:* genera 5 trivias válidas de punta a punta.
 4. **Revisor + HITL:** subagente con otro proveedor, `interrupt_on` en guardar. *Hecho cuando:* rechazos quedan guardados con motivo y la aprobación humana se hace desde la UI (4.6) y queda guardada como etiqueta.
 5. **Clasificador:** con ≥300 etiquetas humanas, entrenar y evaluar según 4.5. *Hecho cuando:* hay una tabla de modelos con IC en `reportes/`.
-6. **Evaluación y reporte:** correr ambos brazos, `evaluar.py`, informe (`docs/informe.md`) con límites y amenazas a la validez.
-7. **Entrega:** README con instalación, `.env.example`, comandos, y qué se ejecutó y qué no.
+6. **Evaluación y reporte:** correr ambos brazos, `evaluar.py`, informe (`docs/informe.md`) **simple**, con resultados, límites y amenazas a la validez, sin revisión de literatura.
+7. **Entrega:** **reescribir el README** al terminar el TP, con instalación, `.env.example`, comandos, y qué se ejecutó y qué no.
 
 ## 8. Fuera de alcance
 Ollama/modelos locales, UI nuevas aparte de la adaptación de `web/` (4.6), fine-tuning, uso de la API REST de Wikipedia desde el agente, despliegue.
