@@ -23,6 +23,30 @@ if hasattr(sys.stdout, "reconfigure"):
 PESO_PRIORIDAD = {1: 3, 2: 2, 3: 1}
 
 
+async def ejecutar_con_progreso(agente, pedido, recursion_limit, inicio):
+    """Ejecuta el agente y muestra solo nombres/tipos de eventos, no contenido."""
+    estado_final = None
+    mensajes_vistos = 0
+    async for estado in agente.astream(
+        {"messages": [{"role": "user", "content": pedido}]},
+        config={"recursion_limit": recursion_limit},
+        stream_mode="values",
+    ):
+        estado_final = estado
+        mensajes = estado.get("messages", [])
+        for mensaje in mensajes[mensajes_vistos:]:
+            tipo = getattr(mensaje, "type", type(mensaje).__name__)
+            nombre = getattr(mensaje, "name", None)
+            llamadas = getattr(mensaje, "tool_calls", None) or []
+            if llamadas:
+                nombres = ", ".join(llamada.get("name", "?") for llamada in llamadas)
+                print(f"  [{time.monotonic() - inicio:6.1f}s] llamada: {nombres}", flush=True)
+            elif tipo == "tool":
+                print(f"  [{time.monotonic() - inicio:6.1f}s] respuesta de tool: {nombre or '?'}", flush=True)
+        mensajes_vistos = len(mensajes)
+    return estado_final or {"messages": []}
+
+
 def elegir_temas(temas, usados, n, semilla):
     """Elige n temas sin repetir deporte mientras se pueda.
 
@@ -63,26 +87,27 @@ async def correr(n, semilla, ruta_db=None):
         f"- tema_id={t['id']}: {t['tema']} (deporte: {t['deporte']})" for t in temas
     )
     inicio = time.monotonic()
-    estado_final = None
-    mensajes_vistos = 0
-    async for estado in agente.astream(
-        {"messages": [{"role": "user", "content": pedido}]},
-        config={"recursion_limit": 40 + 25 * len(temas)},
-        stream_mode="values",
-    ):
-        estado_final = estado
-        mensajes = estado.get("messages", [])
-        for mensaje in mensajes[mensajes_vistos:]:
-            tipo = getattr(mensaje, "type", type(mensaje).__name__)
-            nombre = getattr(mensaje, "name", None)
-            llamadas = getattr(mensaje, "tool_calls", None) or []
-            if llamadas:
-                nombres = ", ".join(llamada.get("name", "?") for llamada in llamadas)
-                print(f"  [{time.monotonic() - inicio:6.1f}s] llamada: {nombres}", flush=True)
-            elif tipo == "tool":
-                print(f"  [{time.monotonic() - inicio:6.1f}s] respuesta de tool: {nombre or '?'}", flush=True)
-        mensajes_vistos = len(mensajes)
-    resultado = estado_final or {"messages": []}
+    try:
+        resultado = await ejecutar_con_progreso(
+            agente, pedido, 40 + 25 * len(temas), inicio
+        )
+    except Exception as error:
+        conn = db.conectar(ruta_db)
+        registros_lote = [t for t in db.listar_trivias(conn) if t["lote_id"] == lote_id]
+        conn.close()
+        if registros_lote:
+            raise
+        print(
+            f"Gemini falló antes de guardar ({type(error).__name__}); "
+            f"reintentando el lote con Groq ({config.MODELO_RESPALDO}).",
+            flush=True,
+        )
+        agente, _cliente = await crear_agente(
+            ruta_db, lote_id, proveedor="groq"
+        )
+        resultado = await ejecutar_con_progreso(
+            agente, pedido, 40 + 25 * len(temas), inicio
+        )
     segundos = time.monotonic() - inicio
 
     conn = db.conectar(ruta_db)

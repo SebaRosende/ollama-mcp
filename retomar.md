@@ -135,6 +135,8 @@ Fase 3: migrar a SQLite, armar `temas.csv` y el agente mínimo con Gemini.
 - Validación local: compilación correcta y `pytest`: **77 tests pasan**.
 - Corrida real `python -m agente.generar --n 5 --semilla 1`: falló en la primera llamada a Gemini con `504 DEADLINE_EXCEEDED`, sin llamadas MCP ni trivias guardadas. Queda confirmado el bloqueo del proveedor/modelo, no un cuelgue silencioso del agente.
 - Se fijaron en `requirements.txt` las versiones verificadas del entorno y se agregó `OPENAI_API_KEY` a `.env.example`.
+- El fallback Groq se probó: se activó después del fallo de Gemini, pero el modelo anterior (`llama-3.3-70b-versatile`) devolvió 404. El listado real de la cuenta incluye `openai/gpt-oss-120b`, que queda como modelo de respaldo.
+- Con `openai/gpt-oss-120b`, el fallback llegó a ejecutar tools (`ls`, `read_file`), pero la cuenta respondió `429` por límite de tokens por minuto; no se guardaron trivias. Falta repetir con cuota disponible o un modelo Groq más liviano.
 
 ## Siguiente paso actualizado
 Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y luego continuar con el revisor OpenAI + HITL/UI.

@@ -47,7 +47,7 @@ def _backend():
     )
 
 
-async def crear_agente(ruta_db=None, lote_id=None, checkpointer=None):
+async def crear_agente(ruta_db=None, lote_id=None, checkpointer=None, proveedor=None):
     """Devuelve (agente, cliente_mcp). El cliente mantiene vivo el servidor."""
     cliente = MultiServerMCPClient({
         "wikipedia": {
@@ -58,7 +58,7 @@ async def crear_agente(ruta_db=None, lote_id=None, checkpointer=None):
     })
     tools_mcp = await cliente.get_tools()
     agente = create_deep_agent(
-        model=config.modelo_generador(),
+        model=config.modelo_generador(proveedor or config.PROVEEDOR_GEN),
         tools=[*tools_mcp, *crear_tools(ruta_db, lote_id)],
         system_prompt=SYSTEM_PROMPT,
         skills=["/skills/"],

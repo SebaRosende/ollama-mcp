@@ -26,6 +26,7 @@ for carpeta in (SKILL_SCRIPTS, ROOT):
 # Modelos verificados el 2026-12-14 contra los listados de cada API.
 PROVEEDOR_GEN = "gemini"
 MODELO_GEN = os.getenv("MODELO_GEN", "gemini-3.7-flash")
+MODELO_RESPALDO = os.getenv("MODELO_RESPALDO", "openai/gpt-oss-120b")
 REINTENTOS_GEN = int(os.getenv("REINTENTOS_GEN", "2"))
 TIMEOUT_GEN = float(os.getenv("TIMEOUT_GEN", "90"))
 
@@ -40,7 +41,18 @@ def clave(nombre):
     return valor
 
 
-def modelo_generador():
+def modelo_generador(proveedor=PROVEEDOR_GEN):
+    if proveedor == "groq":
+        from langchain_groq import ChatGroq
+
+        return ChatGroq(
+            model=MODELO_RESPALDO,
+            api_key=clave("GROQ_API_KEY"),
+            temperature=0.7,
+            max_retries=REINTENTOS_GEN,
+            timeout=TIMEOUT_GEN,
+        )
+
     from langchain_google_genai import ChatGoogleGenerativeAI
 
     return ChatGoogleGenerativeAI(
