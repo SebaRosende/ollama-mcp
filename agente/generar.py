@@ -23,13 +23,16 @@ if hasattr(sys.stdout, "reconfigure"):
 PESO_PRIORIDAD = {1: 3, 2: 2, 3: 1}
 
 
-async def ejecutar_con_progreso(agente, pedido, recursion_limit, inicio):
+async def ejecutar_con_progreso(agente, pedido, recursion_limit, inicio, thread_id=None):
     """Ejecuta el agente y muestra solo nombres/tipos de eventos, no contenido."""
     estado_final = None
     mensajes_vistos = 0
     async for estado in agente.astream(
         {"messages": [{"role": "user", "content": pedido}]},
-        config={"recursion_limit": recursion_limit},
+        config={
+            "recursion_limit": recursion_limit,
+            "configurable": {"thread_id": thread_id} if thread_id else {},
+        },
         stream_mode="values",
     ):
         estado_final = estado
@@ -82,32 +85,37 @@ async def correr(n, semilla, ruta_db=None):
     for t in temas:
         print(f"  [{t['id']}] {t['tema']} ({t['deporte']})")
 
-    agente, _cliente = await crear_agente(ruta_db, lote_id)
+    from agente.checkpoint import abrir_checkpointer
+
     pedido = "Generá una trivia para cada uno de estos temas:\n" + "\n".join(
         f"- tema_id={t['id']}: {t['tema']} (deporte: {t['deporte']})" for t in temas
     )
     inicio = time.monotonic()
-    try:
-        resultado = await ejecutar_con_progreso(
-            agente, pedido, 40 + 25 * len(temas), inicio
-        )
-    except Exception as error:
-        conn = db.conectar(ruta_db)
-        registros_lote = [t for t in db.listar_trivias(conn) if t["lote_id"] == lote_id]
-        conn.close()
-        if registros_lote:
-            raise
-        print(
-            f"Gemini falló antes de guardar ({type(error).__name__}); "
-            f"reintentando el lote con Groq ({config.MODELO_RESPALDO}).",
-            flush=True,
-        )
+    async with abrir_checkpointer() as checkpointer:
         agente, _cliente = await crear_agente(
-            ruta_db, lote_id, proveedor="groq"
+            ruta_db, lote_id, checkpointer=checkpointer
         )
-        resultado = await ejecutar_con_progreso(
-            agente, pedido, 40 + 25 * len(temas), inicio
-        )
+        try:
+            resultado = await ejecutar_con_progreso(
+                agente, pedido, 40 + 25 * len(temas), inicio, thread_id=lote_id
+            )
+        except Exception as error:
+            conn = db.conectar(ruta_db)
+            registros_lote = [t for t in db.listar_trivias(conn) if t["lote_id"] == lote_id]
+            conn.close()
+            if registros_lote:
+                raise
+            print(
+                f"Gemini falló antes de guardar ({type(error).__name__}); "
+                f"reintentando el lote con Groq ({config.MODELO_RESPALDO}).",
+                flush=True,
+            )
+            agente, _cliente = await crear_agente(
+                ruta_db, lote_id, proveedor="groq", checkpointer=checkpointer
+            )
+            resultado = await ejecutar_con_progreso(
+                agente, pedido, 40 + 25 * len(temas), inicio, thread_id=lote_id
+            )
     segundos = time.monotonic() - inicio
 
     conn = db.conectar(ruta_db)

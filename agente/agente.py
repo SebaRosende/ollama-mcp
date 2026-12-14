@@ -66,6 +66,12 @@ async def crear_agente(ruta_db=None, lote_id=None, checkpointer=None, proveedor=
         backend=_backend(),
         # La skill es de solo lectura para el agente.
         permissions=[FilesystemPermission(operations=["write"], paths=["/skills/**"], mode="deny")],
+        interrupt_on={
+            "registrar_trivia": {
+                "allowed_decisions": ["approve", "reject"],
+                "description": "Aprobar o rechazar el guardado de esta trivia.",
+            }
+        },
         checkpointer=checkpointer,
         name="trivias",
     )

@@ -152,3 +152,9 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Adaptada la UI autorizada: SQLite como fuente, lotes de 10, botones `Publicar` / `No publicar`, 8 motivos fijos y comentario para `otro`. Se muestran veredicto del revisor y predicción si existen.
 - Validación: `pytest`: **80 pasan**; prueba HTTP: cola devuelve 10 trivias, 8 motivos e índice HTTP 200.
 - Prueba real del revisor: la API respondió **429, no credits remaining**. La clave es válida pero falta saldo para completar la llamada.
+
+## Interrupt y checkpointer (avance 2026-12-14)
+- `agente/agente.py` configura `interrupt_on` sobre `registrar_trivia`, con decisiones `approve`/`reject`.
+- `agente/checkpoint.py` abre `datos/checkpoints.db` mediante `AsyncSqliteSaver`; `agente/generar.py` usa el `lote_id` como `thread_id`.
+- Validación: compilación correcta, `AsyncSqliteSaver` abre y `pytest`: **80 pasan**.
+- Pendiente: endpoint de la UI para listar la interrupción pendiente y reanudar el hilo con `Command(resume=...)`. La UI actual ya etiqueta trivias guardadas, pero todavía no reanuda un agente pausado.
