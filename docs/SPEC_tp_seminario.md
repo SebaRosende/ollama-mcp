@@ -22,6 +22,8 @@ Usuario ──► Agente principal (DeepAgents, orquestador)
               ├─ subagente `revisor`   (otro proveedor LLM que el generador)
               └─ interrupt_on=guardar_trivia  → aprobación humana (HITL)
 ```
+**Alcance temático:** todos los deportes, con foco en Argentina, e incluye a los referentes argentinos que compiten afuera (por ejemplo, Messi). El público es deportistas y personas afines al deporte, no hinchas. El destino final es una app deportiva.
+
 Flujo por trivia: elegir tema → buscar y leer artículo (MCP) → generar candidata → validar por código → revisor la critica → si pasa, pedir aprobación y guardar; si no, guardar como **rechazada con motivo**.
 
 - Generador y revisor usan **proveedores distintos** (p. ej. generador Gemini, revisor Groq) para evitar que un modelo avale sus propios errores. Configurable por variables de entorno.
@@ -60,6 +62,25 @@ Cubre lo que el código no puede: que la evidencia **respalde de verdad** la opc
 `datos/trivias.jsonl`, una línea por intento, **incluyendo rechazadas**:
 `id, titulo, url, revision_id, pregunta, opciones, correcta_idx, evidencia, explicacion, proveedor_gen, modelo_gen, proveedor_rev, veredicto_codigo{...}, veredicto_revisor{...}, estado(aprobada|rechazada|a_revision), motivo_rechazo, dificultad_llm, dificultad_revisor, semilla, timestamps`.
 Script único de migración que importe las 70 trivias actuales a este formato (marcando `origen: "baseline"`).
+Campos de la revisión humana (ver 4.5): `publicable_humano` (bool), `motivo_humano` (código de la lista fija o null), `comentario_humano` (str|null), `revisado_por`, `revisado_en`.
+
+### 4.5 Clasificador "¿publicarías esta trivia?" (ML propio)
+- **Qué predice:** si una trivia es publicable (**sí/no**) y, si no, el **motivo** según la lista fija.
+- **Etiquetas:** las pone el usuario a mano en el paso de aprobación humana (`interrupt_on`, Fase 4). Elige una opción numerada, como si fuera un botón. No se agrega una UI nueva.
+- **Motivos fijos del "no":**
+  1. `evidencia_no_sustenta`: la evidencia no respalda la respuesta marcada.
+  2. `ambigua`: hay más de una correcta o el enunciado es confuso.
+  3. `obvia`: es demasiado fácil o la respuesta se deduce del enunciado.
+  4. `desactualizada`: depende de un dato que cambia (récord vigente, club actual).
+  5. `poco_interesante`: no le aporta a un deportista ni a alguien afín al deporte.
+  6. `redaccion`: errores de redacción u ortografía.
+  7. `fuera_de_alcance`: no es deportiva o no tiene relación con Argentina.
+  8. `otro`: requiere comentario.
+- **Datos:** como mínimo **300 trivias etiquetadas**, con al menos 80 "no" (si faltan, se generan más). Una partición estratificada fija con semilla: 80 % para entrenar (con validación cruzada de 5 folds repetida) y 20 % de test, que se evalúa una sola vez al final.
+- **Variables:** rasgos calculados por código (longitudes, solapamiento de la pregunta con la evidencia, similitud entre distractores, longitud del artículo, deporte, veredictos de los validadores y del revisor), más TF-IDF de la pregunta.
+- **Modelos:** una línea base trivial (la clase mayoritaria), el veredicto del revisor LLM tomado como clasificador, regresión logística y random forest. Si se puede instalar, AutoGluon con la misma partición y la misma métrica (conecta con la opción 1 del TP).
+- **Métrica principal:** F1 de la clase "no publicar" y PR-AUC, con IC por bootstrap. El motivo se reporta como matriz de confusión descriptiva, sin conclusiones si hay pocos casos por clase.
+- **Código:** `clasificador/` (entrenar.py, features.py, evaluar.py), con tests de `features.py`.
 
 ## 5. Evaluación (parte de datos del TP)
 Definir **hipótesis y métricas antes de correr** (pre-registro en `docs/preregistro.md`).
@@ -93,9 +114,10 @@ trivia-wikipedia/
 1. **Datos y validadores:** migrar baseline + `validar.py`/`mezclar.py`/`duplicados.py` con tests → medir baseline. *Hecho cuando:* `pytest` pasa y hay tabla de filtros del baseline.
 2. **MCP:** conectar servidor Wikipedia, `buscar` y `obtener` desde un script mínimo. *Hecho cuando:* se obtiene un artículo en español y queda guardado con `revision_id`.
 3. **Agente mínimo:** `create_deep_agent` con tools MCP + locales y la skill, un solo proveedor. *Hecho cuando:* genera 5 trivias válidas de punta a punta.
-4. **Revisor + HITL:** subagente con otro proveedor, `interrupt_on` en guardar. *Hecho cuando:* rechazos quedan guardados con motivo y el flujo pausa para aprobación.
-5. **Evaluación y reporte:** correr ambos brazos, `evaluar.py`, informe (`docs/informe.md`) con límites y amenazas a la validez.
-6. **Entrega:** README con instalación, `.env.example`, comandos, y qué se ejecutó y qué no.
+4. **Revisor + HITL:** subagente con otro proveedor, `interrupt_on` en guardar. *Hecho cuando:* rechazos quedan guardados con motivo y el flujo pausa para aprobación, donde el humano elige sí/no y el motivo con opciones numeradas, que se guardan como etiqueta.
+5. **Clasificador:** con ≥300 etiquetas humanas, entrenar y evaluar según 4.5. *Hecho cuando:* hay una tabla de modelos con IC en `reportes/`.
+6. **Evaluación y reporte:** correr ambos brazos, `evaluar.py`, informe (`docs/informe.md`) con límites y amenazas a la validez.
+7. **Entrega:** README con instalación, `.env.example`, comandos, y qué se ejecutó y qué no.
 
 ## 8. Fuera de alcance
 Ollama/modelos locales, nuevas UI, fine-tuning, uso de la API REST de Wikipedia desde el agente, despliegue.
@@ -103,5 +125,6 @@ Ollama/modelos locales, nuevas UI, fine-tuning, uso de la API REST de Wikipedia 
 ## 9. Riesgos y preguntas abiertas
 - Límites gratuitos de Gemini/Groq (429): reintentos con backoff y reanudación; guardar progreso.
 - Nombres de modelo y versiones de `deepagents`/`langchain-mcp-adapters` cambian: **verificar en la documentación vigente** antes de fijar `requirements.txt`; pinear versiones.
-- Confirmar con el profesor (Andrés Díaz Pace) que la opción 4 sin modelo de ML propio es aceptable y cuánta evaluación esperan.
+- Confirmar con el profesor (Andrés Díaz Pace) la opción 4 con el clasificador propio (4.5) y cuánta evaluación esperan.
+- Llegar a 300 etiquetas humanas lleva tiempo y cuota de API: se generan en tandas y se guarda el progreso.
 - ¿Qué proxy de dificultad usamos si no hay acceso a vistas de Wikipedia? (por defecto: longitud del artículo).

@@ -28,11 +28,17 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - Descartado: el clasificador de dificultad (opción B).
 - 2026-12-14: las preguntas al usuario van siempre numeradas (quedó anotado en `AGENTS.md`).
 
+- 2026-12-14, respuestas del usuario:
+  1. Motivos con **lista fija**, elegibles "con un botón" (en la aprobación humana: opciones numeradas).
+  2. Las etiquetas se cargan en la **aprobación humana** (`interrupt_on`, Fase 4).
+  3. Cantidad: la defino yo. Quedó en **≥300 etiquetas, con ≥80 "no"**, partición 80/20 estratificada.
+  4. Alcance: **todos los deportes, foco en Argentina**, incluidos los referentes argentinos afuera (Messi, por ejemplo). El público son **deportistas y personas afines al deporte, no hinchas**.
+- Todo esto quedó en el SPEC: sección 4.5 (clasificador), alcance temático en la 3 y nueva Fase 5 "Clasificador" (las fases siguientes se corrieron a 6 y 7).
+
 ## Preguntas abiertas
-- Motivos de "no": ¿categorías fijas o texto libre?
-- ¿Cómo revisa el usuario? ¿Aprovechamos el paso de aprobación humana (`interrupt_on`, Fase 4) o hacemos un script aparte? El SPEC deja fuera las UI nuevas.
-- ¿Cuántas trivias puede etiquetar el usuario? Eso define si el modelo da resultados creíbles.
-- ¿Comparamos contra AutoGluon?
-- Alcance deportivo: qué deportes, países y artículos.
 - Proveedor del agente principal y del revisor (Gemini / Groq).
+- Si "con un botón" significa un botón de verdad en una web, choca con "sin UI nueva" del SPEC. Por ahora son opciones numeradas en consola.
 - Confirmar con el profesor el formato y la fecha de entrega.
+
+## Próximo paso
+Fase 3: agente mínimo con `create_deep_agent`.
