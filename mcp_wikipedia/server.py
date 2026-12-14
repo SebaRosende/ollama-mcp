@@ -1,0 +1,177 @@
+"""Servidor MCP de Wikipedia en español (solo lectura, transporte stdio).
+
+Tools:
+- buscar_articulo(consulta, limite) → lista de {titulo, pageid, fragmento}
+- obtener_articulo(titulo) → {titulo, pageid, url, texto, revision_id,
+  fecha_revision, fecha_consulta, archivo}
+
+Cada artículo obtenido se guarda en datos/articulos/ (o en WIKI_MCP_CARPETA)
+para poder reproducir la generación con la misma revisión.
+
+Se eligió escribir uno propio porque el servidor existente evaluado
+(wikipedia-mcp 2.0.1, MIT) no expone el revision_id y trae 13 tools más
+autenticación HTTP que el agente no necesita.
+
+    python mcp_wikipedia/server.py
+"""
+
+import html
+import json
+import os
+import re
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import requests
+from mcp.server.fastmcp import FastMCP
+
+ROOT = Path(__file__).resolve().parent.parent
+API = "https://es.wikipedia.org/w/api.php"
+USER_AGENT = "TriviaWikipediaMCP/0.1 (proyecto educativo; solo lectura)"
+TIMEOUT = 30
+REINTENTOS = 3
+LIMITE_MAXIMO = 20
+
+CARPETA = Path(os.getenv("WIKI_MCP_CARPETA", ROOT / "datos" / "articulos"))
+
+mcp = FastMCP("wikipedia-es", log_level="WARNING")
+_sesion = requests.Session()
+_sesion.headers.update({"User-Agent": USER_AGENT})
+
+
+class ErrorWikipedia(Exception):
+    """Error con mensaje pensado para que lo lea el agente."""
+
+
+def _consultar(parametros):
+    """GET a la API con reintentos ante 429/503/maxlag. Devuelve el JSON."""
+    parametros = {"format": "json", "formatversion": 2, "maxlag": 5, **parametros}
+    for intento in range(1, REINTENTOS + 1):
+        try:
+            respuesta = _sesion.get(API, params=parametros, timeout=TIMEOUT)
+        except requests.Timeout:
+            ultimo = f"Wikipedia no respondió en {TIMEOUT} s"
+        except requests.RequestException as error:
+            ultimo = f"No se pudo conectar con Wikipedia: {type(error).__name__}"
+        else:
+            if respuesta.status_code in (429, 503):
+                ultimo = f"Wikipedia respondió {respuesta.status_code} (saturada)"
+                espera = respuesta.headers.get("Retry-After", "")
+                time.sleep(min(int(espera), 30) if espera.isdigit() else 2 * intento)
+                continue
+            if respuesta.status_code != 200:
+                raise ErrorWikipedia(f"Wikipedia respondió HTTP {respuesta.status_code}")
+            datos = respuesta.json()
+            if "error" in datos:
+                if datos["error"].get("code") == "maxlag":
+                    ultimo = "Wikipedia pidió esperar (maxlag)"
+                    time.sleep(2 * intento)
+                    continue
+                raise ErrorWikipedia(f"Error de la API: {datos['error'].get('info', datos['error'])}")
+            return datos
+        if intento < REINTENTOS:
+            time.sleep(2 * intento)
+    raise ErrorWikipedia(f"{ultimo} (tras {REINTENTOS} intentos)")
+
+
+def _limpiar_fragmento(fragmento):
+    return html.unescape(re.sub(r"<[^>]+>", "", fragmento or "")).strip()
+
+
+def _nombre_archivo(titulo, revision_id):
+    seguro = re.sub(r'[\\/:*?"<>|\s]+', "_", titulo).strip("_")[:120]
+    return f"{seguro}__rev{revision_id}.json"
+
+
+def buscar(consulta, limite=10):
+    consulta = (consulta or "").strip()
+    if not consulta:
+        raise ErrorWikipedia("La consulta está vacía")
+    limite = max(1, min(int(limite), LIMITE_MAXIMO))
+    datos = _consultar({
+        "action": "query",
+        "list": "search",
+        "srsearch": consulta,
+        "srlimit": limite,
+        "srnamespace": 0,
+    })
+    return [
+        {
+            "titulo": r["title"],
+            "pageid": r["pageid"],
+            "fragmento": _limpiar_fragmento(r.get("snippet")),
+        }
+        for r in datos.get("query", {}).get("search", [])
+    ]
+
+
+def obtener(titulo, carpeta=None):
+    titulo = (titulo or "").strip()
+    if not titulo:
+        raise ErrorWikipedia("El título está vacío")
+    datos = _consultar({
+        "action": "query",
+        "prop": "extracts|info|revisions",
+        "explaintext": 1,
+        "inprop": "url",
+        "rvprop": "ids|timestamp",
+        "redirects": 1,
+        "titles": titulo,
+    })
+    paginas = datos.get("query", {}).get("pages", [])
+    if not paginas or paginas[0].get("missing") or paginas[0].get("invalid"):
+        raise ErrorWikipedia(f"No existe el artículo «{titulo}» en Wikipedia en español")
+    pagina = paginas[0]
+    texto = pagina.get("extract") or ""
+    if not texto.strip():
+        raise ErrorWikipedia(f"El artículo «{pagina['title']}» no tiene texto")
+    revision = (pagina.get("revisions") or [{}])[0]
+
+    articulo = {
+        "titulo": pagina["title"],
+        "pageid": pagina["pageid"],
+        "url": pagina.get("fullurl"),
+        "texto": texto,
+        "revision_id": revision.get("revid"),
+        "fecha_revision": revision.get("timestamp"),
+        "fecha_consulta": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "fuente": "Wikipedia en español",
+    }
+    if titulo != pagina["title"]:
+        articulo["titulo_pedido"] = titulo
+
+    carpeta = Path(carpeta or CARPETA)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    ruta = carpeta / _nombre_archivo(articulo["titulo"], articulo["revision_id"])
+    ruta.write_text(json.dumps(articulo, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        articulo["archivo"] = ruta.relative_to(ROOT).as_posix()
+    except ValueError:
+        articulo["archivo"] = str(ruta)
+    return articulo
+
+
+@mcp.tool()
+def buscar_articulo(consulta: str, limite: int = 10) -> list[dict]:
+    """Busca artículos en Wikipedia en español.
+
+    Devuelve hasta `limite` resultados (máximo 20) con titulo, pageid y un
+    fragmento del texto donde aparece la consulta.
+    """
+    return buscar(consulta, limite)
+
+
+@mcp.tool()
+def obtener_articulo(titulo: str) -> dict:
+    """Obtiene el texto plano completo de un artículo de Wikipedia en español.
+
+    Sigue redirecciones. Devuelve titulo, url, texto, revision_id,
+    fecha_revision, fecha_consulta y `archivo` (ruta donde quedó guardada la
+    copia local, para reproducir con la misma revisión).
+    """
+    return obtener(titulo)
+
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")
