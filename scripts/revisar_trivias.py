@@ -56,7 +56,8 @@ class Handler(BaseHTTPRequestHandler):
                     elif vista == "todos":
                         filas = db.listar_trivias(conn)
                     else:
-                        filas = db.listar_trivias(conn, estados=["a_revision"])
+                        # `pendiente` permite revisar mientras OpenAI está sin saldo.
+                        filas = db.listar_trivias(conn, estados=["a_revision", "pendiente"])
                     etiquetas = db.etiquetas(conn)
                     datos = [enriquecer(f, etiquetas) for f in filas[:limite]]
                     conn.close()
