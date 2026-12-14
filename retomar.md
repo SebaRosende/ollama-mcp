@@ -21,9 +21,17 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 
 ## Decisiones y pedidos del usuario
 - 2026-12-14: llevar este `retomar.md` con lo que hablamos.
-- 2026-12-14: **sumar ML al TP con un clasificador propio.** Ya lo había pedido antes, pero no quedó en el SPEC (la sección 9 todavía dice "opción 4 sin modelo de ML propio"). Falta definir qué predice y con qué datos. Ver "Preguntas abiertas".
+- 2026-12-14: **sumar ML al TP con un clasificador propio.** Ya lo había pedido antes, pero no quedó en el SPEC (la sección 9 todavía dice "opción 4 sin modelo de ML propio").
+- 2026-12-14: **qué predice el clasificador:** "¿Publicarías esta trivia?", con respuesta **sí/no** y un **motivo**.
+- 2026-12-14: **las etiquetas las pone el usuario** revisando las trivias a mano. Con esas etiquetas se entrena el modelo.
+- 2026-12-14: **destino:** el sistema va a una **app deportiva**, no solo de Olavarría. Hay que ampliar los temas y artículos más allá de Olavarría.
+- Descartado: el clasificador de dificultad (opción B).
 
 ## Preguntas abiertas
-- Clasificador: ¿qué predice, de dónde salen las etiquetas y contra qué se compara (¿AutoGluon?)?
+- Motivos de "no": ¿categorías fijas o texto libre?
+- ¿Cómo revisa el usuario? ¿Aprovechamos el paso de aprobación humana (`interrupt_on`, Fase 4) o hacemos un script aparte? El SPEC deja fuera las UI nuevas.
+- ¿Cuántas trivias puede etiquetar el usuario? Eso define si el modelo da resultados creíbles.
+- ¿Comparamos contra AutoGluon?
+- Alcance deportivo: qué deportes, países y artículos.
 - Proveedor del agente principal y del revisor (Gemini / Groq).
 - Confirmar con el profesor el formato y la fecha de entrega.
