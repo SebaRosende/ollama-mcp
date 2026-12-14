@@ -20,8 +20,9 @@ function render() {
 }
 function card(t) {
   const opciones = (t.opciones || []).map(o => `<li class="option">${escapeHtml(o.texto)}</li>`).join("");
-  const veredicto = t.veredicto_revisor ? `<div class="after"><b>Veredicto del revisor:</b> ${escapeHtml(t.veredicto_revisor.motivo || "Aprobada por el revisor")}</div>` : "";
-  const prediccion = t.prediccion_clasificador ? `<div class="after"><b>Predicción:</b> ${escapeHtml(t.prediccion_clasificador)}</div>` : "";
+  const decidido = Boolean(t.etiqueta_humana);
+  const veredicto = decidido && t.veredicto_revisor ? `<div class="after"><b>Veredicto del revisor:</b> ${escapeHtml(t.veredicto_revisor.motivo || "Aprobada por el revisor")}</div>` : "";
+  const prediccion = decidido && t.prediccion_clasificador ? `<div class="after"><b>Predicción:</b> ${escapeHtml(t.prediccion_clasificador)}</div>` : "";
   return `<article class="card" data-id="${escapeHtml(t.id)}"><p class="title">${escapeHtml(t.titulo || t.archivo)}</p><h2>${escapeHtml(t.pregunta || "Sin pregunta")}</h2><ol class="options">${opciones}</ol><p><b>Evidencia:</b> ${escapeHtml(t.evidencia)}</p><p><b>Explicación:</b> ${escapeHtml(t.explicacion)}</p><div class="decision"><button class="publish" data-publicable="true">Publicar</button><button class="no-publish" data-publicable="false">No publicar</button></div><div class="motivos" hidden>${state.motivos.map(m => `<button class="motivo" data-motivo="${m}">${motivoTexto[m] || m}</button>`).join("")}<textarea class="comentario" placeholder="Comentario opcional"></textarea></div>${veredicto}${prediccion}</article>`;
 }
 async function etiquetar(cardElement, publicable, motivo = null) {
