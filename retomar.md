@@ -158,3 +158,5 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - `agente/checkpoint.py` abre `datos/checkpoints.db` mediante `AsyncSqliteSaver`; `agente/generar.py` usa el `lote_id` como `thread_id`.
 - Validación: compilación correcta, `AsyncSqliteSaver` abre y `pytest`: **80 pasan**.
 - Pendiente: endpoint de la UI para listar la interrupción pendiente y reanudar el hilo con `Command(resume=...)`. La UI actual ya etiqueta trivias guardadas, pero todavía no reanuda un agente pausado.
+- Implementado `agente/reanudar.py` y `POST /api/lotes/{lote_id}/reanudar`; la UI tiene un campo para indicar el lote y reanudar el guardado con `approve`.
+- Validación adicional: `node --check web/app.js`, compilación Python y `pytest`: **80 pasan**.

@@ -35,6 +35,13 @@ async function etiquetar(cardElement, publicable, motivo = null) {
 }
 document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => { state.vista = b.dataset.vista; cargar().catch(error); }));
 document.querySelector("#refresh").addEventListener("click", () => cargar().catch(error));
+document.querySelector("#resume-lote").addEventListener("click", async () => {
+  const lote = document.querySelector("#lote-id").value.trim();
+  if (!lote) return error(new Error("Indicá el lote pausado"));
+  const r = await fetch(`/api/lotes/${encodeURIComponent(lote)}/reanudar`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({decision: "approve"}) });
+  if (!r.ok) { const dato = await r.json().catch(() => ({})); throw new Error(dato.error || "No se pudo reanudar"); }
+  cargar().catch(error);
+});
 list.addEventListener("click", e => { const c = e.target.closest(".card"); if (!c) return; if (e.target.matches("[data-publicable='true']")) etiquetar(c, true).catch(error); if (e.target.matches("[data-publicable='false']")) etiquetar(c, false).catch(error); if (e.target.matches(".motivo")) etiquetar(c, false, e.target.dataset.motivo).catch(error); });
 function error(e) { list.innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`; }
 cargar().catch(error);

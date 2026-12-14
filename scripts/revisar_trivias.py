@@ -1,6 +1,7 @@
 """Panel local para etiquetar trivias publicables desde SQLite."""
 
 import json
+import asyncio
 import sys
 import threading
 from datetime import datetime, timezone
@@ -113,6 +114,27 @@ class Handler(BaseHTTPRequestHandler):
             trivia = enriquecer(db.obtener_trivia(conn, trivia_id), db.etiquetas(conn))
             conn.close()
         respuesta_json(self, {"trivia": trivia})
+
+    def do_POST(self):
+        prefijo = "/api/lotes/"
+        if not self.path.startswith(prefijo) or not self.path.endswith("/reanudar"):
+            respuesta_json(self, {"error": "No encontrado"}, 404)
+            return
+        lote_id = self.path[len(prefijo):-len("/reanudar")].strip("/")
+        try:
+            largo = int(self.headers.get("Content-Length", "0"))
+            cuerpo = json.loads(self.rfile.read(largo) or b"{}")
+            decision = cuerpo.get("decision", "approve")
+            mensaje = cuerpo.get("mensaje")
+            if decision not in {"approve", "reject"}:
+                raise ValueError
+            from agente.reanudar import reanudar_lote
+            resultado = asyncio.run(reanudar_lote(lote_id, decision, mensaje))
+            respuesta_json(self, {"lote_id": lote_id, "reanudado": True, "resultado": str(resultado)})
+        except (ValueError, TypeError, json.JSONDecodeError) as error:
+            respuesta_json(self, {"error": str(error) or "Solicitud inválida"}, 400)
+        except Exception as error:
+            respuesta_json(self, {"error": f"No se pudo reanudar: {type(error).__name__}"}, 409)
 
     def servir_archivo(self, ruta, tipo):
         try:

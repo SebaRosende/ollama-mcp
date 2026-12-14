@@ -28,6 +28,8 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 48px); letter-spacing: -.04em; }
 .topic-filter { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
 .topic-filter select, .topic, .subtopic { border: 1px solid var(--line); border-radius: 7px; background: white; color: var(--ink); font: inherit; padding: 8px 10px; }
 .summary { color: var(--muted); margin: 10px 0 18px; }
+.resume { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.resume input { border: 1px solid var(--line); border-radius: 7px; font: inherit; padding: 9px 10px; width: 230px; }
 .cards { display: grid; gap: 16px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; box-shadow: 0 4px 18px #24344d0a; }
 .card-head { display: flex; justify-content: space-between; gap: 18px; align-items: start; }
