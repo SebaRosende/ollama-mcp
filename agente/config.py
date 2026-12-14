@@ -25,7 +25,9 @@ for carpeta in (SKILL_SCRIPTS, ROOT):
 
 # Modelos verificados el 2026-12-14 contra los listados de cada API.
 PROVEEDOR_GEN = "gemini"
-MODELO_GEN = os.getenv("MODELO_GEN", "gemini-3.5-flash")
+MODELO_GEN = os.getenv("MODELO_GEN", "gemini-3.7-flash")
+REINTENTOS_GEN = int(os.getenv("REINTENTOS_GEN", "2"))
+TIMEOUT_GEN = float(os.getenv("TIMEOUT_GEN", "90"))
 
 # Texto máximo del artículo que se pasa al modelo (la copia en disco va entera).
 MAX_CARACTERES_ARTICULO = int(os.getenv("MAX_CARACTERES_ARTICULO", "15000"))
@@ -45,5 +47,6 @@ def modelo_generador():
         model=MODELO_GEN,
         google_api_key=clave("GEMINI_API_KEY"),
         temperature=0.7,
-        max_retries=6,  # 429/503 del plan gratuito: reintenta con espera
+        retries=REINTENTOS_GEN,  # 429/503: reintenta pocas veces para no quedar bloqueado
+        request_timeout=TIMEOUT_GEN,
     )

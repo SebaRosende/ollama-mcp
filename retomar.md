@@ -128,3 +128,13 @@ Respuestas del usuario, ya pasadas al SPEC:
 
 ## Próximo paso
 Fase 3: migrar a SQLite, armar `temas.csv` y el agente mínimo con Gemini.
+
+## Actualización 2026-12-14 (continuación)
+- Se hizo observable `agente/generar.py`: ahora usa `astream` y muestra llamadas y respuestas de tools sin imprimir claves ni contenido sensible.
+- `agente/config.py`: el modelo por defecto es `gemini-3.7-flash`; `retries=2` y `request_timeout=90` son configurables con `REINTENTOS_GEN` y `TIMEOUT_GEN`. Se corrigió `max_retries`, que no coincide con la firma instalada.
+- Validación local: compilación correcta y `pytest`: **77 tests pasan**.
+- Corrida real `python -m agente.generar --n 5 --semilla 1`: falló en la primera llamada a Gemini con `504 DEADLINE_EXCEEDED`, sin llamadas MCP ni trivias guardadas. Queda confirmado el bloqueo del proveedor/modelo, no un cuelgue silencioso del agente.
+- Se fijaron en `requirements.txt` las versiones verificadas del entorno y se agregó `OPENAI_API_KEY` a `.env.example`.
+
+## Siguiente paso actualizado
+Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y luego continuar con el revisor OpenAI + HITL/UI.

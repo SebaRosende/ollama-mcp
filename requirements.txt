@@ -1,8 +1,13 @@
-streamlit>=1.40,<2
-google-genai
-groq
-requests
+streamlit==1.68.0
+google-genai==3.9.0
+groq==1.7.0
+requests==2.34.2
 pytest==9.2.0
 mcp==1.30.0
 fastmcp==3.4.15
 langchain-mcp-adapters==0.3.2
+deepagents==0.7.50
+langchain-google-genai==4.6.0
+langchain-openai==1.8.10
+langchain-groq==1.2.1
+langgraph-checkpoint-sqlite==3.2.0

@@ -63,10 +63,26 @@ async def correr(n, semilla, ruta_db=None):
         f"- tema_id={t['id']}: {t['tema']} (deporte: {t['deporte']})" for t in temas
     )
     inicio = time.monotonic()
-    resultado = await agente.ainvoke(
+    estado_final = None
+    mensajes_vistos = 0
+    async for estado in agente.astream(
         {"messages": [{"role": "user", "content": pedido}]},
         config={"recursion_limit": 40 + 25 * len(temas)},
-    )
+        stream_mode="values",
+    ):
+        estado_final = estado
+        mensajes = estado.get("messages", [])
+        for mensaje in mensajes[mensajes_vistos:]:
+            tipo = getattr(mensaje, "type", type(mensaje).__name__)
+            nombre = getattr(mensaje, "name", None)
+            llamadas = getattr(mensaje, "tool_calls", None) or []
+            if llamadas:
+                nombres = ", ".join(llamada.get("name", "?") for llamada in llamadas)
+                print(f"  [{time.monotonic() - inicio:6.1f}s] llamada: {nombres}", flush=True)
+            elif tipo == "tool":
+                print(f"  [{time.monotonic() - inicio:6.1f}s] respuesta de tool: {nombre or '?'}", flush=True)
+        mensajes_vistos = len(mensajes)
+    resultado = estado_final or {"messages": []}
     segundos = time.monotonic() - inicio
 
     conn = db.conectar(ruta_db)
