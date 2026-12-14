@@ -95,7 +95,8 @@ Respuestas del usuario, ya pasadas al SPEC:
 - 2026-12-14: el usuario también tiene una **API key de OpenAI con 5 USD**. Proveedores posibles: Gemini (gratis), Groq (gratis), Bedrock (créditos de AWS) y OpenAI (5 USD). Hay que elegir generador y revisor. **Pendiente.**
 
 - 2026-12-14: **plan B sin AWS: Gemini genera, OpenAI mini revisa y Groq queda de respaldo.** Actualizados AGENTS.md y el SPEC.
-- La clave de OpenAI se pegó en el chat: **hay que rotarla**. En `.env` la variable se llama `OPENIA_API_KEY` (con el typo): renombrarla a `OPENAI_API_KEY`.
+- La clave de OpenAI se pegó en el chat. El usuario dice que ya la rotó, y la variable `OPENAI_API_KEY` ya está renombrada en el `.env` (verificado).
+- Definiciones cerradas. Pendiente: confirmar con el profesor la opción 4 + clasificador y el formato de entrega.
 
 ## Próximo paso
 Fase 3: migrar a SQLite, armar `temas.csv` y el agente mínimo con Gemini.
