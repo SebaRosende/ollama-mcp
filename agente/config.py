@@ -27,6 +27,7 @@ for carpeta in (SKILL_SCRIPTS, ROOT):
 PROVEEDOR_GEN = "gemini"
 MODELO_GEN = os.getenv("MODELO_GEN", "gemini-3.7-flash")
 MODELO_RESPALDO = os.getenv("MODELO_RESPALDO", "openai/gpt-oss-120b")
+MODELO_OPENROUTER = os.getenv("MODELO_OPENROUTER", "openai/gpt-4.1-mini")
 MODELO_REV = os.getenv("MODELO_REV", "gpt-5.4-mini")
 REINTENTOS_GEN = int(os.getenv("REINTENTOS_GEN", "2"))
 TIMEOUT_GEN = float(os.getenv("TIMEOUT_GEN", "90"))
@@ -52,6 +53,17 @@ def modelo_generador(proveedor=PROVEEDOR_GEN):
             model=MODELO_RESPALDO,
             api_key=clave("GROQ_API_KEY"),
             temperature=0.7,
+            max_retries=REINTENTOS_GEN,
+            timeout=TIMEOUT_GEN,
+        )
+
+    if proveedor == "openrouter":
+        from langchain_openai import ChatOpenAI
+
+        return ChatOpenAI(
+            model=MODELO_OPENROUTER,
+            api_key=clave("OPENROUTER_API_KEY"),
+            base_url="https://openrouter.ai/api/v1",
             max_retries=REINTENTOS_GEN,
             timeout=TIMEOUT_GEN,
         )
