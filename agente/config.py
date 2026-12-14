@@ -1,0 +1,49 @@
+"""Configuración del agente: rutas, modelos y claves (desde .env).
+
+Las claves nunca se imprimen ni se loguean: solo se pasan al cliente del
+proveedor.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
+
+SKILLS = ROOT / "skills"
+SKILL_SCRIPTS = SKILLS / "trivia-quality" / "scripts"
+ARTICULOS = ROOT / "datos" / "articulos"
+SERVIDOR_MCP = ROOT / "mcp_wikipedia" / "server.py"
+
+# La carpeta de la skill lleva guion: sus scripts se importan por path.
+for carpeta in (SKILL_SCRIPTS, ROOT):
+    if str(carpeta) not in sys.path:
+        sys.path.insert(0, str(carpeta))
+
+# Modelos verificados el 2026-12-14 contra los listados de cada API.
+PROVEEDOR_GEN = "gemini"
+MODELO_GEN = os.getenv("MODELO_GEN", "gemini-3.5-flash")
+
+# Texto máximo del artículo que se pasa al modelo (la copia en disco va entera).
+MAX_CARACTERES_ARTICULO = int(os.getenv("MAX_CARACTERES_ARTICULO", "15000"))
+
+
+def clave(nombre):
+    valor = os.getenv(nombre)
+    if not valor:
+        raise SystemExit(f"Falta {nombre} en .env")
+    return valor
+
+
+def modelo_generador():
+    from langchain_google_genai import ChatGoogleGenerativeAI
+
+    return ChatGoogleGenerativeAI(
+        model=MODELO_GEN,
+        google_api_key=clave("GEMINI_API_KEY"),
+        temperature=0.7,
+        max_retries=6,  # 429/503 del plan gratuito: reintenta con espera
+    )

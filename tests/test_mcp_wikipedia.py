@@ -159,3 +159,14 @@ def test_prompt_incluye_reglas_de_la_skill():
     assert "«Olavarría»" in texto
     assert "obtener_articulo" in texto
     assert "Exactamente 4 opciones y una sola correcta" in texto
+
+
+def test_recortar_acota_el_texto_sin_tocar_el_original():
+    articulo = {"titulo": "x", "texto": "a" * 5000}
+    corto = server.recortar(articulo, 2000)
+    assert len(corto["texto"]) == 2000
+    assert corto["texto_truncado"] is True
+    assert corto["largo_total"] == 5000
+    assert len(articulo["texto"]) == 5000
+    assert server.recortar(articulo, 10)["texto"] == "a" * 1000  # mínimo 1000
+    assert server.recortar(articulo, 9000)["texto_truncado"] is False

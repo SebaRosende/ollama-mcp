@@ -1,11 +1,12 @@
 # Reglas de generación
 
-Tomadas del prompt de `scripts/generar_lote.py` (baseline).
+Basadas en el prompt de `scripts/generar_lote.py` (baseline), con el alcance nuevo del SPEC (2026-12-14): deporte argentino para una app deportiva.
 
 ## Contenido
 1. Una sola pregunta por artículo, sobre un hecho histórico o un dato permanente.
-2. Priorizar deportes, cultura e historia de Olavarría y la zona, historia argentina y argentinos destacados en el mundo.
-3. Nada de cultura general amplia (arte, cine, música, literatura, pintura, teatro, religión, etc.), salvo que la fuente trate específicamente sobre Olavarría y la zona.
+2. Solo deporte: todos los deportes, con foco en Argentina (deportistas, clubes, torneos y selecciones) y en los referentes argentinos que compiten afuera.
+3. Público: deportistas y personas afines al deporte, no hinchas. Preferir trayectoria, logros, récords históricos y datos de la disciplina antes que chismes o rivalidades.
+3 bis. Tono: español **neutro e impersonal** ("¿Quién…?", "¿En qué año…?"), sin voseo ni modismos regionales.
 4. Nada de situaciones actuales o variables ("el actual presidente", "el último campeón", récords vigentes).
 5. No inventar información: todo sale del artículo.
 
@@ -14,10 +15,10 @@ Tomadas del prompt de `scripts/generar_lote.py` (baseline).
 7. Distractores creíbles: del mismo tipo que la respuesta (si es un año, años cercanos; si es un club, clubes del mismo ámbito). Ninguno puede ser también correcto según el artículo.
 8. La explicación debe coincidir con la fuente y con la opción marcada.
 9. Evidencia: una cita **textual y exacta** del artículo que sustente la respuesta. Solo se toleran diferencias de espacios, comillas y guiones; una paráfrasis es un rechazo.
-10. Tema: exactamente uno de `deportes`, `olavarria_zona`, `argentina`, `argentinos_mundo`.
-11. Subtema concreto (fútbol, básquet, historia_local, geografía, personajes, trayectoria…).
+10. Tema: exactamente uno de `deportes` (deporte en Argentina) o `argentinos_mundo` (argentinos que compiten afuera).
+11. Subtema: el deporte (fútbol, básquet, hockey, tenis, rugby…).
 12. Dificultad: `facil`, `media` o `dificil`.
-13. Si no hay un dato confiable o el artículo es de cultura general, devolver `{"error": "No se encontró un dato confiable"}`.
+13. Si no hay un dato confiable o el artículo no es deportivo, devolver `{"error": "No se encontró un dato confiable"}`.
 
 ## Orden de las opciones
 No importa en qué orden las devuelva el modelo: `scripts/mezclar.py` las mezcla después de validar. En el baseline la correcta quedó en 2.ª posición en 54 de 68 trivias.
@@ -26,7 +27,7 @@ No importa en qué orden las devuelva el modelo: `scripts/mezclar.py` las mezcla
 ```json
 {
   "categoria": "...",
-  "tema": "deportes|olavarria_zona|argentina|argentinos_mundo",
+  "tema": "deportes|argentinos_mundo",
   "subtema": "...",
   "dificultad": "facil|media|dificil",
   "pregunta": "...",

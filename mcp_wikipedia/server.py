@@ -3,8 +3,9 @@
 Expone los tres tipos de MCP:
 - Tools:
   - buscar_articulo(consulta, limite) → lista de {titulo, pageid, fragmento}
-  - obtener_articulo(titulo) → {titulo, pageid, url, texto, revision_id,
-    fecha_revision, fecha_consulta, archivo}
+  - obtener_articulo(titulo, max_caracteres) → {titulo, pageid, url, texto
+    (acotado), largo_total, texto_truncado, revision_id, fecha_revision,
+    fecha_consulta, archivo}
 - Resources:
   - articulos://guardados → índice de los artículos ya obtenidos
   - articulos://guardados/{nombre} → un artículo guardado (texto y revisión)
@@ -178,15 +179,34 @@ def buscar_articulo(consulta: str, limite: int = 10) -> list[dict]:
     return buscar(consulta, limite)
 
 
-@mcp.tool()
-def obtener_articulo(titulo: str) -> dict:
-    """Obtiene el texto plano completo de un artículo de Wikipedia en español.
+TEXTO_MAXIMO_DEFECTO = 15000
 
-    Sigue redirecciones. Devuelve titulo, url, texto, revision_id,
-    fecha_revision, fecha_consulta y `archivo` (ruta donde quedó guardada la
-    copia local, para reproducir con la misma revisión).
+
+def recortar(articulo, max_caracteres):
+    """Copia del artículo con el texto acotado (la copia en disco queda entera).
+
+    Los artículos largos (Messi, Maradona) superan los 100 000 caracteres y
+    agotan la cuota de tokens de los planes gratuitos.
     """
-    return obtener(titulo)
+    max_caracteres = max(1000, int(max_caracteres))
+    texto = articulo["texto"]
+    resultado = dict(articulo)
+    resultado["largo_total"] = len(texto)
+    resultado["texto_truncado"] = len(texto) > max_caracteres
+    resultado["texto"] = texto[:max_caracteres]
+    return resultado
+
+
+@mcp.tool()
+def obtener_articulo(titulo: str, max_caracteres: int = TEXTO_MAXIMO_DEFECTO) -> dict:
+    """Obtiene el texto plano de un artículo de Wikipedia en español.
+
+    Sigue redirecciones. Devuelve titulo, url, texto (los primeros
+    `max_caracteres`, mínimo 1000), largo_total, texto_truncado, revision_id,
+    fecha_revision, fecha_consulta y `archivo` (ruta donde quedó guardada la
+    copia local completa, para reproducir con la misma revisión).
+    """
+    return recortar(obtener(titulo), max_caracteres)
 
 
 def listar_guardados(carpeta=None):

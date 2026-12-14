@@ -269,6 +269,11 @@ def listar_temas(conn):
     return [dict(f) for f in conn.execute("SELECT * FROM temas ORDER BY id")]
 
 
+def obtener_tema(conn, tema_id):
+    fila = conn.execute("SELECT * FROM temas WHERE id = ?", (tema_id,)).fetchone()
+    return dict(fila) if fila else None
+
+
 # ----------------------------------------------------------------- export
 
 def exportar_jsonl(conn, ruta=None):
