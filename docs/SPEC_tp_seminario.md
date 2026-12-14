@@ -6,7 +6,7 @@
 Evolucionar el proyecto `trivia-wikipedia` (hoy: scripts que llaman a la API de Wikipedia y a Gemini/Groq) hacia un **agente** que genera trivias verificables, para el TP de aprobación del seminario (opción 4: agente propio con DeepAgents, más MCP y skill). El TP debe incluir una **evaluación reproducible con datos**.
 
 ## 2. Restricciones (obligatorias)
-- **LLM:** Gemini (`GEMINI_API_KEY`) y/o Groq (`GROQ_API_KEY`) por API. **Nada de Ollama** (ignorar `ollama/` y `experimentos/probar_trivia.py`).
+- **LLM:** generador **Gemini** (`GEMINI_API_KEY`), revisor **OpenAI mini** (`OPENAI_API_KEY`, 5 USD de saldo: controlar el gasto), respaldo **Groq** (`GROQ_API_KEY`). Se descartó Bedrock (2026-12-14). **Nada de Ollama** (ignorar `ollama/` y `experimentos/probar_trivia.py`).
 - **Wikipedia:** solo a través de un **servidor MCP**. El agente no usa `requests` ni la API REST directamente (`scripts/recolector.py` queda como baseline legado, no se toca).
 - **Framework:** DeepAgents (`create_deep_agent`) con subagentes y skills.
 - **Seguridad:** nunca imprimir, loguear ni commitear claves. Claves solo en `.env` (ya ignorado). El MCP es de solo lectura. Revisar cualquier skill/servidor de terceros antes de usarlo.
@@ -30,7 +30,7 @@ Usuario ──► Agente principal (DeepAgents, orquestador)
 
 Flujo por trivia: elegir tema → buscar y leer artículo (MCP) → generar candidata → validar por código → revisor la critica → si pasa, pedir aprobación y guardar; si no, guardar como **rechazada con motivo**.
 
-- Generador y revisor usan **proveedores distintos** (p. ej. generador Gemini, revisor Groq) para evitar que un modelo avale sus propios errores. Configurable por variables de entorno.
+- Generador y revisor usan **proveedores distintos** (generador Gemini, revisor OpenAI) para evitar que un modelo avale sus propios errores. Configurable por variables de entorno.
 - El orquestador usa el planificador (`write_todos`) de DeepAgents; el contexto del artículo se pasa por archivo, no por el chat.
 
 ## 4. Componentes
