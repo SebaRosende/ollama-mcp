@@ -1,0 +1,125 @@
+tema,deporte,tipo,ambito,prioridad
+Lionel Messi,fútbol,deportista,exterior,1
+Diego Maradona,fútbol,deportista,local,1
+Alfredo Di Stéfano,fútbol,deportista,exterior,1
+Mario Kempes,fútbol,deportista,exterior,2
+Gabriel Batistuta,fútbol,deportista,exterior,2
+Javier Zanetti,fútbol,deportista,exterior,2
+Juan Román Riquelme,fútbol,deportista,local,2
+Ángel Di María,fútbol,deportista,exterior,2
+Emiliano Martínez,fútbol,deportista,exterior,2
+Julián Álvarez,fútbol,deportista,exterior,2
+Sergio Agüero,fútbol,deportista,exterior,2
+Carlos Tevez,fútbol,deportista,local,3
+Daniel Passarella,fútbol,deportista,local,3
+Ubaldo Fillol,fútbol,deportista,local,3
+Lionel Scaloni,fútbol,deportista,exterior,2
+César Luis Menotti,fútbol,deportista,local,2
+Carlos Bilardo,fútbol,deportista,local,2
+Marcelo Bielsa,fútbol,deportista,exterior,2
+Diego Simeone,fútbol,deportista,exterior,2
+Selección de fútbol de Argentina,fútbol,seleccion,local,1
+Copa Mundial de Fútbol de 1978,fútbol,torneo,local,1
+Copa Mundial de Fútbol de 1986,fútbol,torneo,local,1
+Copa Mundial de Fútbol de 2022,fútbol,torneo,local,1
+Copa América 2021,fútbol,torneo,local,2
+Club Atlético Boca Juniors,fútbol,club,local,1
+Club Atlético River Plate,fútbol,club,local,1
+Club Atlético Independiente,fútbol,club,local,2
+Racing Club,fútbol,club,local,2
+Club Atlético San Lorenzo de Almagro,fútbol,club,local,2
+Club Estudiantes de La Plata,fútbol,club,local,2
+Club Atlético Vélez Sarsfield,fútbol,club,local,3
+Club Atlético Newell's Old Boys,fútbol,club,local,3
+Club Atlético Rosario Central,fútbol,club,local,3
+Club Atlético Talleres,fútbol,club,local,3
+Copa Libertadores de América,fútbol,torneo,local,2
+Primera División de Argentina,fútbol,torneo,local,2
+Selección femenina de fútbol de Argentina,fútbol,seleccion,local,3
+Estefanía Banini,fútbol,deportista,exterior,3
+Emanuel Ginóbili,básquet,deportista,exterior,1
+Luis Scola,básquet,deportista,exterior,1
+Andrés Nocioni,básquet,deportista,exterior,2
+Fabricio Oberto,básquet,deportista,exterior,2
+Carlos Delfino,básquet,deportista,exterior,3
+Facundo Campazzo,básquet,deportista,exterior,1
+Pablo Prigioni,básquet,deportista,exterior,2
+Generación Dorada,básquet,seleccion,local,1
+Selección de baloncesto de Argentina,básquet,seleccion,local,1
+Liga Nacional de Básquet,básquet,torneo,local,2
+Atenas de Córdoba,básquet,club,local,3
+Guillermo Vilas,tenis,deportista,exterior,1
+Gabriela Sabatini,tenis,deportista,exterior,1
+Juan Martín del Potro,tenis,deportista,exterior,1
+Gastón Gaudio,tenis,deportista,exterior,2
+David Nalbandian,tenis,deportista,exterior,2
+Guillermo Coria,tenis,deportista,exterior,3
+Paola Suárez,tenis,deportista,exterior,3
+Equipo de Copa Davis de Argentina,tenis,seleccion,local,2
+Copa Davis 2016,tenis,torneo,exterior,2
+Las Leonas,hockey,seleccion,local,1
+Luciana Aymar,hockey,deportista,exterior,1
+Los Leones (hockey),hockey,seleccion,local,2
+Juegos Olímpicos de Río de Janeiro 2016,multideporte,torneo,exterior,2
+Los Pumas,rugby,seleccion,local,1
+Hugo Porta,rugby,deportista,local,1
+Agustín Pichot,rugby,deportista,exterior,2
+Felipe Contepomi,rugby,deportista,exterior,2
+Copa Mundial de Rugby de 2007,rugby,torneo,exterior,2
+Los Jaguares,rugby,club,local,3
+Juan Manuel Fangio,automovilismo,deportista,exterior,1
+Carlos Reutemann,automovilismo,deportista,exterior,1
+Franco Colapinto,automovilismo,deportista,exterior,2
+Turismo Carretera,automovilismo,torneo,local,2
+Juan María Traverso,automovilismo,deportista,local,3
+Rally Dakar,automovilismo,torneo,exterior,3
+Carlos Monzón,boxeo,deportista,exterior,1
+Pascual Pérez,boxeo,deportista,exterior,2
+Nicolino Locche,boxeo,deportista,local,2
+Sergio Martínez,boxeo,deportista,exterior,2
+Marcos Maidana,boxeo,deportista,exterior,3
+Santos Laciar,boxeo,deportista,exterior,3
+Selección de voleibol de Argentina,vóley,seleccion,local,2
+Hugo Conte,vóley,deportista,exterior,3
+Facundo Conte,vóley,deportista,exterior,3
+Paula Pareto,judo,deportista,exterior,1
+Santiago Lange,vela,deportista,exterior,2
+Cecilia Carranza Saroli,vela,deportista,exterior,3
+Ángel Cabrera,golf,deportista,exterior,2
+Roberto De Vicenzo,golf,deportista,exterior,2
+Emiliano Grillo,golf,deportista,exterior,3
+Delfina Pignatiello,natación,deportista,exterior,3
+Alberto Zorrilla,natación,deportista,exterior,3
+Jeannette Campbell,natación,deportista,exterior,3
+Georgina Bardach,natación,deportista,exterior,3
+Juan Curuchet,ciclismo,deportista,exterior,2
+Walter Pérez,ciclismo,deportista,exterior,3
+Delfo Cabrera,atletismo,deportista,exterior,1
+Germán Chiaraviglio,atletismo,deportista,exterior,3
+Braian Toledo,atletismo,deportista,exterior,3
+Adolfo Cambiaso,polo,deportista,local,1
+Campeonato Argentino Abierto de Polo,polo,torneo,local,2
+Selección de handball de Argentina,handball,seleccion,local,3
+Diego Simonet,handball,deportista,exterior,3
+Los Murciélagos,fútbol para ciegos,seleccion,local,2
+Yanina Martínez,atletismo paralímpico,deportista,exterior,3
+Marcos Milinkovic,vóley,deportista,exterior,3
+Sebastián Crismanich,taekwondo,deportista,exterior,2
+Carlos Espínola,windsurf,deportista,exterior,2
+Gabriel Deck,básquet,deportista,exterior,3
+Juan Ignacio Sánchez,básquet,deportista,exterior,3
+Martín Palermo,fútbol,deportista,local,2
+Ariel Ortega,fútbol,deportista,local,3
+Omar Sívori,fútbol,deportista,exterior,2
+José Manuel Moreno,fútbol,deportista,local,3
+Pedro Dellacha,fútbol,deportista,local,3
+Javier Mascherano,fútbol,deportista,exterior,2
+Hernán Crespo,fútbol,deportista,exterior,2
+Clásico de Avellaneda,fútbol,torneo,local,3
+Superclásico del fútbol argentino,fútbol,torneo,local,1
+Juegos Panamericanos de 1951,multideporte,torneo,local,2
+Juegos Olímpicos de la Juventud de 2018,multideporte,torneo,local,2
+Medallero de Argentina en los Juegos Olímpicos,multideporte,torneo,exterior,2
+Gran Premio de Argentina,automovilismo,torneo,local,3
+Maratón de Buenos Aires,atletismo,torneo,local,3
+Federico Molinari,gimnasia,deportista,exterior,3
