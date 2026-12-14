@@ -140,3 +140,7 @@ Fase 3: migrar a SQLite, armar `temas.csv` y el agente mínimo con Gemini.
 
 ## Siguiente paso actualizado
 Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y luego continuar con el revisor OpenAI + HITL/UI.
+
+## Actualización 2026-12-14 (verificación OpenAI)
+- Se probó `OPENAI_API_KEY` contra `OpenAI().models.list()` sin imprimir la clave.
+- Resultado: **HTTP 401 `AuthenticationError`**; la clave configurada no es válida. No se pudo verificar todavía la disponibilidad de `gpt-5.4-mini`/`gpt-5.4-nano`.
