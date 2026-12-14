@@ -1,9 +1,16 @@
 """Servidor MCP de Wikipedia en español (solo lectura, transporte stdio).
 
-Tools:
-- buscar_articulo(consulta, limite) → lista de {titulo, pageid, fragmento}
-- obtener_articulo(titulo) → {titulo, pageid, url, texto, revision_id,
-  fecha_revision, fecha_consulta, archivo}
+Expone los tres tipos de MCP:
+- Tools:
+  - buscar_articulo(consulta, limite) → lista de {titulo, pageid, fragmento}
+  - obtener_articulo(titulo) → {titulo, pageid, url, texto, revision_id,
+    fecha_revision, fecha_consulta, archivo}
+- Resources:
+  - articulos://guardados → índice de los artículos ya obtenidos
+  - articulos://guardados/{nombre} → un artículo guardado (texto y revisión)
+- Prompts:
+  - generar_trivia(titulo) → instrucciones de generación con las reglas de la
+    skill trivia-quality (skills/trivia-quality/references/reglas.md)
 
 Cada artículo obtenido se guarda en datos/articulos/ (o en WIKI_MCP_CARPETA)
 para poder reproducir la generación con la misma revisión.
@@ -24,7 +31,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://es.wikipedia.org/w/api.php"
@@ -34,8 +41,15 @@ REINTENTOS = 3
 LIMITE_MAXIMO = 20
 
 CARPETA = Path(os.getenv("WIKI_MCP_CARPETA", ROOT / "datos" / "articulos"))
+REGLAS = ROOT / "skills" / "trivia-quality" / "references" / "reglas.md"
 
-mcp = FastMCP("wikipedia-es", log_level="WARNING")
+mcp = FastMCP(
+    "wikipedia-es",
+    instructions=(
+        "Wikipedia en español, solo lectura. Usá buscar_articulo para encontrar "
+        "títulos y obtener_articulo para leer el texto con su revision_id."
+    ),
+)
 _sesion = requests.Session()
 _sesion.headers.update({"User-Agent": USER_AGENT})
 
@@ -144,7 +158,9 @@ def obtener(titulo, carpeta=None):
     carpeta = Path(carpeta or CARPETA)
     carpeta.mkdir(parents=True, exist_ok=True)
     ruta = carpeta / _nombre_archivo(articulo["titulo"], articulo["revision_id"])
-    ruta.write_text(json.dumps(articulo, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Misma revisión = mismo texto: se conserva la primera copia (y su fecha).
+    if not ruta.exists():
+        ruta.write_text(json.dumps(articulo, ensure_ascii=False, indent=2), encoding="utf-8")
     try:
         articulo["archivo"] = ruta.relative_to(ROOT).as_posix()
     except ValueError:
@@ -173,5 +189,61 @@ def obtener_articulo(titulo: str) -> dict:
     return obtener(titulo)
 
 
+def listar_guardados(carpeta=None):
+    carpeta = Path(carpeta or CARPETA)
+    if not carpeta.exists():
+        return []
+    indice = []
+    for ruta in sorted(carpeta.glob("*.json")):
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        indice.append({
+            "nombre": ruta.stem,
+            "titulo": datos.get("titulo"),
+            "revision_id": datos.get("revision_id"),
+            "fecha_consulta": datos.get("fecha_consulta"),
+            "caracteres": len(datos.get("texto", "")),
+        })
+    return indice
+
+
+def leer_guardado(nombre, carpeta=None):
+    carpeta = Path(carpeta or CARPETA).resolve()
+    ruta = (carpeta / f"{nombre}.json").resolve()
+    # Defensa extra además de la de FastMCP: no salir de la carpeta.
+    if ruta.parent != carpeta or not ruta.exists():
+        raise ErrorWikipedia(f"No hay un artículo guardado con nombre «{nombre}»")
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def armar_prompt(titulo):
+    reglas = REGLAS.read_text(encoding="utf-8")
+    return (
+        f"Generá UNA trivia a partir del artículo de Wikipedia «{titulo}».\n\n"
+        "1. Obtené el texto con la tool obtener_articulo (no uses otra fuente).\n"
+        "2. Seguí estas reglas al pie de la letra:\n\n"
+        f"{reglas}\n\n"
+        "3. Respondé solo con el JSON pedido, sin texto adicional."
+    )
+
+
+@mcp.resource("articulos://guardados", mime_type="application/json")
+def recurso_indice() -> list[dict]:
+    """Índice de los artículos ya obtenidos (nombre, título, revision_id)."""
+    return listar_guardados()
+
+
+@mcp.resource("articulos://guardados/{nombre}", mime_type="application/json")
+def recurso_articulo(nombre: str) -> dict:
+    """Un artículo guardado, con el texto exacto de la revisión usada."""
+    return leer_guardado(nombre)
+
+
+@mcp.prompt
+def generar_trivia(titulo: str) -> str:
+    """Instrucciones para generar una trivia de un artículo con las reglas de
+    la skill trivia-quality."""
+    return armar_prompt(titulo)
+
+
 if __name__ == "__main__":
-    mcp.run(transport="stdio")
+    mcp.run(transport="stdio", show_banner=False)

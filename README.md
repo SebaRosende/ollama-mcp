@@ -10,7 +10,7 @@ datos/         resultados_trivia.json (trivias) y wikipedia/ (artículos, se reg
 experimentos/  pruebas sueltas (Gemini, Ollama)
 ollama/        Modelfile (qwen3:1.7b)
 docs/          SPEC_tp_seminario.md (spec del TP), spec_generacion_trivias.md (desactualizada)
-mcp_wikipedia/ servidor MCP de Wikipedia en español (buscar_articulo, obtener_articulo)
+mcp_wikipedia/ servidor MCP (FastMCP) de Wikipedia en español: tools, resources y prompt
 skills/        trivia-quality: reglas + validadores (validar, mezclar, duplicados)
 evaluacion/    migrar_baseline.py, evaluar.py
 tests/         pytest

@@ -118,3 +118,44 @@ def test_nombre_archivo_seguro():
     nombre = server._nombre_archivo('A/B: "C" <D>|E', 5)
     assert not any(c in nombre for c in '\\/:*?"<>| ')
     assert nombre.endswith("__rev5.json")
+
+
+def test_misma_revision_no_se_reescribe(api, tmp_path):
+    cola, _ = api
+    cola += [Respuesta({"query": {"pages": [PAGINA]}})] * 2
+    server.obtener("x", carpeta=tmp_path)
+    ruta = next(tmp_path.iterdir())
+    primera = ruta.read_text(encoding="utf-8")
+    server.obtener("x", carpeta=tmp_path)
+    assert ruta.read_text(encoding="utf-8") == primera
+
+
+def test_resources_indice_y_articulo(api, tmp_path):
+    cola, _ = api
+    cola.append(Respuesta({"query": {"pages": [PAGINA]}}))
+    server.obtener("x", carpeta=tmp_path)
+    indice = server.listar_guardados(tmp_path)
+    assert len(indice) == 1 and indice[0]["revision_id"] == 999
+    articulo = server.leer_guardado(indice[0]["nombre"], tmp_path)
+    assert articulo["texto"] == PAGINA["extract"]
+
+
+def test_resource_no_sale_de_la_carpeta(tmp_path):
+    (tmp_path / "afuera.json").write_text("{}", encoding="utf-8")
+    carpeta = tmp_path / "articulos"
+    carpeta.mkdir()
+    with pytest.raises(server.ErrorWikipedia):
+        server.leer_guardado("../afuera", carpeta)
+    with pytest.raises(server.ErrorWikipedia):
+        server.leer_guardado("no_existe", carpeta)
+
+
+def test_listar_sin_carpeta(tmp_path):
+    assert server.listar_guardados(tmp_path / "nada") == []
+
+
+def test_prompt_incluye_reglas_de_la_skill():
+    texto = server.armar_prompt("Olavarría")
+    assert "«Olavarría»" in texto
+    assert "obtener_articulo" in texto
+    assert "Exactamente 4 opciones y una sola correcta" in texto

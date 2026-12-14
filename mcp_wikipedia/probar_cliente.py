@@ -53,6 +53,20 @@ async def main(consulta):
     print(f"  texto:       {len(articulo['texto'])} caracteres")
     print(f"  guardado en: {articulo['archivo']}")
 
+    # Resource: índice de guardados y el artículo recién obtenido.
+    indice = json.loads((await cliente.get_resources("wikipedia", uris="articulos://guardados"))[0].as_string())
+    print(f"\nResource articulos://guardados: {len(indice)} artículos")
+    nombre = Path(articulo["archivo"]).stem
+    guardado = json.loads(
+        (await cliente.get_resources("wikipedia", uris=f"articulos://guardados/{nombre}"))[0].as_string()
+    )
+    print(f"  articulos://guardados/{nombre} → revision_id {guardado['revision_id']}")
+
+    # Prompt: plantilla de generación con las reglas de la skill.
+    mensajes = await cliente.get_prompt("wikipedia", "generar_trivia", arguments={"titulo": articulo["titulo"]})
+    print(f"\nPrompt generar_trivia: {len(mensajes)} mensaje(s), {len(mensajes[0].content)} caracteres")
+    print("  " + mensajes[0].content.splitlines()[0])
+
 
 if __name__ == "__main__":
     asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "Club Atlético Estudiantes Olavarría"))
