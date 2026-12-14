@@ -32,22 +32,21 @@ Explicación: {explicacion}
 """
 
 
-def crear_revisor():
-    """Crea el revisor OpenAI usando explícitamente la clave de configuración."""
-    from langchain_openai import ChatOpenAI
-
-    modelo = ChatOpenAI(
-        model=config.MODELO_REV,
-        api_key=config.clave("OPENAI_API_KEY"),
-        max_retries=config.REINTENTOS_REV,
-        timeout=config.TIMEOUT_REV,
-        use_responses_api=True,
+def crear_revisor(proveedor=None):
+    """Crea el revisor configurado usando explícitamente su clave."""
+    return config.modelo_revisor(proveedor).with_structured_output(
+        VeredictoRevisor, method="json_schema"
     )
-    return modelo.with_structured_output(VeredictoRevisor, method="json_schema")
 
 
 def revisar_trivia(trivia, articulo):
     """Revisa una trivia y devuelve un dict serializable."""
+    veredicto, _, _ = revisar_trivia_con_metadatos(trivia, articulo)
+    return veredicto
+
+
+def revisar_trivia_con_metadatos(trivia, articulo):
+    """Revisa con fallback y devuelve veredicto, proveedor y modelo usados."""
     mensaje = PROMPT_REVISOR.format(
         articulo=articulo.get("texto", ""),
         pregunta=trivia.get("pregunta", ""),
@@ -56,5 +55,17 @@ def revisar_trivia(trivia, articulo):
         evidencia=trivia.get("evidencia", ""),
         explicacion=trivia.get("explicacion", ""),
     )
-    resultado = crear_revisor().invoke(mensaje)
-    return resultado.model_dump()
+    proveedores = tuple(dict.fromkeys((config.PROVEEDOR_REV, "groq")))
+    ultimo_error = None
+    for proveedor in proveedores:
+        try:
+            resultado = crear_revisor(proveedor).invoke(mensaje)
+            modelo = (
+                config.MODELO_REV
+                if proveedor == "openrouter"
+                else config.MODELO_REV_RESPALDO
+            )
+            return resultado.model_dump(), proveedor, modelo
+        except Exception as error:
+            ultimo_error = error
+    raise RuntimeError("fallaron todos los proveedores del revisor") from ultimo_error

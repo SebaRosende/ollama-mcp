@@ -4,7 +4,7 @@ Proyecto: agente de trivias desde Wikipedia (TP del seminario). **Leé `docs/SPE
 
 ## Reglas
 - Responder y comentar en español.
-- LLM: Gemini (generador), OpenAI con un modelo mini (revisor, 5 USD de saldo) y Groq (respaldo), por API key. **No usar Ollama ni Bedrock.**
+- LLM: Gemini (generador), OpenRouter (revisor, con fallback de modelos) y Groq (respaldo), por API key. **No usar OpenAI directo, Ollama ni Bedrock.**
 - Wikipedia: solo vía servidor MCP. **No usar `requests` ni la API REST** en el agente.
 - Agente: DeepAgents (`create_deep_agent`) con subagentes y skills.
 - Claves solo en `.env` (ignorado por git). Nunca imprimirlas, loguearlas ni commitearlas.

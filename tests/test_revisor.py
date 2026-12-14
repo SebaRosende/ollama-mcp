@@ -32,7 +32,7 @@ def test_revisor_devuelve_salida_estructurada(monkeypatch):
             assert "La respuesta es A." in mensaje
             return SimpleNamespace(model_dump=lambda: esperado)
 
-    monkeypatch.setattr(revisor, "crear_revisor", lambda: RevisorFalso())
+    monkeypatch.setattr(revisor, "crear_revisor", lambda *args: RevisorFalso())
     resultado = revisor.revisar_trivia(
         registro_pendiente(), {"texto": "La respuesta es A."}
     )
@@ -55,7 +55,7 @@ def test_guardar_veredicto_aprueba_para_revision(tmp_path):
     resultado = db.obtener_trivia(conn, "t1")
 
     assert resultado["estado"] == "a_revision"
-    assert resultado["proveedor_rev"] == "openai"
+    assert resultado["proveedor_rev"] == "openrouter"
     assert resultado["veredicto_revisor"] == veredicto
     assert resultado["dificultad_revisor"] == "media"
 

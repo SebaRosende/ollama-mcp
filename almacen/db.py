@@ -199,7 +199,7 @@ def obtener_trivia(conn, trivia_id):
     return _a_dict(fila) if fila else None
 
 
-def guardar_veredicto_revisor(conn, trivia_id, veredicto, modelo, proveedor="openai"):
+def guardar_veredicto_revisor(conn, trivia_id, veredicto, modelo, proveedor="openrouter"):
     """Persiste el veredicto LLM y actualiza el estado de la trivia."""
     pasa = veredicto["sustenta_respuesta"] and veredicto["unica_correcta"]
     estado = "a_revision" if pasa else "rechazada"

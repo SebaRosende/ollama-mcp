@@ -16,7 +16,7 @@ from almacen import db
 from duplicados import UMBRAL_DEFECTO, buscar_duplicado, preguntas_de
 from mezclar import mezclar_trivia
 from validar import validar_trivia
-from agente.revisor import revisar_trivia as revisar_con_llm
+from agente import revisor
 
 
 def leer_articulo(archivo):
@@ -140,16 +140,18 @@ def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None):
 
     @tool
     def revisar_trivia(trivia_id: str) -> str:
-        """Revisa con OpenAI una trivia pendiente y guarda el veredicto."""
+        """Revisa una trivia pendiente y guarda el veredicto."""
         conn = db.conectar(ruta_db)
         try:
             registro = db.obtener_trivia(conn, trivia_id)
             if not registro:
                 return json.dumps({"error": "trivia no encontrada"}, ensure_ascii=False)
             articulo = leer_articulo(registro["archivo"])
-            veredicto = revisar_con_llm(registro, articulo)
+            veredicto, proveedor_rev, modelo_rev = revisor.revisar_trivia_con_metadatos(
+                registro, articulo
+            )
             db.guardar_veredicto_revisor(
-                conn, trivia_id, veredicto, config.MODELO_REV
+                conn, trivia_id, veredicto, modelo_rev, proveedor_rev
             )
             estado = "a_revision" if veredicto["sustenta_respuesta"] and veredicto["unica_correcta"] else "rechazada"
             return json.dumps(

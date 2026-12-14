@@ -37,7 +37,9 @@ MODELOS_OPENROUTER = tuple(
     ).split(",")
     if modelo.strip()
 )
-MODELO_REV = os.getenv("MODELO_REV", "gpt-5.4-mini")
+PROVEEDOR_REV = os.getenv("PROVEEDOR_REV", "openrouter")
+MODELO_REV = os.getenv("MODELO_REV", MODELO_OPENROUTER)
+MODELO_REV_RESPALDO = os.getenv("MODELO_REV_RESPALDO", MODELO_RESPALDO)
 REINTENTOS_GEN = int(os.getenv("REINTENTOS_GEN", "2"))
 TIMEOUT_GEN = float(os.getenv("TIMEOUT_GEN", "90"))
 REINTENTOS_REV = int(os.getenv("REINTENTOS_REV", "2"))
@@ -90,3 +92,33 @@ def modelo_generador(proveedor=PROVEEDOR_GEN):
         retries=REINTENTOS_GEN,  # 429/503: reintenta pocas veces para no quedar bloqueado
         request_timeout=TIMEOUT_GEN,
     )
+
+
+def modelo_revisor(proveedor=PROVEEDOR_REV):
+    """Crea el cliente del proveedor configurado para revisar trivias."""
+    if proveedor == "openrouter":
+        from langchain_openai import ChatOpenAI
+
+        return ChatOpenAI(
+            model=MODELO_REV,
+            api_key=clave("OPENROUTER_API_KEY"),
+            base_url="https://openrouter.ai/api/v1",
+            max_retries=REINTENTOS_REV,
+            timeout=TIMEOUT_REV,
+            extra_body={
+                "models": list(MODELOS_OPENROUTER),
+                "route": "fallback",
+            },
+        )
+
+    if proveedor == "groq":
+        from langchain_groq import ChatGroq
+
+        return ChatGroq(
+            model=MODELO_REV_RESPALDO,
+            api_key=clave("GROQ_API_KEY"),
+            max_retries=REINTENTOS_REV,
+            timeout=TIMEOUT_REV,
+        )
+
+    raise ValueError(f"Proveedor de revisor no soportado: {proveedor}")

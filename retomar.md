@@ -4,6 +4,14 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 
 ## Estado al 2026-12-14
 
+## Cambio de revisor (2026-12-14)
+- El usuario confirmÃ³ que la API de OpenAI no tiene saldo y pidiÃ³ eliminarla del flujo.
+- El revisor ahora usa **OpenRouter** por defecto (`PROVEEDOR_REV=openrouter`, `OPENROUTER_API_KEY`) y su lista de modelos con `route=fallback`.
+- Si OpenRouter falla, el revisor prueba Groq (`GROQ_API_KEY`, `MODELO_REV_RESPALDO`).
+- `OPENAI_API_KEY` ya no se requiere ni figura en `.env.example`; la clave vieja del `.env` queda sin uso y puede eliminarse localmente.
+- Se actualizaron `AGENTS.md`, el SPEC y el prompt del agente para reflejar esta decisiÃ³n.
+- Pendiente de validaciÃ³n: ejecutar tests y una revisiÃ³n real contra OpenRouter con salida estructurada.
+
 ### Hecho
 - **Fase 1, datos y validadores.** Skill `skills/trivia-quality`, 42 tests, baseline migrado a `datos/trivias.jsonl` (70 registros: 50 aprobadas, 18 a revisión, 2 rechazadas) y `reportes/tabla_filtros.md`. Un hallazgo: la respuesta correcta queda en la 2.ª posición en 54 de 68 casos (χ² p≈1e-23).
 - **Fase 2, MCP.** `mcp_wikipedia/server.py` (FastMCP 3.4.15, solo lectura) con las tools `buscar_articulo` y `obtener_articulo`, que devuelven el `revision_id`. También tiene resources y el prompt `generar_trivia`. Se descartó `wikipedia-mcp` 2.0.1 porque no expone `revision_id`.
