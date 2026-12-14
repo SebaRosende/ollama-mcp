@@ -13,3 +13,8 @@ datos/wikipedia/
 
 # Notas privadas del TP
 info.md
+
+# Base SQLite (fuente de verdad, se versiona el export datos/trivias.jsonl)
+datos/*.db
+datos/*.db-wal
+datos/*.db-shm

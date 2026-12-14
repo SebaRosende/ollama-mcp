@@ -42,17 +42,23 @@ def buscar_duplicado(pregunta, existentes, umbral=UMBRAL_DEFECTO):
     return mejor
 
 
-def preguntas_guardadas(ruta_jsonl, estados=("aprobada", "a_revision")):
-    """Preguntas de trivias.jsonl que cuentan para duplicados
+ESTADOS_QUE_CUENTAN = ("pendiente", "aprobada", "a_revision")
+
+
+def preguntas_de(registros, estados=ESTADOS_QUE_CUENTAN):
+    """Preguntas de una lista de trivias (dicts) que cuentan para duplicados
     (las rechazadas no bloquean una pregunta nueva)."""
-    preguntas = []
+    return [
+        r["pregunta"] for r in registros
+        if r.get("estado") in estados and r.get("pregunta")
+    ]
+
+
+def preguntas_guardadas(ruta_jsonl, estados=ESTADOS_QUE_CUENTAN):
+    """Igual que preguntas_de, leyendo un .jsonl (el export de la base)."""
     with open(ruta_jsonl, encoding="utf-8") as f:
-        for linea in f:
-            if linea.strip():
-                registro = json.loads(linea)
-                if registro.get("estado") in estados and registro.get("pregunta"):
-                    preguntas.append(registro["pregunta"])
-    return preguntas
+        registros = [json.loads(linea) for linea in f if linea.strip()]
+    return preguntas_de(registros, estados)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Tabla de filtros
 
-Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.jsonl`. Porcentajes con IC de Wilson al 95 %. No editar a mano.
+Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.db`. Porcentajes con IC de Wilson al 95 %. No editar a mano.
 
 ## Brazo: baseline
 

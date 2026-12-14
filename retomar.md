@@ -98,5 +98,10 @@ Respuestas del usuario, ya pasadas al SPEC:
 - La clave de OpenAI se pegó en el chat. El usuario dice que ya la rotó, y la variable `OPENAI_API_KEY` ya está renombrada en el `.env` (verificado).
 - Definiciones cerradas. Pendiente: confirmar con el profesor la opción 4 + clasificador y el formato de entrega.
 
+## Avance de la Fase 3
+- [x] 2026-12-14: **migración a SQLite.** `almacen/db.py` (tablas trivias, etiquetas y temas; esquema portable a Postgres; export `.jsonl`). Adaptados migrar_baseline, evaluar y duplicados. `pytest`: 70 pasan. Corrí la migración real: 70 trivias, la tabla de filtros dio igual que antes. `datos/*.db` está en `.gitignore`.
+- [ ] `datos/temas.csv` (100-150 temas) para que el usuario lo corrija.
+- [ ] Agente mínimo con Gemini (verificar versiones de deepagents y el modelo).
+
 ## Próximo paso
 Fase 3: migrar a SQLite, armar `temas.csv` y el agente mínimo con Gemini.

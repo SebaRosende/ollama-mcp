@@ -1,6 +1,6 @@
 import json
 
-from duplicados import buscar_duplicado, normalizar_pregunta, preguntas_guardadas
+from duplicados import buscar_duplicado, normalizar_pregunta, preguntas_de, preguntas_guardadas
 
 EXISTENTES = [
     "¿En qué año se fundó el Club Estudiantes de Olavarría?",
@@ -46,7 +46,9 @@ def test_preguntas_guardadas_ignora_rechazadas(tmp_path):
         {"pregunta": "A", "estado": "aprobada"},
         {"pregunta": "B", "estado": "rechazada"},
         {"pregunta": "C", "estado": "a_revision"},
+        {"pregunta": "D", "estado": "pendiente"},
         {"pregunta": None, "estado": "aprobada"},
     ]
     ruta.write_text("\n".join(json.dumps(r) for r in registros) + "\n\n", encoding="utf-8")
-    assert preguntas_guardadas(ruta) == ["A", "C"]
+    assert preguntas_guardadas(ruta) == ["A", "C", "D"]
+    assert preguntas_de(registros) == ["A", "C", "D"]

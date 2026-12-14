@@ -1,23 +1,28 @@
-"""Importa las trivias del baseline (datos/resultados_trivia.json) al formato
-nuevo (datos/trivias.jsonl), con el veredicto de los validadores nuevos.
+"""Importa las trivias del baseline (datos/resultados_trivia.json) a la base
+SQLite (datos/trivias.db), con el veredicto de los validadores nuevos, y
+regenera el export datos/trivias.jsonl.
 
 - No modifica resultados_trivia.json ni mezcla las opciones: el baseline se
   mide tal como se generó (incluido el sesgo de posición).
-- Es idempotente: reemplaza solo las líneas con origen "baseline" y conserva
-  las del agente.
+- Es idempotente: reemplaza solo las trivias con origen "baseline" y conserva
+  las del agente. Ojo: borrar el baseline borra también sus etiquetas humanas,
+  así que no se vuelve a correr una vez que se empezó a etiquetar.
 
     python evaluacion/migrar_baseline.py
 """
 
 import hashlib
 import json
+from datetime import datetime, timedelta, timezone
 
-from comun import DATOS, TRIVIAS_JSONL
+from comun import DATOS, TRIVIAS_DB, TRIVIAS_JSONL  # primero: arma el sys.path
+from almacen import db  # noqa: E402
 from duplicados import UMBRAL_DEFECTO, buscar_duplicado
 from validar import validar_trivia
 
 ENTRADA = DATOS / "resultados_trivia.json"
 ARTICULOS = DATOS / "wikipedia"
+ORIGEN_FECHAS = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
 # Estados del baseline → estados nuevos.
 # "aprobada_automaticamente" no pasó por revisión humana.
@@ -93,6 +98,8 @@ def convertir(registro, preguntas_previas, indice):
         "dificultad_llm": registro.get("dificultad"),
         "dificultad_revisor": None,
         "semilla": None,  # el baseline no mezclaba
+        # Fecha ficticia que conserva el orden original del baseline.
+        "creado_en": (ORIGEN_FECHAS + timedelta(seconds=indice)).isoformat(),
         "timestamps": {"revisado_en": registro.get("revisado_en")},
     }
 
@@ -107,22 +114,23 @@ def main():
         if registro.get("estado") != "error" and registro.get("pregunta"):
             preguntas_previas.append(registro["pregunta"])
 
-    otros = []
-    if TRIVIAS_JSONL.exists():
-        with open(TRIVIAS_JSONL, encoding="utf-8") as f:
-            otros = [
-                linea for linea in f
-                if linea.strip() and json.loads(linea).get("origen") != "baseline"
-            ]
-
-    with open(TRIVIAS_JSONL, "w", encoding="utf-8", newline="\n") as f:
+    conn = db.conectar(TRIVIAS_DB)
+    try:
+        etiquetadas = conn.execute(
+            "SELECT COUNT(*) FROM etiquetas e JOIN trivias t ON t.id = e.trivia_id"
+            " WHERE t.origen = 'baseline'"
+        ).fetchone()[0]
+        if etiquetadas:
+            raise SystemExit("El baseline ya tiene etiquetas humanas: no se re-migra para no borrarlas.")
+        db.borrar_origen(conn, "baseline")
         for registro in convertidos:
-            f.write(json.dumps(registro, ensure_ascii=False) + "\n")
-        f.writelines(otros)
+            db.guardar_trivia(conn, registro)
+        total = db.exportar_jsonl(conn, TRIVIAS_JSONL)
+    finally:
+        conn.close()
 
-    print(f"Baseline migrado: {len(convertidos)} trivias → {TRIVIAS_JSONL.relative_to(DATOS.parent)}")
-    if otros:
-        print(f"Se conservaron {len(otros)} registros del agente.")
+    print(f"Baseline migrado: {len(convertidos)} trivias → {TRIVIAS_DB.relative_to(DATOS.parent)}")
+    print(f"Export: {total} trivias en total → {TRIVIAS_JSONL.relative_to(DATOS.parent)}")
 
 
 if __name__ == "__main__":

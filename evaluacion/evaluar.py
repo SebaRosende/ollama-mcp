@@ -1,4 +1,4 @@
-"""Regenera las tablas de evaluación a partir de datos/trivias.jsonl.
+"""Regenera las tablas de evaluación a partir de la base (datos/trivias.db).
 
 Agrupa por brazo (campo "origen": baseline, agente, ...) y escribe
 reportes/tabla_filtros.md.
@@ -6,11 +6,11 @@ reportes/tabla_filtros.md.
     python evaluacion/evaluar.py
 """
 
-import json
 import math
 from collections import Counter, defaultdict
 
-from comun import REPORTES, ROOT, TRIVIAS_JSONL
+from comun import REPORTES, ROOT, TRIVIAS_DB  # primero: arma el sys.path
+from almacen import db  # noqa: E402
 
 FILTROS = [
     ("estructura", "Estructura (4 opciones, 1 correcta, campos)"),
@@ -62,8 +62,11 @@ def pasa(registro, filtro):
 
 
 def cargar():
-    with open(TRIVIAS_JSONL, encoding="utf-8") as f:
-        return [json.loads(linea) for linea in f if linea.strip()]
+    conn = db.conectar(TRIVIAS_DB)
+    try:
+        return db.listar_trivias(conn)
+    finally:
+        conn.close()
 
 
 def tabla_brazo(registros):
@@ -101,7 +104,7 @@ def a_markdown(resultados):
     lineas = [
         "# Tabla de filtros",
         "",
-        "Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.jsonl`. "
+        "Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.db`. "
         "Porcentajes con IC de Wilson al 95 %. No editar a mano.",
         "",
     ]

@@ -71,7 +71,7 @@ Cubre lo que el código no puede: que la evidencia **respalde de verdad** la opc
 Campos, una fila por intento, **incluyendo rechazadas**:
 `id, titulo, url, revision_id, pregunta, opciones, correcta_idx, evidencia, explicacion, proveedor_gen, modelo_gen, proveedor_rev, veredicto_codigo{...}, veredicto_revisor{...}, estado(aprobada|rechazada|a_revision), motivo_rechazo, dificultad_llm, dificultad_revisor, semilla, timestamps`.
 Script único de migración que importe las 70 trivias actuales a este formato (marcando `origen: "baseline"`).
-Campos de la revisión humana (ver 4.5): `publicable_humano` (bool), `motivo_humano` (código de la lista fija o null), `comentario_humano` (str|null), `revisado_por`, `revisado_en`.
+Revisión humana (ver 4.5): tabla aparte **`etiquetas`** (`trivia_id`, `ronda` principal|consistencia, `publicable`, `motivo`, `comentario`, `revisado_por`, `revisado_en`), porque una trivia se etiqueta dos veces si cae en la re-etiqueta de consistencia. Código: `almacen/db.py`.
 
 ### 4.5 Clasificador "¿publicarías esta trivia?" (ML propio)
 - **Qué predice:** si una trivia es publicable (**sí/no**) y, si no, el **motivo** según la lista fija.

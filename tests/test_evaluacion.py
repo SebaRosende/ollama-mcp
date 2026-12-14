@@ -4,6 +4,7 @@ import pytest
 
 import evaluar
 import migrar_baseline
+from almacen import db
 
 
 def test_chi2_uniforme_perfecto():
@@ -62,11 +63,17 @@ def entorno(tmp_path, monkeypatch):
     entrada = tmp_path / "resultados_trivia.json"
     entrada.write_text(json.dumps(baseline), encoding="utf-8")
     salida = tmp_path / "trivias.jsonl"
-    salida.write_text(json.dumps({"id": "agente-1", "origen": "agente"}) + "\n", encoding="utf-8")
+    base_db = tmp_path / "trivias.db"
+    conn = db.conectar(base_db)
+    db.guardar_trivia(conn, {"id": "agente-1", "origen": "agente", "estado": "pendiente",
+                             "creado_en": "2026-12-15T00:00:00+00:00"})
+    conn.close()
 
     monkeypatch.setattr(migrar_baseline, "ENTRADA", entrada)
     monkeypatch.setattr(migrar_baseline, "ARTICULOS", articulos)
     monkeypatch.setattr(migrar_baseline, "TRIVIAS_JSONL", salida)
+    monkeypatch.setattr(migrar_baseline, "TRIVIAS_DB", base_db)
+    monkeypatch.setattr(evaluar, "TRIVIAS_DB", base_db)
     monkeypatch.setattr(migrar_baseline, "DATOS", tmp_path)
     return salida
 
@@ -103,6 +110,22 @@ def test_migracion_idempotente(entorno):
     primera = entorno.read_text(encoding="utf-8")
     migrar_baseline.main()
     assert entorno.read_text(encoding="utf-8") == primera
+
+
+def test_no_remigra_si_hay_etiquetas(entorno, tmp_path):
+    migrar_baseline.main()
+    conn = db.conectar(tmp_path / "trivias.db")
+    primera = db.listar_trivias(conn, origen="baseline")[0]
+    db.guardar_etiqueta(conn, primera["id"], publicable=True)
+    conn.close()
+    with pytest.raises(SystemExit):
+        migrar_baseline.main()
+
+
+def test_evaluar_lee_la_base(entorno):
+    migrar_baseline.main()
+    origenes = {r["origen"] for r in evaluar.cargar()}
+    assert origenes == {"baseline", "agente"}
 
 
 def test_tabla_brazo(entorno):

@@ -31,7 +31,7 @@ python scripts/ejecutar_objetivo.py      # recolecta + genera hasta TRIVIA_OBJET
 
 ## Evaluación (fase 1)
 ```
-python evaluacion/migrar_baseline.py   # resultados_trivia.json -> datos/trivias.jsonl (sin tocar el original)
+python evaluacion/migrar_baseline.py   # resultados_trivia.json -> datos/trivias.db + export trivias.jsonl (sin tocar el original)
 python evaluacion/evaluar.py           # regenera reportes/tabla_filtros.md
 pytest
 ```
