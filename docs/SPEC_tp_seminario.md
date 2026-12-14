@@ -61,7 +61,12 @@ Define `system_prompt` propio y no ve el razonamiento del generador, solo: artí
 Cubre lo que el código no puede: que la evidencia **respalde de verdad** la opción marcada y que los distractores no sean también correctos.
 
 ### 4.4 Persistencia
-`datos/trivias.jsonl`, una línea por intento, **incluyendo rechazadas**:
+**Fuente de verdad: SQLite** en `datos/trivias.db` (trivias, etiquetas humanas, lotes y estados). La UI y el agente escriben a la vez, así que se usan transacciones. El esquema usa SQL portable (tipos estándar, fechas ISO 8601, JSON como texto) para migrar después a **Postgres**, la base de la app.
+- `datos/temas.csv` sigue en CSV porque se edita a mano, y se importa a la base.
+- `datos/articulos/*.json` siguen como archivos: son copias fijas para reproducir.
+- `datos/trivias.jsonl` pasa a ser un **export** generado desde la base, para versionar en git (el `.db` no se commitea). El código de la Fase 1 que lee el `.jsonl` se adapta a la base.
+
+Campos, una fila por intento, **incluyendo rechazadas**:
 `id, titulo, url, revision_id, pregunta, opciones, correcta_idx, evidencia, explicacion, proveedor_gen, modelo_gen, proveedor_rev, veredicto_codigo{...}, veredicto_revisor{...}, estado(aprobada|rechazada|a_revision), motivo_rechazo, dificultad_llm, dificultad_revisor, semilla, timestamps`.
 Script único de migración que importe las 70 trivias actuales a este formato (marcando `origen: "baseline"`).
 Campos de la revisión humana (ver 4.5): `publicable_humano` (bool), `motivo_humano` (código de la lista fija o null), `comentario_humano` (str|null), `revisado_por`, `revisado_en`.

@@ -72,8 +72,17 @@ Respuestas del usuario, ya pasadas al SPEC:
   2. Informe **simple**, sin citas de literatura. **Reescribir el README al terminar el TP.**
   3. El usuario pregunta si usar **SQLite** en lugar de CSV/JSON. Pendiente de decidir (ver la respuesta).
 
+- 2026-12-14: **objetivo de la app: delegar todo al modelo**, para que genere y filtre las trivias de la app sin revisión humana. Por eso importa la consistencia del etiquetador.
+- 2026-12-14: **SQLite** como fuente de verdad (`datos/trivias.db`), `temas.csv` editable y export `.jsonl` para git. **La app usa Postgres**, así que el esquema tiene que ser portable. Pasado al SPEC 4.4.
+- 2026-12-14: el usuario pidió repasar qué más falta del proyecto. Preguntas que le hice:
+  1. Punto de operación del clasificador en la app: qué es peor, publicar una mala o descartar una buena.
+  2. Licencia de Wikipedia (CC BY-SA): atribución y compartir igual en la app.
+  3. Tono de las preguntas (voseo o neutro).
+  4. Columnas de `temas.csv` y lista de deportes.
+  5. Plan gratuito de Gemini: uso de los datos y cuota.
+
 ## Pendiente con el profesor
 - Formato y fecha de entrega.
 
 ## Próximo paso
-Decidir SQLite y pasar a la Fase 3.
+Cerrar este repaso y pasar a la Fase 3: migrar a SQLite y armar `temas.csv`.
