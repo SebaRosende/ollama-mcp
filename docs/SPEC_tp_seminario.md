@@ -10,7 +10,7 @@ Evolucionar el proyecto `trivia-wikipedia` (hoy: scripts que llaman a la API de 
 - **Wikipedia:** solo a través de un **servidor MCP**. El agente no usa `requests` ni la API REST directamente (`scripts/recolector.py` queda como baseline legado, no se toca).
 - **Framework:** DeepAgents (`create_deep_agent`) con subagentes y skills.
 - **Seguridad:** nunca imprimir, loguear ni commitear claves. Claves solo en `.env` (ya ignorado). El MCP es de solo lectura. Revisar cualquier skill/servidor de terceros antes de usarlo.
-- **No borrar ni modificar** `scripts/`, `datos/resultados_trivia.json` ni `web/`. El código nuevo va en carpetas nuevas.
+- **No borrar ni modificar** `scripts/` ni `datos/resultados_trivia.json`. El código nuevo va en carpetas nuevas. **Excepción autorizada:** `web/` y `scripts/revisar_trivias.py` se adaptan como UI de revisión (ver 4.6).
 - Idioma de código/comentarios/docs: español, igual que el repo.
 
 ## 3. Arquitectura
@@ -66,7 +66,7 @@ Campos de la revisión humana (ver 4.5): `publicable_humano` (bool), `motivo_hum
 
 ### 4.5 Clasificador "¿publicarías esta trivia?" (ML propio)
 - **Qué predice:** si una trivia es publicable (**sí/no**) y, si no, el **motivo** según la lista fija.
-- **Etiquetas:** las pone el usuario a mano en el paso de aprobación humana (`interrupt_on`, Fase 4). Elige una opción numerada, como si fuera un botón. No se agrega una UI nueva.
+- **Etiquetas:** las pone el usuario a mano en la **UI de revisión** (4.6), con botones.
 - **Motivos fijos del "no":**
   1. `evidencia_no_sustenta`: la evidencia no respalda la respuesta marcada.
   2. `ambigua`: hay más de una correcta o el enunciado es confuso.
@@ -80,7 +80,15 @@ Campos de la revisión humana (ver 4.5): `publicable_humano` (bool), `motivo_hum
 - **Variables:** rasgos calculados por código (longitudes, solapamiento de la pregunta con la evidencia, similitud entre distractores, longitud del artículo, deporte, veredictos de los validadores y del revisor), más TF-IDF de la pregunta.
 - **Modelos:** una línea base trivial (la clase mayoritaria), el veredicto del revisor LLM tomado como clasificador, regresión logística y random forest. Si se puede instalar, AutoGluon con la misma partición y la misma métrica (conecta con la opción 1 del TP).
 - **Métrica principal:** F1 de la clase "no publicar" y PR-AUC, con IC por bootstrap. El motivo se reporta como matriz de confusión descriptiva, sin conclusiones si hay pocos casos por clase.
+- La UI muestra la predicción del clasificador en cada tarjeta, una vez entrenado.
 - **Código:** `clasificador/` (entrenar.py, features.py, evaluar.py), con tests de `features.py`.
+
+### 4.6 UI de revisión (adaptación de `web/` + `scripts/revisar_trivias.py`)
+- Toda la revisión humana se hace en la UI, no en consola.
+- Lee y escribe `datos/trivias.jsonl` (ya no `datos/resultados_trivia.json`).
+- Los botones Aprobada / A revisión / Eliminar se **reemplazan** por **Publicar** / **No publicar**. "No publicar" despliega los 8 motivos de 4.5 como botones, más un comentario opcional.
+- Guarda `publicable_humano`, `motivo_humano`, `comentario_humano` y `revisado_en`.
+- Muestra la predicción del clasificador (sí/no, motivo, probabilidad) cuando exista.
 
 ## 5. Evaluación (parte de datos del TP)
 Definir **hipótesis y métricas antes de correr** (pre-registro en `docs/preregistro.md`).
@@ -114,13 +122,13 @@ trivia-wikipedia/
 1. **Datos y validadores:** migrar baseline + `validar.py`/`mezclar.py`/`duplicados.py` con tests → medir baseline. *Hecho cuando:* `pytest` pasa y hay tabla de filtros del baseline.
 2. **MCP:** conectar servidor Wikipedia, `buscar` y `obtener` desde un script mínimo. *Hecho cuando:* se obtiene un artículo en español y queda guardado con `revision_id`.
 3. **Agente mínimo:** `create_deep_agent` con tools MCP + locales y la skill, un solo proveedor. *Hecho cuando:* genera 5 trivias válidas de punta a punta.
-4. **Revisor + HITL:** subagente con otro proveedor, `interrupt_on` en guardar. *Hecho cuando:* rechazos quedan guardados con motivo y el flujo pausa para aprobación, donde el humano elige sí/no y el motivo con opciones numeradas, que se guardan como etiqueta.
+4. **Revisor + HITL:** subagente con otro proveedor, `interrupt_on` en guardar. *Hecho cuando:* rechazos quedan guardados con motivo y la aprobación humana se hace desde la UI (4.6) y queda guardada como etiqueta.
 5. **Clasificador:** con ≥300 etiquetas humanas, entrenar y evaluar según 4.5. *Hecho cuando:* hay una tabla de modelos con IC en `reportes/`.
 6. **Evaluación y reporte:** correr ambos brazos, `evaluar.py`, informe (`docs/informe.md`) con límites y amenazas a la validez.
 7. **Entrega:** README con instalación, `.env.example`, comandos, y qué se ejecutó y qué no.
 
 ## 8. Fuera de alcance
-Ollama/modelos locales, nuevas UI, fine-tuning, uso de la API REST de Wikipedia desde el agente, despliegue.
+Ollama/modelos locales, UI nuevas aparte de la adaptación de `web/` (4.6), fine-tuning, uso de la API REST de Wikipedia desde el agente, despliegue.
 
 ## 9. Riesgos y preguntas abiertas
 - Límites gratuitos de Gemini/Groq (429): reintentos con backoff y reanudación; guardar progreso.

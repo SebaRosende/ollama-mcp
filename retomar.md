@@ -41,8 +41,14 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
   3. Las claves ya están en `.env`.
   4. **Todavía no codear.**
 
+- 2026-12-14, decisión sobre la UI:
+  1. **Se modifica `web/` y `scripts/revisar_trivias.py`** (autorizado; quedó en `AGENTS.md`). `datos/resultados_trivia.json` sigue intocable.
+  2. **Toda la revisión humana va por la UI**, nada en consola.
+  3. Se **reemplazan** los botones viejos por **Publicar / No publicar + motivo**.
+  - En el SPEC quedó la nueva sección 4.6 (UI de revisión) y se ajustaron la 4.5 y la Fase 4.
+
 ## Preguntas abiertas
-- Cómo se integra la UI (ver la respuesta 1 de arriba).
+- `interrupt_on` con la UI: ¿el agente pausa y la UI lo reanuda, o el agente guarda como pendiente y no se usa `interrupt_on`?
 - Confirmar con el profesor el formato y la fecha de entrega.
 
 ## Próximo paso

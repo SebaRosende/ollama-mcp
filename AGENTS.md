@@ -8,7 +8,8 @@ Proyecto: agente de trivias desde Wikipedia (TP del seminario). **Leé `docs/SPE
 - Wikipedia: solo vía servidor MCP. **No usar `requests` ni la API REST** en el agente.
 - Agente: DeepAgents (`create_deep_agent`) con subagentes y skills.
 - Claves solo en `.env` (ignorado por git). Nunca imprimirlas, loguearlas ni commitearlas.
-- No modificar ni borrar `scripts/`, `web/` ni `datos/resultados_trivia.json`: son el baseline. Código nuevo en carpetas nuevas.
+- No modificar ni borrar `scripts/` ni `datos/resultados_trivia.json`: son el baseline. Código nuevo en carpetas nuevas.
+- Excepción autorizada por el usuario (2026-12-14): se pueden modificar `web/` y `scripts/revisar_trivias.py` para la UI de revisión (Publicar / No publicar + motivo). `datos/resultados_trivia.json` sigue intocable.
 - Verificar versiones y nombres de modelos en la documentación vigente; fijar versiones en `requirements.txt`.
 - Antes de usar un servidor MCP o skill de terceros, revisar su código y que sea de solo lectura.
 
