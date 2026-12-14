@@ -144,3 +144,4 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 ## Actualización 2026-12-14 (verificación OpenAI)
 - Se probó `OPENAI_API_KEY` contra `OpenAI().models.list()` sin imprimir la clave.
 - Resultado: **HTTP 401 `AuthenticationError`**; la clave configurada no es válida. No se pudo verificar todavía la disponibilidad de `gpt-5.4-mini`/`gpt-5.4-nano`.
+- Verificación posterior con `curl.exe`, usando exactamente la clave de la línea 3 de `.env`: **HTTP 200** contra `https://api.openai.com/v1/models`. La prueba anterior con el SDK probablemente tomó una variable `OPENAI_API_KEY` preexistente, porque `load_dotenv()` no sobrescribe el entorno por defecto.
