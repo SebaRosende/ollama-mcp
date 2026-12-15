@@ -29,6 +29,12 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - Verificado en SQLite: quedaron **10 etiquetas principales** guardadas.
 - Esas etiquetas corresponden a la cola existente; el lote generado `lote-20261214-235946` sigue pausado y todavÃ­a tiene 0 registros guardados.
 
+## Reanudación de lote y ordenamiento (2026-12-15)
+- Se actualizó `agente/reanudar.py`, `scripts/revisar_trivias.py` y `web/app.js` para aceptar `cantidad` (hasta 10) y responder todas las interrupciones pendientes de un lote al reanudar.
+- Verificado en `datos/trivias.db`: las 10 trivias de `lote-20261214-235946` ya quedaron guardadas como `pendiente` (total en la base: 81 trivias; 11 `pendiente`, 18 `a_revision`, 50 `aprobada`, 2 `rechazada`; 10 etiquetas humanas en `principal`).
+- Se corrigió el filtro `rechazadas_revisor` en `scripts/revisar_trivias.py` para mostrar cualquier trivia rechazada con `proveedor_rev` (no solo `"openai"`).
+- Pendiente: validar una revisión real con OpenRouter/Groq sobre las trivias pendientes y seguir etiquetando desde la UI (`http://127.0.0.1:8000/`).
+
 ### Hecho
 - **Fase 1, datos y validadores.** Skill `skills/trivia-quality`, 42 tests, baseline migrado a `datos/trivias.jsonl` (70 registros: 50 aprobadas, 18 a revisión, 2 rechazadas) y `reportes/tabla_filtros.md`. Un hallazgo: la respuesta correcta queda en la 2.ª posición en 54 de 68 casos (χ² p≈1e-23).
 - **Fase 2, MCP.** `mcp_wikipedia/server.py` (FastMCP 3.4.15, solo lectura) con las tools `buscar_articulo` y `obtener_articulo`, que devuelven el `revision_id`. También tiene resources y el prompt `generar_trivia`. Se descartó `wikipedia-mcp` 2.0.1 porque no expone `revision_id`.

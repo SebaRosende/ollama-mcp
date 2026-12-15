@@ -38,7 +38,7 @@ document.querySelector("#refresh").addEventListener("click", () => cargar().catc
 document.querySelector("#resume-lote").addEventListener("click", async () => {
   const lote = document.querySelector("#lote-id").value.trim();
   if (!lote) return error(new Error("Indicá el lote pausado"));
-  const r = await fetch(`/api/lotes/${encodeURIComponent(lote)}/reanudar`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({decision: "approve"}) });
+  const r = await fetch(`/api/lotes/${encodeURIComponent(lote)}/reanudar`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({decision: "approve", cantidad: 10}) });
   if (!r.ok) { const dato = await r.json().catch(() => ({})); throw new Error(dato.error || "No se pudo reanudar"); }
   cargar().catch(error);
 });

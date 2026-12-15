@@ -52,13 +52,15 @@ class Handler(BaseHTTPRequestHandler):
                     conn = db.conectar()
                     if vista == "rechazadas_revisor":
                         filas = db.listar_trivias(conn, estados=["rechazada"])
-                        filas = [f for f in filas if f.get("proveedor_rev") == "openai"]
+                        filas = [f for f in filas if f.get("proveedor_rev")]
                     elif vista == "todos":
                         filas = db.listar_trivias(conn)
                     else:
                         # `pendiente` permite revisar mientras OpenAI está sin saldo.
                         filas = db.listar_trivias(conn, estados=["a_revision", "pendiente"])
                     etiquetas = db.etiquetas(conn)
+                    if vista not in {"rechazadas_revisor", "todos"}:
+                        filas = [f for f in filas if f["id"] not in etiquetas]
                     datos = [enriquecer(f, etiquetas) for f in filas[:limite]]
                     conn.close()
                 respuesta_json(self, {"trivias": datos, "motivos": MOTIVOS})
@@ -127,10 +129,15 @@ class Handler(BaseHTTPRequestHandler):
             cuerpo = json.loads(self.rfile.read(largo) or b"{}")
             decision = cuerpo.get("decision", "approve")
             mensaje = cuerpo.get("mensaje")
+            cantidad = cuerpo.get("cantidad")
+            if cantidad is not None:
+                cantidad = int(cantidad)
+                if cantidad < 1 or cantidad > 10:
+                    raise ValueError("cantidad debe estar entre 1 y 10")
             if decision not in {"approve", "reject"}:
                 raise ValueError
             from agente.reanudar import reanudar_lote
-            resultado = asyncio.run(reanudar_lote(lote_id, decision, mensaje))
+            resultado = asyncio.run(reanudar_lote(lote_id, decision, mensaje, cantidad=cantidad))
             respuesta_json(self, {"lote_id": lote_id, "reanudado": True, "resultado": str(resultado)})
         except (ValueError, TypeError, json.JSONDecodeError) as error:
             respuesta_json(self, {"error": str(error) or "Solicitud inválida"}, 400)
