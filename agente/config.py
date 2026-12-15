@@ -44,6 +44,8 @@ REINTENTOS_GEN = int(os.getenv("REINTENTOS_GEN", "2"))
 TIMEOUT_GEN = float(os.getenv("TIMEOUT_GEN", "90"))
 REINTENTOS_REV = int(os.getenv("REINTENTOS_REV", "2"))
 TIMEOUT_REV = float(os.getenv("TIMEOUT_REV", "60"))
+PAUSA_ENTRE_CONSULTAS = float(os.getenv("PAUSA_ENTRE_CONSULTAS", "5"))
+MAX_CONCURRENCIA = int(os.getenv("MAX_CONCURRENCIA", "1"))
 
 # Texto máximo del artículo que se pasa al modelo (la copia en disco va entera).
 MAX_CARACTERES_ARTICULO = int(os.getenv("MAX_CARACTERES_ARTICULO", "15000"))

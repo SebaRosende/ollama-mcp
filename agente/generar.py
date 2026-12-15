@@ -31,6 +31,7 @@ async def ejecutar_con_progreso(agente, pedido, recursion_limit, inicio, thread_
         {"messages": [{"role": "user", "content": pedido}]},
         config={
             "recursion_limit": recursion_limit,
+            "max_concurrency": config.MAX_CONCURRENCIA,
             "configurable": {"thread_id": thread_id} if thread_id else {},
         },
         stream_mode="values",
@@ -47,6 +48,8 @@ async def ejecutar_con_progreso(agente, pedido, recursion_limit, inicio, thread_
             elif tipo == "tool":
                 print(f"  [{time.monotonic() - inicio:6.1f}s] respuesta de tool: {nombre or '?'}", flush=True)
         mensajes_vistos = len(mensajes)
+        if config.PAUSA_ENTRE_CONSULTAS > 0:
+            await asyncio.sleep(config.PAUSA_ENTRE_CONSULTAS)
     return estado_final or {"messages": []}
 
 
