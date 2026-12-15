@@ -104,6 +104,9 @@ function card(t) {
     t.deporte ? `<span class="badge">${escapeHtml(t.deporte)}</span>` : "",
     t.lote_id ? `<span class="badge">${escapeHtml(t.lote_id)}</span>` : "",
     t.proveedor_gen ? `<span class="badge">gen: ${escapeHtml(t.proveedor_gen)}</span>` : "",
+    t.estado === "pendiente"
+      ? `<span class="badge">Sin revisar por LLM</span>`
+      : `<span class="badge">Revisada por LLM</span>`,
   ].filter(Boolean).join("");
   const botones = t.estado === "aprobada"
     ? `<div class="decision"><button class="review" data-volver-revision="true">Volver a revisión</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
