@@ -203,7 +203,7 @@ btnGen.addEventListener("click", async () => {
     filtroDeporte.value = "";
     state.pagina = 1;
     await cargar();
-    avisar(dato.lote_id ? `Listo: se generó y guardó el lote ${dato.lote_id} en Cola principal.` : "Listo: generación terminada.", "ok");
+    avisar(dato.lote_id ? `Listo: se generó el lote ${dato.lote_id} en estado pendiente; usá "Revisar pendientes" para evaluarla con el LLM.` : "Listo: generación terminada.", "ok");
   } catch (e) {
     avisar(e.message || "Error al generar", "err");
     error(e);
