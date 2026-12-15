@@ -213,6 +213,44 @@ class Handler(BaseHTTPRequestHandler):
             m = re.search(r"lote-\d{8}-\d{6}", salida)
             respuesta_json(self, {"ok": True, "lote_id": m.group(0) if m else None})
             return
+        if self.path == "/api/revisar":
+            from agente.revisor import revisar_trivia_con_metadatos
+            with LOCK:
+                conn = db.conectar()
+                pendientes = db.listar_trivias(conn, estado="pendiente")
+                conn.close()
+            if not pendientes:
+                respuesta_json(self, {"ok": True, "revisadas": 0, "detalle": {}})
+                return
+            art_dir = ROOT / "datos" / "articulos"
+            conteo = {"aprobada": 0, "rechazada": 0, "a_revision": 0}
+            mapa_estado = {"aprobar": "aprobada", "aprobada": "aprobada", "rechazar": "rechazada", "rechazada": "rechazada"}
+            for t in pendientes:
+                titulo = (t.get("fuente_titulo") or "").replace(" ", "_")
+                revid = t.get("fuente_revid")
+                art_path = art_dir / f"{titulo}__rev{revid}.json" if titulo and revid else None
+                if art_path and art_path.exists():
+                    articulo = json.loads(art_path.read_text(encoding="utf-8"))
+                else:
+                    articulo = {"texto": t.get("evidencia", "")}
+                try:
+                    veredicto, _, _ = revisar_trivia_con_metadatos(t, articulo)
+                    nuevo = mapa_estado.get(veredicto.get("decision"), "a_revision")
+                    motivo = veredicto.get("motivo") or veredicto.get("razon") or ""
+                    with LOCK:
+                        conn = db.conectar()
+                        db.actualizar_estado(conn, t["id"], nuevo, motivo or None)
+                        conn.close()
+                    conteo[nuevo] = conteo.get(nuevo, 0) + 1
+                except Exception as exc:
+                    respuesta_json(self, {"error": f"Error revisando {t['id']}: {exc}"}, 500)
+                    return
+            with LOCK:
+                conn = db.conectar()
+                db.exportar_jsonl(conn)
+                conn.close()
+            respuesta_json(self, {"ok": True, "revisadas": len(pendientes), "detalle": conteo})
+            return
         prefijo = "/api/lotes/"
         if not self.path.startswith(prefijo) or not self.path.endswith("/reanudar"):
             respuesta_json(self, {"error": "No encontrado"}, 404)

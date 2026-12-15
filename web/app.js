@@ -184,6 +184,29 @@ btnGen.addEventListener("click", async () => {
     btnGen.textContent = "Generar 1 pregunta";
   }
 });
+const btnRev = document.querySelector("#review-pending");
+btnRev.addEventListener("click", async () => {
+  btnRev.disabled = true;
+  btnRev.textContent = "Revisando…";
+  try {
+    const r = await fetch("/api/revisar", { method: "POST" });
+    const dato = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(dato.error || "No se pudo revisar");
+    await cargar();
+    if (!dato.revisadas) {
+      avisar("No hay trivias pendientes para revisar.", "ok");
+    } else {
+      const d = dato.detalle || {};
+      avisar(`Revisadas ${dato.revisadas}: ${d.aprobada || 0} aprobada(s), ${d.rechazada || 0} rechazada(s), ${d.a_revision || 0} a revisión.`, "ok");
+    }
+  } catch (e) {
+    avisar(e.message || "Error al revisar", "err");
+    error(e);
+  } finally {
+    btnRev.disabled = false;
+    btnRev.textContent = "Revisar pendientes";
+  }
+});
 document.querySelector("#resume-lote").addEventListener("click", async () => {
   const lote = document.querySelector("#lote-id").value.trim();
   if (!lote) return error(new Error("Indicá el lote pausado"));
