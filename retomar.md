@@ -12,6 +12,13 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - Se actualizaron `AGENTS.md`, el SPEC y el prompt del agente para reflejar esta decisiÃ³n.
 - Pendiente de validaciÃ³n: ejecutar tests y una revisiÃ³n real contra OpenRouter con salida estructurada.
 
+## Prueba de lote con el nuevo flujo (2026-12-14)
+- Se ejecutÃ³ `python -m agente.generar --n 10 --semilla 1` con Gemini, OpenRouter y Groq.
+- Gemini fallÃ³ con `GoogleAPIError` y Groq tambiÃ©n fallÃ³ con `APIStatusError`.
+- El fallback llegÃ³ a OpenRouter, que obtuvo los 10 artÃ­culos y generÃ³ 10 llamadas a `registrar_trivia`.
+- El lote quedÃ³ pausado por HITL antes de guardar, como corresponde: `lote-20261214-235946`.
+- Estado confirmado: 0 registros guardados; falta reanudar desde la UI con decisiones humanas.
+
 ### Hecho
 - **Fase 1, datos y validadores.** Skill `skills/trivia-quality`, 42 tests, baseline migrado a `datos/trivias.jsonl` (70 registros: 50 aprobadas, 18 a revisión, 2 rechazadas) y `reportes/tabla_filtros.md`. Un hallazgo: la respuesta correcta queda en la 2.ª posición en 54 de 68 casos (χ² p≈1e-23).
 - **Fase 2, MCP.** `mcp_wikipedia/server.py` (FastMCP 3.4.15, solo lectura) con las tools `buscar_articulo` y `obtener_articulo`, que devuelven el `revision_id`. También tiene resources y el prompt `generar_trivia`. Se descartó `wikipedia-mcp` 2.0.1 porque no expone `revision_id`.
