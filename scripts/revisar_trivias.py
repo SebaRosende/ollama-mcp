@@ -204,7 +204,7 @@ class Handler(BaseHTTPRequestHandler):
                 cwd=str(ROOT),
                 capture_output=True,
                 text=True,
-                timeout=120,
+                timeout=300,
             )
             salida = (res.stdout or "") + "\n" + (res.stderr or "")
             if res.returncode != 0:

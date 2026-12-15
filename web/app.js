@@ -5,6 +5,13 @@ const summary = document.querySelector("#summary");
 const stats = document.querySelector("#stats");
 const paginationTop = document.querySelector("#pagination");
 const paginationBottom = document.querySelector("#pagination-bottom");
+const notice = document.querySelector("#notice");
+
+function avisar(texto, tipo = "ok") {
+  notice.textContent = texto;
+  notice.className = `notice ${tipo}`;
+  notice.hidden = false;
+}
 const filtroEstado = document.querySelector("#filtro-estado");
 const filtroLote = document.querySelector("#filtro-lote");
 const filtroDeporte = document.querySelector("#filtro-deporte");
@@ -147,11 +154,24 @@ btnGen.addEventListener("click", async () => {
     const r = await fetch("/api/generar", { method: "POST" });
     const dato = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(dato.error || "No se pudo generar");
-    if (dato.lote_id) document.querySelector("#lote-id").value = dato.lote_id;
+    if (dato.lote_id) {
+      document.querySelector("#lote-id").value = dato.lote_id;
+      const r2 = await fetch(`/api/lotes/${encodeURIComponent(dato.lote_id)}/reanudar`, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({decision: "approve", cantidad: 1}),
+      });
+      if (!r2.ok) {
+        const d2 = await r2.json().catch(() => ({}));
+        throw new Error(d2.error || "Se generó pero no se pudo reanudar");
+      }
+    }
     state.vista = "cola";
     state.pagina = 1;
     await cargar();
+    avisar(dato.lote_id ? `Listo: se generó y guardó el lote ${dato.lote_id} en Cola principal.` : "Listo: generación terminada.", "ok");
   } catch (e) {
+    avisar(e.message || "Error al generar", "err");
     error(e);
   } finally {
     btnGen.disabled = false;
@@ -161,9 +181,15 @@ btnGen.addEventListener("click", async () => {
 document.querySelector("#resume-lote").addEventListener("click", async () => {
   const lote = document.querySelector("#lote-id").value.trim();
   if (!lote) return error(new Error("Indicá el lote pausado"));
-  const r = await fetch(`/api/lotes/${encodeURIComponent(lote)}/reanudar`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({decision: "approve", cantidad: 10}) });
-  if (!r.ok) { const dato = await r.json().catch(() => ({})); throw new Error(dato.error || "No se pudo reanudar"); }
-  cargar().catch(error);
+  try {
+    const r = await fetch(`/api/lotes/${encodeURIComponent(lote)}/reanudar`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({decision: "approve"}) });
+    if (!r.ok) { const dato = await r.json().catch(() => ({})); throw new Error(dato.error || "No se pudo reanudar"); }
+    await cargar();
+    avisar(`Lote ${lote} reanudado.`, "ok");
+  } catch (e) {
+    avisar(e.message || "No se pudo reanudar", "err");
+    error(e);
+  }
 });
 async function eliminar(cardElement) {
   const r = await fetch(`/api/trivias/${encodeURIComponent(cardElement.dataset.id)}`, { method: "DELETE" });

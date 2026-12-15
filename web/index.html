@@ -6,6 +6,7 @@
 </head>
 <body><main class="shell">
   <header class="topbar"><div><p class="eyebrow">Panel local</p><h1>Revisión humana</h1><p class="subtitle">El agente genera y valida en código (<b>pendiente</b>); el revisor LLM filtra (<b>aprobada / rechazada / a_revision</b>). <b>Cola principal</b> es tu cola humana para etiquetar; <b>Rechazadas por revisor</b> guarda las que descartó el LLM para auditarlo.</p></div><div class="actions-top"><button id="generate-one" class="button">Generar 1 pregunta</button><button id="refresh" class="button">Actualizar</button></div></header>
+  <div id="notice" class="notice" hidden></div>
   <section id="stats" class="stats" aria-label="Resumen"></section>
   <nav class="filters">
     <button class="filter active" data-vista="cola">Cola principal</button>
