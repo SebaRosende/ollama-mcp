@@ -167,6 +167,12 @@ btnRefresh.addEventListener("click", async () => {
     btnRefresh.textContent = orig;
   }
 });
+const btnRefreshInfo = document.querySelector("#refresh-info");
+if (btnRefreshInfo) {
+  btnRefreshInfo.addEventListener("click", () => {
+    avisar("Actualizar recarga la lista, los contadores y los filtros desde la base de datos (útil si generaste trivias por consola).", "ok");
+  });
+}
 const btnGen = document.querySelector("#generate-one");
 btnGen.addEventListener("click", async () => {
   btnGen.disabled = true;
