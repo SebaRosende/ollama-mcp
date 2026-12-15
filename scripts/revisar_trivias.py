@@ -60,10 +60,10 @@ class Handler(BaseHTTPRequestHandler):
                     elif vista == "todos":
                         filas = list(todas)
                     else:
-                        # `pendiente` permite revisar mientras OpenAI está sin saldo.
+                        # Solo trivias ya revisadas por el LLM (no `pendiente`) y sin etiqueta humana.
                         filas = [
                             f for f in todas
-                            if f.get("estado") in {"a_revision", "pendiente"} and f["id"] not in etiquetas
+                            if f.get("estado") in {"a_revision", "aprobada"} and f["id"] not in etiquetas
                         ]
                     if estado_filtro:
                         filas = [f for f in filas if f.get("estado") == estado_filtro]
@@ -83,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
                             lotes.add(f["lote_id"])
                         if f.get("deporte"):
                             deportes.add(f["deporte"])
-                        if est in {"a_revision", "pendiente"} and f["id"] not in etiquetas:
+                        if est in {"a_revision", "aprobada"} and f["id"] not in etiquetas:
                             cola_pendiente += 1
 
                     etiquetas_si = sum(1 for e in etiquetas.values() if e.get("publicable"))
