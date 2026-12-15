@@ -150,11 +150,28 @@ filtroDeporte.addEventListener("change", () => { state.deporte = filtroDeporte.v
   if (e.target.matches(".page-prev") && state.pagina > 1) { state.pagina -= 1; render(); window.scrollTo(0, 0); }
   if (e.target.matches(".page-next")) { state.pagina += 1; render(); window.scrollTo(0, 0); }
 }));
-document.querySelector("#refresh").addEventListener("click", () => cargar().catch(error));
+const btnRefresh = document.querySelector("#refresh");
+btnRefresh.addEventListener("click", async () => {
+  btnRefresh.disabled = true;
+  const orig = btnRefresh.textContent;
+  btnRefresh.textContent = "⏳ Actualizando…";
+  avisar("⏳ Actualizando lista…", "ok");
+  try {
+    await cargar();
+    avisar("Lista actualizada.", "ok");
+  } catch (e) {
+    avisar(e.message || "Error al actualizar", "err");
+    error(e);
+  } finally {
+    btnRefresh.disabled = false;
+    btnRefresh.textContent = orig;
+  }
+});
 const btnGen = document.querySelector("#generate-one");
 btnGen.addEventListener("click", async () => {
   btnGen.disabled = true;
-  btnGen.textContent = "Generando…";
+  btnGen.textContent = "⏳ Generando…";
+  avisar("⏳ Generando 1 pregunta (puede tardar unos segundos)…", "ok");
   try {
     const r = await fetch("/api/generar", { method: "POST" });
     const dato = await r.json().catch(() => ({}));
@@ -192,7 +209,8 @@ btnGen.addEventListener("click", async () => {
 const btnRev = document.querySelector("#review-pending");
 btnRev.addEventListener("click", async () => {
   btnRev.disabled = true;
-  btnRev.textContent = "Revisando…";
+  btnRev.textContent = "⏳ Revisando…";
+  avisar("⏳ Revisando trivias pendientes con el LLM…", "ok");
   try {
     const r = await fetch("/api/revisar", { method: "POST" });
     const dato = await r.json().catch(() => ({}));
@@ -212,9 +230,14 @@ btnRev.addEventListener("click", async () => {
     btnRev.textContent = "Revisar pendientes";
   }
 });
-document.querySelector("#resume-lote").addEventListener("click", async () => {
+const btnResume = document.querySelector("#resume-lote");
+btnResume.addEventListener("click", async () => {
   const lote = document.querySelector("#lote-id").value.trim();
-  if (!lote) return error(new Error("Indicá el lote pausado"));
+  if (!lote) return avisar("Indicá el lote pausado.", "err");
+  btnResume.disabled = true;
+  const orig = btnResume.textContent;
+  btnResume.textContent = "⏳ Reanudando…";
+  avisar(`⏳ Reanudando lote ${lote}…`, "ok");
   try {
     const r = await fetch(`/api/lotes/${encodeURIComponent(lote)}/reanudar`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({decision: "approve"}) });
     if (!r.ok) { const dato = await r.json().catch(() => ({})); throw new Error(dato.error || "No se pudo reanudar"); }
@@ -231,6 +254,9 @@ document.querySelector("#resume-lote").addEventListener("click", async () => {
   } catch (e) {
     avisar(e.message || "No se pudo reanudar", "err");
     error(e);
+  } finally {
+    btnResume.disabled = false;
+    btnResume.textContent = orig;
   }
 });
 async function eliminar(cardElement) {
