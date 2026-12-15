@@ -14,7 +14,7 @@ Basadas en el prompt de `scripts/generar_lote.py` (baseline), con el alcance nue
 6. Exactamente 4 opciones y una sola correcta. Opciones distintas entre sí.
 7. Distractores creíbles: del mismo tipo que la respuesta (si es un año, años cercanos; si es un club, clubes del mismo ámbito). Ninguno puede ser también correcto según el artículo.
 8. La explicación debe coincidir con la fuente y con la opción marcada.
-9. Evidencia: una cita **textual y exacta** del artículo que sustente la respuesta. Solo se toleran diferencias de espacios, comillas y guiones; una paráfrasis es un rechazo.
+9. Evidencia: una cita **textual y exacta** del artículo que sustente la respuesta. Debe ser una **oración completa** (con sujeto y contexto, no un fragmento cortado que empiece con "incluyendo..." o "al llevar..."). Solo se toleran diferencias de espacios, comillas y guiones; una paráfrasis es un rechazo.
 10. Tema: exactamente uno de `deportes` (deporte en Argentina) o `argentinos_mundo` (argentinos que compiten afuera).
 11. Subtema: el deporte (fútbol, básquet, hockey, tenis, rugby…).
 12. Dificultad: `facil`, `media` o `dificil`.
