@@ -217,7 +217,7 @@ class Handler(BaseHTTPRequestHandler):
             from agente.revisor import revisar_trivia_con_metadatos
             with LOCK:
                 conn = db.conectar()
-                pendientes = db.listar_trivias(conn, estado="pendiente")
+                pendientes = [t for t in db.listar_trivias(conn) if t.get("estado") == "pendiente"]
                 conn.close()
             if not pendientes:
                 respuesta_json(self, {"ok": True, "revisadas": 0, "detalle": {}})
@@ -234,12 +234,12 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     articulo = {"texto": t.get("evidencia", "")}
                 try:
-                    veredicto, _, _ = revisar_trivia_con_metadatos(t, articulo)
-                    nuevo = mapa_estado.get(veredicto.get("decision"), "a_revision")
-                    motivo = veredicto.get("motivo") or veredicto.get("razon") or ""
+                    veredicto, proveedor_rev, modelo_rev = revisar_trivia_con_metadatos(t, articulo)
+                    pasa = veredicto.get("sustenta_respuesta") and veredicto.get("unica_correcta")
+                    nuevo = "a_revision" if pasa else "rechazada"
                     with LOCK:
                         conn = db.conectar()
-                        db.actualizar_estado(conn, t["id"], nuevo, motivo or None)
+                        db.guardar_veredicto_revisor(conn, t["id"], veredicto, modelo_rev, proveedor_rev)
                         conn.close()
                     conteo[nuevo] = conteo.get(nuevo, 0) + 1
                 except Exception as exc:

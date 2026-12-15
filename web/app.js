@@ -98,14 +98,16 @@ function card(t) {
   const etiquetaTxt = decidido
     ? `<div class="after"><b>Tu etiqueta:</b> ${t.etiqueta_humana.publicable ? "Publicar" : `No publicar (${escapeHtml(motivoTexto[t.etiqueta_humana.motivo] || t.etiqueta_humana.motivo || "-")})`}${t.etiqueta_humana.comentario ? ` — ${escapeHtml(t.etiqueta_humana.comentario)}` : ""}</div>`
     : "";
-  const veredicto = decidido && t.veredicto_revisor ? `<div class="after"><b>Veredicto del revisor:</b> ${escapeHtml(t.veredicto_revisor.motivo || "Aprobada por el revisor")}</div>` : "";
+  const veredicto = (decidido || t.estado === "rechazada") && (t.veredicto_revisor || t.motivo_rechazo)
+    ? `<div class="after"><b>Veredicto del revisor:</b> ${escapeHtml((t.veredicto_revisor && t.veredicto_revisor.motivo) || t.motivo_rechazo || "Aprobada por el revisor")}</div>`
+    : "";
   const prediccion = decidido && t.prediccion_clasificador ? `<div class="after"><b>Predicción:</b> ${escapeHtml(t.prediccion_clasificador)}</div>` : "";
   const badges = [
     t.deporte ? `<span class="badge">${escapeHtml(t.deporte)}</span>` : "",
     t.lote_id ? `<span class="badge">${escapeHtml(t.lote_id)}</span>` : "",
     t.proveedor_gen ? `<span class="badge">gen: ${escapeHtml(t.proveedor_gen)}</span>` : "",
     t.estado === "pendiente"
-      ? `<span class="badge">Sin revisar por LLM</span>`
+      ? `<span class="badge">Falta revisión automática (LLM)</span>`
       : `<span class="badge">Revisada por LLM</span>`,
   ].filter(Boolean).join("");
   const botones = t.estado === "aprobada"
