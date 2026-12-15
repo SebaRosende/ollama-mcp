@@ -24,6 +24,11 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - Se agregÃ³ `MAX_CONCURRENCIA=1` y `PAUSA_ENTRE_CONSULTAS=5` para serializar el flujo y dejar segundos entre estados/consultas.
 - Ambos valores son configurables desde `.env`; la UI sigue en `http://127.0.0.1:8000/`.
 
+## Etiquetado humano inicial (2026-12-15)
+- El usuario respondiÃ³ las 10 trivias que mostraba la cola principal.
+- Verificado en SQLite: quedaron **10 etiquetas principales** guardadas.
+- Esas etiquetas corresponden a la cola existente; el lote generado `lote-20261214-235946` sigue pausado y todavÃ­a tiene 0 registros guardados.
+
 ### Hecho
 - **Fase 1, datos y validadores.** Skill `skills/trivia-quality`, 42 tests, baseline migrado a `datos/trivias.jsonl` (70 registros: 50 aprobadas, 18 a revisión, 2 rechazadas) y `reportes/tabla_filtros.md`. Un hallazgo: la respuesta correcta queda en la 2.ª posición en 54 de 68 casos (χ² p≈1e-23).
 - **Fase 2, MCP.** `mcp_wikipedia/server.py` (FastMCP 3.4.15, solo lectura) con las tools `buscar_articulo` y `obtener_articulo`, que devuelven el `revision_id`. También tiene resources y el prompt `generar_trivia`. Se descartó `wikipedia-mcp` 2.0.1 porque no expone `revision_id`.
