@@ -167,6 +167,12 @@ btnGen.addEventListener("click", async () => {
       }
     }
     state.vista = "cola";
+    state.estado = "";
+    state.lote = "";
+    state.deporte = "";
+    filtroEstado.value = "";
+    filtroLote.value = "";
+    filtroDeporte.value = "";
     state.pagina = 1;
     await cargar();
     avisar(dato.lote_id ? `Listo: se generó y guardó el lote ${dato.lote_id} en Cola principal.` : "Listo: generación terminada.", "ok");
@@ -184,6 +190,14 @@ document.querySelector("#resume-lote").addEventListener("click", async () => {
   try {
     const r = await fetch(`/api/lotes/${encodeURIComponent(lote)}/reanudar`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({decision: "approve"}) });
     if (!r.ok) { const dato = await r.json().catch(() => ({})); throw new Error(dato.error || "No se pudo reanudar"); }
+    state.vista = "cola";
+    state.estado = "";
+    state.lote = "";
+    state.deporte = "";
+    filtroEstado.value = "";
+    filtroLote.value = "";
+    filtroDeporte.value = "";
+    state.pagina = 1;
     await cargar();
     avisar(`Lote ${lote} reanudado.`, "ok");
   } catch (e) {
