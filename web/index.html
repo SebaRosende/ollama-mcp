@@ -5,8 +5,22 @@
   <title>Revisión humana de trivias</title><link rel="stylesheet" href="/static/styles.css">
 </head>
 <body><main class="shell">
-  <header class="topbar"><div><p class="eyebrow">Panel local</p><h1>Revisión humana</h1><p class="subtitle">Etiquetá de a diez: ¿publicarías esta trivia?</p></div><button id="refresh" class="button">Actualizar</button></header>
-  <nav class="filters"><button class="filter active" data-vista="cola">Cola principal</button><button class="filter" data-vista="rechazadas_revisor">Rechazadas por revisor</button><button class="filter" data-vista="todos">Todas</button></nav>
+  <header class="topbar"><div><p class="eyebrow">Panel local</p><h1>Revisión humana</h1><p class="subtitle">El agente genera y valida en código (<b>pendiente</b>); el revisor LLM filtra (<b>aprobada / rechazada / a_revision</b>). <b>Cola principal</b> es tu cola humana para etiquetar; <b>Rechazadas por revisor</b> guarda las que descartó el LLM para auditarlo.</p></div><div class="actions-top"><button id="generate-one" class="button">Generar 1 pregunta</button><button id="refresh" class="button">Actualizar</button></div></header>
+  <section id="stats" class="stats" aria-label="Resumen"></section>
+  <nav class="filters">
+    <button class="filter active" data-vista="cola">Cola principal</button>
+    <button class="filter" data-vista="rechazadas_revisor">Rechazadas por revisor</button>
+    <button class="filter" data-vista="todos">Todas</button>
+    <label class="topic-filter">Estado
+      <select id="filtro-estado"><option value="">Todos</option><option value="pendiente">pendiente</option><option value="a_revision">a_revision</option><option value="aprobada">aprobada</option><option value="rechazada">rechazada</option></select>
+    </label>
+    <label class="topic-filter">Lote
+      <select id="filtro-lote"><option value="">Todos</option></select>
+    </label>
+    <label class="topic-filter">Deporte
+      <select id="filtro-deporte"><option value="">Todos</option></select>
+    </label>
+  </nav>
   <div class="resume"><label for="lote-id">Lote pausado</label><input id="lote-id" placeholder="lote-AAAAMMDD-HHMMSS"><button id="resume-lote" class="button">Reanudar guardado</button></div>
-  <p id="summary" class="summary"></p><section id="list" class="cards" aria-live="polite"></section>
+  <p id="summary" class="summary"></p><div id="pagination" class="pagination"></div><section id="list" class="cards" aria-live="polite"></section><div id="pagination-bottom" class="pagination"></div>
 </main><script src="/static/app.js"></script></body></html>

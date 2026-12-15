@@ -1,40 +1,163 @@
-const state = { vista: "cola", trivias: [], motivos: [] };
+const POR_HOJA = 10;
+const state = { vista: "cola", estado: "", lote: "", deporte: "", pagina: 1, trivias: [], total_filtrado: 0, motivos: [], resumen: null };
 const list = document.querySelector("#list");
 const summary = document.querySelector("#summary");
+const stats = document.querySelector("#stats");
+const paginationTop = document.querySelector("#pagination");
+const paginationBottom = document.querySelector("#pagination-bottom");
+const filtroEstado = document.querySelector("#filtro-estado");
+const filtroLote = document.querySelector("#filtro-lote");
+const filtroDeporte = document.querySelector("#filtro-deporte");
+
 const motivoTexto = {
   evidencia_no_sustenta: "La evidencia no sustenta la respuesta", ambigua: "Ambigua",
   obvia: "Obvia", desactualizada: "Desactualizada", poco_interesante: "Poco interesante",
   redaccion: "Redacción", fuera_de_alcance: "Fuera de alcance", otro: "Otro",
 };
-function escapeHtml(value) { return String(value ?? "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c])); }
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
+}
+
 async function cargar() {
   list.innerHTML = "<p class='empty'>Cargando…</p>";
-  const r = await fetch(`/api/trivias?vista=${state.vista}&limite=10`);
+  const params = new URLSearchParams({ vista: state.vista, limite: "500" });
+  if (state.estado) params.set("estado", state.estado);
+  if (state.lote) params.set("lote", state.lote);
+  if (state.deporte) params.set("deporte", state.deporte);
+  const r = await fetch(`/api/trivias?${params.toString()}`);
   if (!r.ok) throw new Error("No se pudieron cargar las trivias");
-  const datos = await r.json(); state.trivias = datos.trivias; state.motivos = datos.motivos; render();
+  const datos = await r.json();
+  state.trivias = datos.trivias;
+  state.total_filtrado = datos.total_filtrado ?? datos.trivias.length;
+  state.motivos = datos.motivos;
+  state.resumen = datos.resumen || null;
+  render();
 }
+
+function syncSelect(select, items, current) {
+  const opts = ['<option value="">Todos</option>', ...items.map(i => `<option value="${escapeHtml(i)}">${escapeHtml(i)}</option>`)];
+  select.innerHTML = opts.join("");
+  select.value = items.includes(current) ? current : "";
+}
+
+function renderStats() {
+  const r = state.resumen;
+  if (!r) { stats.innerHTML = ""; return; }
+  const est = r.por_estado || {};
+  stats.innerHTML = `
+    <div class="stat"><div class="stat-value">${r.etiquetas_total}</div><div class="stat-label">Etiquetas (${r.etiquetas_si} sí · ${r.etiquetas_no} no)</div></div>
+    <div class="stat"><div class="stat-value">${r.cola_pendiente}</div><div class="stat-label">Faltan en cola</div></div>
+    <div class="stat"><div class="stat-value">${r.total_trivias}</div><div class="stat-label">Total trivias</div></div>
+    <div class="stat"><div class="stat-value">${est.pendiente || 0} / ${est.a_revision || 0}</div><div class="stat-label">Pendiente / A revisión</div></div>
+  `;
+  syncSelect(filtroLote, r.lotes || [], state.lote);
+  syncSelect(filtroDeporte, r.deportes || [], state.deporte);
+}
+
+function renderPagination(totalHojas) {
+  if (totalHojas <= 1) {
+    paginationTop.innerHTML = "";
+    paginationBottom.innerHTML = "";
+    return;
+  }
+  const html = `
+    <button class="button page-prev" ${state.pagina <= 1 ? "disabled" : ""}>Anterior</button>
+    <span class="page-info">Hoja ${state.pagina} de ${totalHojas}</span>
+    <button class="button page-next" ${state.pagina >= totalHojas ? "disabled" : ""}>Siguiente</button>
+  `;
+  paginationTop.innerHTML = html;
+  paginationBottom.innerHTML = html;
+}
+
 function render() {
-  summary.textContent = `${state.trivias.length} trivia(s) · lote máximo de 10`;
+  renderStats();
+  const totalHojas = Math.max(1, Math.ceil(state.trivias.length / POR_HOJA));
+  if (state.pagina > totalHojas) state.pagina = totalHojas;
+  const inicio = (state.pagina - 1) * POR_HOJA;
+  const visibles = state.trivias.slice(inicio, inicio + POR_HOJA);
+  summary.textContent = `Mostrando ${visibles.length} de ${state.total_filtrado} trivia(s) · 10 por hoja`;
   document.querySelectorAll(".filter").forEach(b => b.classList.toggle("active", b.dataset.vista === state.vista));
-  list.innerHTML = state.trivias.length ? state.trivias.map(t => card(t)).join("") : "<p class='empty'>No hay trivias en esta vista.</p>";
+  renderPagination(totalHojas);
+  list.innerHTML = visibles.length ? visibles.map(t => card(t)).join("") : "<p class='empty'>No hay trivias en esta vista.</p>";
 }
+
 function card(t) {
-  const opciones = (t.opciones || []).map(o => `<li class="option">${escapeHtml(o.texto)}</li>`).join("");
+  const opciones = (t.opciones || []).map(o => {
+    const esCorrecta = Boolean(o.es_correcta);
+    return `<li class="option${esCorrecta ? " correct" : ""}">${escapeHtml(o.texto)}${esCorrecta ? "<b>Correcta</b>" : ""}</li>`;
+  }).join("");
   const decidido = Boolean(t.etiqueta_humana);
+  const etiquetaTxt = decidido
+    ? `<div class="after"><b>Tu etiqueta:</b> ${t.etiqueta_humana.publicable ? "Publicar" : `No publicar (${escapeHtml(motivoTexto[t.etiqueta_humana.motivo] || t.etiqueta_humana.motivo || "-")})`}${t.etiqueta_humana.comentario ? ` — ${escapeHtml(t.etiqueta_humana.comentario)}` : ""}</div>`
+    : "";
   const veredicto = decidido && t.veredicto_revisor ? `<div class="after"><b>Veredicto del revisor:</b> ${escapeHtml(t.veredicto_revisor.motivo || "Aprobada por el revisor")}</div>` : "";
   const prediccion = decidido && t.prediccion_clasificador ? `<div class="after"><b>Predicción:</b> ${escapeHtml(t.prediccion_clasificador)}</div>` : "";
-  return `<article class="card" data-id="${escapeHtml(t.id)}"><p class="title">${escapeHtml(t.titulo || t.archivo)}</p><h2>${escapeHtml(t.pregunta || "Sin pregunta")}</h2><ol class="options">${opciones}</ol><p><b>Evidencia:</b> ${escapeHtml(t.evidencia)}</p><p><b>Explicación:</b> ${escapeHtml(t.explicacion)}</p><div class="decision"><button class="publish" data-publicable="true">Publicar</button><button class="no-publish" data-publicable="false">No publicar</button></div><div class="motivos" hidden>${state.motivos.map(m => `<button class="motivo" data-motivo="${m}">${motivoTexto[m] || m}</button>`).join("")}<textarea class="comentario" placeholder="Comentario opcional"></textarea></div>${veredicto}${prediccion}</article>`;
+  const badges = [
+    t.deporte ? `<span class="badge">${escapeHtml(t.deporte)}</span>` : "",
+    t.lote_id ? `<span class="badge">${escapeHtml(t.lote_id)}</span>` : "",
+    t.proveedor_gen ? `<span class="badge">gen: ${escapeHtml(t.proveedor_gen)}</span>` : "",
+  ].filter(Boolean).join("");
+  const botones = t.estado === "aprobada"
+    ? `<div class="decision"><button class="review" data-volver-revision="true">Volver a revisión</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
+    : `<div class="decision"><button class="publish" data-publicable="true">Publicar</button><button class="no-publish" data-publicable="false">No publicar</button><button class="remove" data-eliminar="true">Eliminar</button></div>`;
+  return `<article class="card" data-id="${escapeHtml(t.id)}">
+    <div class="card-head">
+      <div>
+        <p class="title">${escapeHtml(t.titulo || t.archivo || t.id)}</p>
+        <div class="badges">${badges}</div>
+      </div>
+      <span class="status ${escapeHtml(t.estado || "")}">${escapeHtml(t.estado || "sin estado")}</span>
+    </div>
+    <h2 class="question">${escapeHtml(t.pregunta || "Sin pregunta")}</h2>
+    <ol class="options">${opciones}</ol>
+    <div class="details">
+      <div><span class="label">Evidencia</span><p class="evidence">${escapeHtml(t.evidencia || "-")}</p></div>
+      <div><span class="label">Explicación</span><p>${escapeHtml(t.explicacion || "-")}</p></div>
+    </div>
+    ${botones}
+    ${etiquetaTxt}${veredicto}${prediccion}
+  </article>`;
 }
+
 async function etiquetar(cardElement, publicable, motivo = null) {
-  const comentario = cardElement.querySelector(".comentario")?.value || "";
-  if (!publicable && !motivo) { cardElement.querySelector(".motivos").hidden = false; return; }
-  if (!publicable && motivo === "otro" && !comentario.trim()) { alert("Agregá un comentario para 'Otro'."); return; }
-  const r = await fetch(`/api/trivias/${encodeURIComponent(cardElement.dataset.id)}`, { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({publicable, motivo, comentario}) });
+  const r = await fetch(`/api/trivias/${encodeURIComponent(cardElement.dataset.id)}`, {
+    method: "PATCH",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({publicable, motivo, comentario: ""}),
+  });
   if (!r.ok) throw new Error("No se pudo guardar la etiqueta");
-  state.trivias = state.trivias.filter(t => t.id !== cardElement.dataset.id); render();
+  await cargar();
 }
-document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => { state.vista = b.dataset.vista; cargar().catch(error); }));
+
+document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => { state.vista = b.dataset.vista; state.pagina = 1; cargar().catch(error); }));
+filtroEstado.addEventListener("change", () => { state.estado = filtroEstado.value; if (state.estado) state.vista = "todos"; state.pagina = 1; cargar().catch(error); });
+filtroLote.addEventListener("change", () => { state.lote = filtroLote.value; state.pagina = 1; cargar().catch(error); });
+filtroDeporte.addEventListener("change", () => { state.deporte = filtroDeporte.value; state.pagina = 1; cargar().catch(error); });
+[paginationTop, paginationBottom].forEach(el => el.addEventListener("click", e => {
+  if (e.target.matches(".page-prev") && state.pagina > 1) { state.pagina -= 1; render(); window.scrollTo(0, 0); }
+  if (e.target.matches(".page-next")) { state.pagina += 1; render(); window.scrollTo(0, 0); }
+}));
 document.querySelector("#refresh").addEventListener("click", () => cargar().catch(error));
+const btnGen = document.querySelector("#generate-one");
+btnGen.addEventListener("click", async () => {
+  btnGen.disabled = true;
+  btnGen.textContent = "Generando…";
+  try {
+    const r = await fetch("/api/generar", { method: "POST" });
+    const dato = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(dato.error || "No se pudo generar");
+    if (dato.lote_id) document.querySelector("#lote-id").value = dato.lote_id;
+    state.vista = "cola";
+    state.pagina = 1;
+    await cargar();
+  } catch (e) {
+    error(e);
+  } finally {
+    btnGen.disabled = false;
+    btnGen.textContent = "Generar 1 pregunta";
+  }
+});
 document.querySelector("#resume-lote").addEventListener("click", async () => {
   const lote = document.querySelector("#lote-id").value.trim();
   if (!lote) return error(new Error("Indicá el lote pausado"));
@@ -42,6 +165,30 @@ document.querySelector("#resume-lote").addEventListener("click", async () => {
   if (!r.ok) { const dato = await r.json().catch(() => ({})); throw new Error(dato.error || "No se pudo reanudar"); }
   cargar().catch(error);
 });
-list.addEventListener("click", e => { const c = e.target.closest(".card"); if (!c) return; if (e.target.matches("[data-publicable='true']")) etiquetar(c, true).catch(error); if (e.target.matches("[data-publicable='false']")) etiquetar(c, false).catch(error); if (e.target.matches(".motivo")) etiquetar(c, false, e.target.dataset.motivo).catch(error); });
+async function eliminar(cardElement) {
+  const r = await fetch(`/api/trivias/${encodeURIComponent(cardElement.dataset.id)}`, { method: "DELETE" });
+  if (!r.ok) throw new Error("No se pudo eliminar la trivia");
+  await cargar();
+}
+
+async function volverARevision(cardElement) {
+  const r = await fetch(`/api/trivias/${encodeURIComponent(cardElement.dataset.id)}`, {
+    method: "PATCH",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({estado: "a_revision"}),
+  });
+  if (!r.ok) throw new Error("No se pudo volver a revisión");
+  await cargar();
+}
+
+list.addEventListener("click", e => {
+  const c = e.target.closest(".card");
+  if (!c) return;
+  if (e.target.matches("[data-publicable='true']")) etiquetar(c, true).catch(error);
+  if (e.target.matches("[data-publicable='false']")) etiquetar(c, false).catch(error);
+  if (e.target.matches(".motivo")) etiquetar(c, false, e.target.dataset.motivo).catch(error);
+  if (e.target.matches("[data-eliminar='true']")) eliminar(c).catch(error);
+  if (e.target.matches("[data-volver-revision='true']")) volverARevision(c).catch(error);
+});
 function error(e) { list.innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`; }
 cargar().catch(error);

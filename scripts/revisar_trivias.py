@@ -46,24 +46,66 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/trivias":
             parametros = parse_qs(url.query)
             vista = parametros.get("vista", ["cola"])[0]
-            limite = min(int(parametros.get("limite", ["10"])[0]), 10)
+            estado_filtro = parametros.get("estado", [""])[0].strip()
+            lote_filtro = parametros.get("lote", [""])[0].strip()
+            deporte_filtro = parametros.get("deporte", [""])[0].strip()
+            limite = min(int(parametros.get("limite", ["10"])[0]), 500)
             try:
                 with LOCK:
                     conn = db.conectar()
+                    todas = db.listar_trivias(conn)
+                    etiquetas = db.etiquetas(conn)
                     if vista == "rechazadas_revisor":
-                        filas = db.listar_trivias(conn, estados=["rechazada"])
-                        filas = [f for f in filas if f.get("proveedor_rev")]
+                        filas = [f for f in todas if f.get("estado") == "rechazada" and f.get("proveedor_rev")]
                     elif vista == "todos":
-                        filas = db.listar_trivias(conn)
+                        filas = list(todas)
                     else:
                         # `pendiente` permite revisar mientras OpenAI está sin saldo.
-                        filas = db.listar_trivias(conn, estados=["a_revision", "pendiente"])
-                    etiquetas = db.etiquetas(conn)
-                    if vista not in {"rechazadas_revisor", "todos"}:
-                        filas = [f for f in filas if f["id"] not in etiquetas]
+                        filas = [
+                            f for f in todas
+                            if f.get("estado") in {"a_revision", "pendiente"} and f["id"] not in etiquetas
+                        ]
+                    if estado_filtro:
+                        filas = [f for f in filas if f.get("estado") == estado_filtro]
+                    if lote_filtro:
+                        filas = [f for f in filas if f.get("lote_id") == lote_filtro]
+                    if deporte_filtro:
+                        filas = [f for f in filas if f.get("deporte") == deporte_filtro]
+
+                    por_estado = {}
+                    lotes = set()
+                    deportes = set()
+                    cola_pendiente = 0
+                    for f in todas:
+                        est = f.get("estado") or "desconocido"
+                        por_estado[est] = por_estado.get(est, 0) + 1
+                        if f.get("lote_id"):
+                            lotes.add(f["lote_id"])
+                        if f.get("deporte"):
+                            deportes.add(f["deporte"])
+                        if est in {"a_revision", "pendiente"} and f["id"] not in etiquetas:
+                            cola_pendiente += 1
+
+                    etiquetas_si = sum(1 for e in etiquetas.values() if e.get("publicable"))
+                    etiquetas_no = len(etiquetas) - etiquetas_si
+                    resumen = {
+                        "total_trivias": len(todas),
+                        "cola_pendiente": cola_pendiente,
+                        "etiquetas_total": len(etiquetas),
+                        "etiquetas_si": etiquetas_si,
+                        "etiquetas_no": etiquetas_no,
+                        "por_estado": por_estado,
+                        "lotes": sorted(lotes, reverse=True),
+                        "deportes": sorted(deportes),
+                    }
                     datos = [enriquecer(f, etiquetas) for f in filas[:limite]]
                     conn.close()
-                respuesta_json(self, {"trivias": datos, "motivos": MOTIVOS})
+                respuesta_json(self, {
+                    "trivias": datos,
+                    "total_filtrado": len(filas),
+                    "motivos": MOTIVOS,
+                    "resumen": resumen,
+                })
             except (ValueError, TypeError):
                 respuesta_json(self, {"error": "Parámetros inválidos"}, 400)
             return
@@ -87,6 +129,20 @@ class Handler(BaseHTTPRequestHandler):
         try:
             largo = int(self.headers.get("Content-Length", "0"))
             cuerpo = json.loads(self.rfile.read(largo))
+            if cuerpo.get("estado") == "a_revision":
+                with LOCK:
+                    conn = db.conectar()
+                    if not db.obtener_trivia(conn, trivia_id):
+                        conn.close()
+                        respuesta_json(self, {"error": "Trivia no encontrada"}, 404)
+                        return
+                    conn.execute("UPDATE trivias SET estado = 'a_revision' WHERE id = ?", (trivia_id,))
+                    conn.commit()
+                    db.exportar_jsonl(conn)
+                    trivia = enriquecer(db.obtener_trivia(conn, trivia_id), db.etiquetas(conn))
+                    conn.close()
+                respuesta_json(self, {"trivia": trivia})
+                return
             publicable = cuerpo["publicable"]
             motivo = cuerpo.get("motivo")
             comentario = cuerpo.get("comentario")
@@ -94,11 +150,10 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
             if publicable:
                 motivo = None
-            elif motivo not in MOTIVOS:
-                raise ValueError
-            if motivo == "otro" and not str(comentario or "").strip():
-                respuesta_json(self, {"error": "El motivo otro requiere comentario"}, 400)
-                return
+            else:
+                motivo = motivo or "poco_interesante"
+                if motivo not in MOTIVOS:
+                    raise ValueError
         except (KeyError, ValueError, TypeError, json.JSONDecodeError):
             respuesta_json(self, {"error": "Etiqueta inválida"}, 400)
             return
@@ -113,12 +168,51 @@ class Handler(BaseHTTPRequestHandler):
                 conn, trivia_id, publicable, motivo, comentario,
                 revisado_por="usuario",
             )
+            nuevo_estado = "aprobada" if publicable else "rechazada"
+            conn.execute("UPDATE trivias SET estado = ? WHERE id = ?", (nuevo_estado, trivia_id))
+            conn.commit()
             db.exportar_jsonl(conn)
             trivia = enriquecer(db.obtener_trivia(conn, trivia_id), db.etiquetas(conn))
             conn.close()
         respuesta_json(self, {"trivia": trivia})
 
+    def do_DELETE(self):
+        prefijo = "/api/trivias/"
+        if not self.path.startswith(prefijo):
+            respuesta_json(self, {"error": "No encontrado"}, 404)
+            return
+        trivia_id = self.path.removeprefix(prefijo).split("?", 1)[0]
+        with LOCK:
+            conn = db.conectar()
+            if not db.obtener_trivia(conn, trivia_id):
+                conn.close()
+                respuesta_json(self, {"error": "Trivia no encontrada"}, 404)
+                return
+            conn.execute("DELETE FROM etiquetas WHERE trivia_id = ?", (trivia_id,))
+            conn.execute("DELETE FROM trivias WHERE id = ?", (trivia_id,))
+            conn.commit()
+            db.exportar_jsonl(conn)
+            conn.close()
+        respuesta_json(self, {"ok": True, "id": trivia_id, "eliminada": True})
+
     def do_POST(self):
+        if self.path == "/api/generar":
+            import re
+            import subprocess
+            res = subprocess.run(
+                [sys.executable, "-u", "-m", "agente.generar", "--n", "1"],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            salida = (res.stdout or "") + "\n" + (res.stderr or "")
+            if res.returncode != 0:
+                respuesta_json(self, {"error": salida.strip()[-400:] or "Error al generar"}, 500)
+                return
+            m = re.search(r"lote-\d{8}-\d{6}", salida)
+            respuesta_json(self, {"ok": True, "lote_id": m.group(0) if m else None})
+            return
         prefijo = "/api/lotes/"
         if not self.path.startswith(prefijo) or not self.path.endswith("/reanudar"):
             respuesta_json(self, {"error": "No encontrado"}, 404)
