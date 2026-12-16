@@ -12,7 +12,6 @@ function avisar(texto, tipo = "ok") {
   notice.className = `notice ${tipo}`;
   notice.hidden = false;
 }
-const filtroEstado = document.querySelector("#filtro-estado");
 const filtroLote = document.querySelector("#filtro-lote");
 
 const motivoTexto = {
@@ -162,7 +161,17 @@ async function etiquetar(cardElement, publicable, motivo = null) {
 }
 
 document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => { state.vista = b.dataset.vista; state.pagina = 1; cargar().catch(error); }));
-filtroEstado.addEventListener("change", () => { state.estado = filtroEstado.value; if (state.estado) state.vista = "todos"; state.pagina = 1; cargar().catch(error); });
+document.querySelectorAll(".filter[data-estado]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".filter[data-estado]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.estado = btn.dataset.estado;
+  if (state.estado) {
+    state.vista = "todos";
+    document.querySelectorAll(".filter[data-vista]").forEach(b => b.classList.toggle("active", b.dataset.vista === "todos"));
+  }
+  state.pagina = 1;
+  cargar().catch(error);
+}));
 filtroLote.addEventListener("change", () => { state.lote = filtroLote.value; state.pagina = 1; cargar().catch(error); });
 [paginationTop, paginationBottom].forEach(el => el.addEventListener("click", e => {
   const totalHojas = Math.max(1, Math.ceil(state.total_filtrado / POR_HOJA));
@@ -218,7 +227,7 @@ btnGen.addEventListener("click", async () => {
     state.vista = "cola";
     state.estado = "";
     state.lote = "";
-    filtroEstado.value = "";
+    document.querySelectorAll(".filter[data-estado]").forEach(b => b.classList.toggle("active", b.dataset.estado === ""));
     filtroLote.value = "";
     state.pagina = 1;
     await cargar();
@@ -269,7 +278,7 @@ btnResume.addEventListener("click", async () => {
     state.vista = "cola";
     state.estado = "";
     state.lote = "";
-    filtroEstado.value = "";
+    document.querySelectorAll(".filter[data-estado]").forEach(b => b.classList.toggle("active", b.dataset.estado === ""));
     filtroLote.value = "";
     state.pagina = 1;
     await cargar();
