@@ -413,10 +413,11 @@ async function generarOtraVersion(cardElement) {
     document.querySelectorAll(".filter[data-estado]").forEach(b => b.classList.toggle("active", b.dataset.estado === state.estado));
     filtroLote.value = "";
     await cargar();
+    const mensaje = trabajo.estado_trivia === "pendiente"
+      ? "Nueva versión guardada. Queda pendiente de revisión IA."
+      : "La nueva versión quedó rechazada por los validadores de código; puedes verla en Todas → Rechazada.";
     avisar(
-      trabajo.estado_trivia === "pendiente"
-        ? "Nueva versión guardada. Queda pendiente de revisión IA."
-        : "La nueva versión quedó rechazada por los validadores de código; puedes verla en Todas → Rechazada.",
+      [mensaje, trabajo.advertencia].filter(Boolean).join(" "),
       trabajo.estado_trivia === "pendiente" ? "ok" : "err",
     );
   } catch (e) {

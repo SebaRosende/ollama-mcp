@@ -492,6 +492,8 @@ def ejecutar_regeneracion(job_id, trivia_id, lote_id):
             "lote_id": resultado["lote_id"],
             "version_de": resultado["version_de"],
         }
+        if resultado.get("advertencia"):
+            job["advertencia"] = resultado["advertencia"]
     except (ValueError, RuntimeError) as error:
         job = {
             "job_id": job_id,

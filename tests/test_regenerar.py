@@ -59,8 +59,9 @@ def test_no_permite_regenerar_trivia_de_otro_origen(tmp_path):
         asyncio.run(regenerar_trivia("baseline-1", "lote-regeneracion", ruta_db))
 
 
+@pytest.mark.parametrize("falla_despues_de_guardar", [False, True])
 def test_regeneracion_guarda_version_vinculada_y_conserva_etiqueta(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, falla_despues_de_guardar
 ):
     ruta_db = tmp_path / "trivias.db"
     conn = db.conectar(ruta_db)
@@ -102,6 +103,11 @@ def test_regeneracion_guarda_version_vinculada_y_conserva_etiqueta(
                 "version_de": "original-1",
             })
             conexion.close()
+            if falla_despues_de_guardar:
+                class RateLimitError(Exception):
+                    pass
+
+                raise RateLimitError("rate limit")
 
         async def aget_state(self, _config):
             interrupcion = SimpleNamespace(
@@ -120,12 +126,19 @@ def test_regeneracion_guarda_version_vinculada_y_conserva_etiqueta(
         regenerar_trivia("original-1", "lote-regeneracion", ruta_db)
     )
 
-    assert resultado == {
+    assert {
+        clave: valor for clave, valor in resultado.items()
+        if clave != "advertencia"
+    } == {
         "id": "version-1",
         "estado": "pendiente",
         "lote_id": "lote-regeneracion",
         "version_de": "original-1",
     }
+    if falla_despues_de_guardar:
+        assert "RateLimitError" in resultado["advertencia"]
+    else:
+        assert "advertencia" not in resultado
     conn = db.conectar(ruta_db)
     try:
         assert db.obtener_trivia(conn, "version-1")["version_de"] == "original-1"

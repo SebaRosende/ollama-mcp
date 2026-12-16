@@ -221,8 +221,19 @@ async def regenerar_trivia(trivia_id, lote_id, ruta_db=None):
             except Exception as error:
                 conn = db.conectar(ruta_db)
                 try:
-                    if _buscar_version(conn, lote_id, trivia_id):
-                        raise
+                    version = _buscar_version(conn, lote_id, trivia_id)
+                    if version:
+                        db.exportar_jsonl(conn)
+                        return {
+                            "id": version["id"],
+                            "estado": version["estado"],
+                            "lote_id": lote_id,
+                            "version_de": trivia_id,
+                            "advertencia": (
+                                "La versión quedó guardada, pero falló una llamada "
+                                f"posterior al modelo ({type(error).__name__})."
+                            ),
+                        }
                 finally:
                     conn.close()
                 ultimo_error = error

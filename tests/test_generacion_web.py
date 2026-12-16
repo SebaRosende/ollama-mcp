@@ -195,6 +195,7 @@ def test_regeneracion_separa_estado_del_trabajo_y_estado_de_la_trivia(monkeypatc
             "estado": "pendiente",
             "lote_id": "lote-regeneracion",
             "version_de": "original-1",
+            "advertencia": "RateLimitError",
         }
 
     monkeypatch.setattr(revisar_trivias.asyncio, "run", ejecutar)
@@ -203,4 +204,5 @@ def test_regeneracion_separa_estado_del_trabajo_y_estado_de_la_trivia(monkeypatc
     assert revisar_trivias.GENERACIONES[job_id]["estado"] == "terminado"
     assert revisar_trivias.GENERACIONES[job_id]["estado_trivia"] == "pendiente"
     assert revisar_trivias.GENERACIONES[job_id]["trivia_id"] == "version-1"
+    assert revisar_trivias.GENERACIONES[job_id]["advertencia"] == "RateLimitError"
     assert revisar_trivias.GENERACION_ACTIVA["job_id"] is None
