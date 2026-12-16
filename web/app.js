@@ -212,14 +212,28 @@ const btnGen = document.querySelector("#generate-one");
 btnGen.addEventListener("click", async () => {
   btnGen.disabled = true;
   btnGen.textContent = "⏳ Generando…";
-  avisar("⏳ Generando 1 pregunta (puede tardar 1 a 2 minutos)…", "ok");
+  avisar("⏳ Iniciando generación…", "ok");
   try {
     const r = await fetch("/api/generar", { method: "POST" });
-    const dato = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(dato.error || "No se pudo generar");
-    if (dato.lote_id) {
-      document.querySelector("#lote-id").value = dato.lote_id;
-      const r2 = await fetch(`/api/lotes/${encodeURIComponent(dato.lote_id)}/reanudar`, {
+    let generacion = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(generacion.error || "No se pudo iniciar la generación");
+    const inicio = Date.now();
+    while (generacion.estado === "ejecutando") {
+      const segundos = Math.floor((Date.now() - inicio) / 1000);
+      const minutos = Math.floor(segundos / 60);
+      const resto = String(segundos % 60).padStart(2, "0");
+      avisar(`⏳ Generando 1 trivia… ${minutos}:${resto}`, "ok");
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      const estado = await fetch(`/api/generar/${encodeURIComponent(generacion.job_id)}`);
+      generacion = await estado.json().catch(() => ({}));
+      if (!estado.ok) throw new Error(generacion.error || "No se pudo consultar la generación");
+    }
+    if (generacion.estado !== "terminado") {
+      throw new Error(generacion.error || "La generación no terminó correctamente");
+    }
+    if (generacion.lote_id) {
+      document.querySelector("#lote-id").value = generacion.lote_id;
+      const r2 = await fetch(`/api/lotes/${encodeURIComponent(generacion.lote_id)}/reanudar`, {
         method: "POST",
         headers: {"Content-Type":"application/json"},
         body: JSON.stringify({decision: "approve", cantidad: 1}),
@@ -236,7 +250,7 @@ btnGen.addEventListener("click", async () => {
     filtroLote.value = "";
     state.pagina = 1;
     await cargar();
-    avisar(dato.lote_id ? `Listo: se generó el lote ${dato.lote_id} en estado pendiente_ia; usá "Revisar pendientes (IA)" para evaluarla con el LLM.` : "Listo: generación terminada.", "ok");
+    avisar(generacion.lote_id ? `Listo: se generó el lote ${generacion.lote_id}.` : "Listo: generación terminada.", "ok");
   } catch (e) {
     avisar(e.message || "Error al generar", "err");
     error(e);

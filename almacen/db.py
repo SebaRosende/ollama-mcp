@@ -300,7 +300,12 @@ def exportar_jsonl(conn, ruta=None):
     ruta = Path(ruta or RUTA_JSONL)
     principal = etiquetas(conn, "principal")
     consistencia = etiquetas(conn, "consistencia")
-    registros = listar_trivias(conn)
+    # El export versionable conserva el orden temporal ascendente. La UI usa
+    # listar_trivias(), que sí devuelve las más nuevas primero.
+    registros = sorted(
+        listar_trivias(conn),
+        key=lambda registro: (registro.get("creado_en") or "", registro["id"]),
+    )
     with open(ruta, "w", encoding="utf-8", newline="\n") as f:
         for r in registros:
             r["etiqueta_humana"] = principal.get(r["id"])

@@ -2,8 +2,11 @@
 
 import json
 import asyncio
+import re
+import subprocess
 import sys
 import threading
+import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,6 +23,10 @@ HOST = "127.0.0.1"
 PORT = 8000
 LOCK = threading.Lock()
 MOTIVOS = list(db.MOTIVOS)
+GENERACION_TIMEOUT = 20 * 60
+GENERACIONES = {}
+GENERACIONES_LOCK = threading.Lock()
+GENERACION_ACTIVA = {"job_id": None}
 
 
 def respuesta_json(handler, datos, status=200):
@@ -43,6 +50,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlparse(self.path)
+        if url.path.startswith("/api/generar/"):
+            job_id = url.path.removeprefix("/api/generar/")
+            with GENERACIONES_LOCK:
+                job = GENERACIONES.get(job_id)
+            if not job:
+                respuesta_json(self, {"error": "Generación no encontrada"}, 404)
+                return
+            respuesta_json(self, job)
+            return
         if url.path == "/api/trivias":
             parametros = parse_qs(url.query)
             vista = parametros.get("vista", ["cola"])[0]
@@ -197,25 +213,25 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path == "/api/generar":
-            import re
-            import subprocess
-            try:
-                res = subprocess.run(
-                    [sys.executable, "-u", "-m", "agente.generar", "--n", "1"],
-                    cwd=str(ROOT),
-                    capture_output=True,
-                    text=True,
-                    timeout=300,
-                )
-            except subprocess.TimeoutExpired:
-                respuesta_json(self, {"error": "Tiempo de espera agotado al generar (300s). Intentá de nuevo."}, 504)
-                return
-            salida = (res.stdout or "") + "\n" + (res.stderr or "")
-            if res.returncode != 0:
-                respuesta_json(self, {"error": salida.strip()[-400:] or "Error al generar"}, 500)
-                return
-            m = re.search(r"lote-\d{8}-\d{6}", salida)
-            respuesta_json(self, {"ok": True, "lote_id": m.group(0) if m else None})
+            with GENERACIONES_LOCK:
+                if GENERACION_ACTIVA["job_id"]:
+                    respuesta_json(
+                        self,
+                        {"error": "Ya hay una generación en curso. Esperá a que termine."},
+                        409,
+                    )
+                    return
+                while len(GENERACIONES) >= 20:
+                    GENERACIONES.pop(next(iter(GENERACIONES)))
+                job_id = uuid.uuid4().hex
+                GENERACIONES[job_id] = {"job_id": job_id, "estado": "ejecutando"}
+                GENERACION_ACTIVA["job_id"] = job_id
+            threading.Thread(
+                target=ejecutar_generacion,
+                args=(job_id,),
+                daemon=True,
+            ).start()
+            respuesta_json(self, {"job_id": job_id, "estado": "ejecutando"}, 202)
             return
         if self.path == "/api/revisar":
             from agente.revisor import revisar_trivia_con_metadatos
@@ -291,6 +307,53 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(contenido)))
         self.end_headers()
         self.wfile.write(contenido)
+
+
+def ejecutar_generacion(job_id):
+    """Ejecuta una generación fuera del hilo que atiende la petición HTTP."""
+    try:
+        res = subprocess.run(
+            [sys.executable, "-u", "-m", "agente.generar", "--n", "1"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            timeout=GENERACION_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        job = {
+            "job_id": job_id,
+            "estado": "error",
+            "error": (
+                "La generación superó el límite de 20 minutos. "
+                "Actualizá la cola antes de volver a intentar."
+            ),
+        }
+    except OSError:
+        job = {
+            "job_id": job_id,
+            "estado": "error",
+            "error": "No se pudo iniciar el proceso de generación.",
+        }
+    else:
+        salida = (res.stdout or "") + "\n" + (res.stderr or "")
+        if res.returncode != 0:
+            job = {
+                "job_id": job_id,
+                "estado": "error",
+                "error": salida.strip()[-400:] or "Error al generar",
+            }
+        else:
+            lote = re.search(r"lote-\d{8}-\d{6}", salida)
+            job = {
+                "job_id": job_id,
+                "estado": "terminado",
+                "lote_id": lote.group(0) if lote else None,
+            }
+
+    with GENERACIONES_LOCK:
+        GENERACIONES[job_id] = job
+        if GENERACION_ACTIVA["job_id"] == job_id:
+            GENERACION_ACTIVA["job_id"] = None
 
 
 if __name__ == "__main__":

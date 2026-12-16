@@ -209,3 +209,14 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - La cola principal de la UI incluye también `pendiente`, para poder etiquetar trivias cuando el revisor OpenAI no tiene saldo; no se asignan etiquetas automáticamente.
 - Se corrigió la orquestación de generación: ante un fallo antes de guardar, recorre proveedores únicos en orden `PROVEEDOR_GEN → PROVEEDOR_RESPALDO → openrouter`; si ya hay registros del lote, detiene el reintento para evitar duplicados.
 - Validación después del cambio: compilación correcta y **82 tests pasan**.
+
+## Generar desde la UI (2026-12-16)
+- Se encontró la causa del error mostrado por la interfaz: `POST /api/generar` ejecutaba el agente de forma síncrona y cortaba el proceso a los 300 segundos.
+- La generación ahora corre en segundo plano; la interfaz consulta el estado y muestra el tiempo transcurrido. Se evita iniciar dos generaciones simultáneas y se amplía el límite máximo a 20 minutos.
+- Se agregaron tests para el tiempo límite y para registrar el lote al terminar. Las pruebas específicas pasan; queda correr el suite completo.
+
+## Recuperación tras corte del chat (2026-12-16)
+- Al cortar el chat no quedaban procesos activos de generación ni de la UI.
+- Habían quedado pendientes cambios locales en la UI, el export SQLite/JSONL y `retomar.md`.
+- Se detectó y corrigió el orden del export `datos/trivias.jsonl`: ahora conserva el orden temporal ascendente, mientras la cola de la UI sigue mostrando las trivias más nuevas primero.
+- Validación final: `node --check web/app.js` pasa y `pytest` pasa con **84 pruebas**.
