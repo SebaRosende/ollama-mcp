@@ -241,15 +241,6 @@ btnRefresh.addEventListener("click", async () => {
     btnRefresh.textContent = orig;
   }
 });
-const btnRefreshInfo = document.querySelector("#refresh-info");
-if (btnRefreshInfo) {
-  btnRefreshInfo.addEventListener("click", () => {
-    avisar(
-      "Recargar datos vuelve a consultar la base y actualiza las tarjetas, los contadores y las opciones de lote. Úsalo si agregaste o modificaste trivias fuera de esta pantalla; no genera, revisa ni modifica trivias.",
-      "ok",
-    );
-  });
-}
 const btnGen = document.querySelector("#generate-one");
 btnGen.addEventListener("click", async () => {
   btnGen.disabled = true;
