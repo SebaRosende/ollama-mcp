@@ -3,7 +3,7 @@
 Basadas en el prompt de `scripts/generar_lote.py` (baseline), con el alcance nuevo del SPEC (2026-12-14): deporte argentino para una app deportiva.
 
 ## Contenido
-1. Una sola pregunta por artículo, sobre un hecho histórico o un dato permanente.
+1. Puede haber más de una pregunta por artículo. Generar una trivia como mínimo y evaluar si el contenido permite otras sobre hechos históricos o datos permanentes distintos. La cantidad depende de la longitud y diversidad informativa del artículo; no repetir temas ni parafrasear preguntas.
 2. Solo deporte: todos los deportes, con foco en Argentina (deportistas, clubes, torneos y selecciones) y en los referentes argentinos que compiten afuera.
 3. Público: deportistas y personas afines al deporte, no hinchas. Preferir trayectoria, logros, récords históricos y datos de la disciplina antes que chismes o rivalidades.
 3 bis. Tono: español **neutro e impersonal** ("¿Quién…?", "¿En qué año…?"), sin voseo ni modismos regionales.

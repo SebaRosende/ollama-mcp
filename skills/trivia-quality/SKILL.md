@@ -11,7 +11,7 @@ description: Reglas y validadores para generar y controlar trivias de opción m�
 - Al revisar o medir trivias ya guardadas.
 
 ## Procedimiento
-1. Generar la trivia siguiendo `references/reglas.md` (cargarlo antes de la primera generación).
+1. Generar una o varias trivias según la cantidad de hechos distintos, confiables y verificables que aporte el artículo. Seguir `references/reglas.md` (cargarlo antes de la primera generación).
 2. Validar por código, nunca "a ojo":
    - `scripts/validar.py` → `validar_trivia(trivia, texto_articulo)`: estructura y evidencia.
    - `scripts/duplicados.py` → `buscar_duplicado(pregunta, preguntas_guardadas)`.

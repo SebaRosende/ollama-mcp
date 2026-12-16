@@ -238,7 +238,7 @@ def leer_guardado(nombre, carpeta=None):
 def armar_prompt(titulo):
     reglas = REGLAS.read_text(encoding="utf-8")
     return (
-        f"Generá UNA trivia a partir del artículo de Wikipedia «{titulo}».\n\n"
+        f"Generá una o varias trivias a partir del artículo de Wikipedia «{titulo}», según la cantidad de hechos distintos y verificables que tenga.\n\n"
         "1. Obtené el texto con la tool obtener_articulo (no uses otra fuente).\n"
         "2. Seguí estas reglas al pie de la letra:\n\n"
         f"{reglas}\n\n"

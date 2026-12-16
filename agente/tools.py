@@ -120,7 +120,7 @@ def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None):
             tema_id: el id del tema asignado.
 
         Devuelve el estado (pendiente | rechazada), el motivo y el veredicto.
-        Si queda rechazada podés generar UNA trivia nueva para ese tema.
+        Si queda rechazada podés generar otra trivia nueva para ese tema.
         """
         try:
             trivia = json.loads(trivia_json)

@@ -28,7 +28,7 @@ Usuario ──► Agente principal (DeepAgents, orquestador)
 
 **Tono:** español **neutro e impersonal** ("¿Quién…?", sin voseo).
 
-Flujo por trivia: elegir tema → buscar y leer artículo (MCP) → generar candidata → validar por código → revisor la critica → si pasa, pedir aprobación y guardar; si no, guardar como **rechazada con motivo**.
+Flujo por trivia: elegir tema → buscar y leer artículo (MCP) → generar una o varias candidatas según la longitud y diversidad informativa del artículo → validar por código → el revisor las critica → si pasan, pedir aprobación y guardar; si no, guardar como **rechazada con motivo**.
 
 - Generador y revisor usan **proveedores distintos** (generador Gemini, revisor OpenRouter) para evitar que un modelo avale sus propios errores. Configurable por variables de entorno.
 - El orquestador usa el planificador (`write_todos`) de DeepAgents; el contexto del artículo se pasa por archivo, no por el chat.

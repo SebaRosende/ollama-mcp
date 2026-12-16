@@ -1,4 +1,4 @@
-"""Corre un lote del agente: elige temas balanceados y genera una trivia por tema.
+"""Corre un lote del agente: elige temas balanceados y puede generar varias trivias por artículo.
 
     python -m agente.generar --n 5 [--semilla 1]
 
@@ -95,7 +95,7 @@ async def correr(n, semilla, ruta_db=None):
 
     from agente.checkpoint import abrir_checkpointer
 
-    pedido = "Generá una trivia para cada uno de estos temas:\n" + "\n".join(
+    pedido = "Generá tantas trivias como hechos distintos y verificables tenga cada artículo. Empezá al menos con una trivia por tema:\n" + "\n".join(
         f"- tema_id={t['id']}: {t['tema']} (deporte: {t['deporte']})" for t in temas
     )
     inicio = time.monotonic()

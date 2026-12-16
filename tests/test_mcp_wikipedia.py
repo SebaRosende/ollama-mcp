@@ -159,6 +159,7 @@ def test_prompt_incluye_reglas_de_la_skill():
     assert "«Olavarría»" in texto
     assert "obtener_articulo" in texto
     assert "Exactamente 4 opciones y una sola correcta" in texto
+    assert "una o varias trivias" in texto
 
 
 def test_recortar_acota_el_texto_sin_tocar_el_original():

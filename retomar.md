@@ -220,3 +220,8 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Habían quedado pendientes cambios locales en la UI, el export SQLite/JSONL y `retomar.md`.
 - Se detectó y corrigió el orden del export `datos/trivias.jsonl`: ahora conserva el orden temporal ascendente, mientras la cola de la UI sigue mostrando las trivias más nuevas primero.
 - Validación final: `node --check web/app.js` pasa y `pytest` pasa con **84 pruebas**.
+
+## Cambio en la cantidad de trivias por artículo (2026-12-16)
+- Se decidió que un artículo puede producir más de una trivia.
+- La cantidad depende de la longitud y variedad de hechos verificables; los artículos cortos pueden generar una sola.
+- Las nuevas reglas se actualizaron en la skill, el prompt del agente y el prompt del servidor MCP.
