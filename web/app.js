@@ -177,7 +177,7 @@ const btnGen = document.querySelector("#generate-one");
 btnGen.addEventListener("click", async () => {
   btnGen.disabled = true;
   btnGen.textContent = "⏳ Generando…";
-  avisar("⏳ Generando 1 pregunta (puede tardar unos segundos)…", "ok");
+  avisar("⏳ Generando 1 pregunta (puede tardar 1 a 2 minutos)…", "ok");
   try {
     const r = await fetch("/api/generar", { method: "POST" });
     const dato = await r.json().catch(() => ({}));
