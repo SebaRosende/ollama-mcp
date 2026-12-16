@@ -21,9 +21,11 @@ const motivoTexto = {
 };
 
 function etiquetaEstado(estado) {
-  if (estado === "pendiente") return "pendiente_ia";
-  if (estado === "a_revision") return "a_revision_humano";
-  return estado || "sin estado";
+  if (estado === "pendiente") return "Pendiente IA";
+  if (estado === "a_revision") return "A revisión humano";
+  if (estado === "aprobada") return "Aprobada";
+  if (estado === "rechazada") return "Rechazada";
+  return estado || "Sin estado";
 }
 
 function formatearFecha(iso) {
