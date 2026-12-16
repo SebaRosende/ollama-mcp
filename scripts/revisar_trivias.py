@@ -72,6 +72,14 @@ def reabrir_revision(conn, trivia_id):
         conn.execute("UPDATE trivias SET estado = 'a_revision' WHERE id = ?", (trivia_id,))
 
 
+def es_rechazada_por_revisor(trivia, etiquetas):
+    return bool(
+        trivia.get("estado") == "rechazada"
+        and trivia.get("proveedor_rev")
+        and trivia["id"] not in etiquetas
+    )
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, formato, *args):
         print(f"[{self.address_string()}] {formato % args}")
@@ -100,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
                     todas = db.listar_trivias(conn)
                     etiquetas = db.etiquetas(conn)
                     if vista == "rechazadas_revisor":
-                        filas = [f for f in todas if f.get("estado") == "rechazada" and f.get("proveedor_rev")]
+                        filas = [f for f in todas if es_rechazada_por_revisor(f, etiquetas)]
                     elif vista == "todos":
                         filas = list(todas)
                     else:

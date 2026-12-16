@@ -230,3 +230,4 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - “No publicar” ahora abre la selección de motivo; no se aplica un motivo por defecto. El motivo `otro` requiere comentario.
 - Las trivias `Rechazada` muestran solo “Volver a revisión humana” y “Eliminar”.
 - Al volver a revisión se limpia la etiqueta humana principal para que la trivia vuelva a la cola.
+- La vista “Rechazadas por revisor IA” excluye las trivias que ya tienen etiqueta humana, aunque su estado final sea `rechazada`.

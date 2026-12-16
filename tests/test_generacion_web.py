@@ -34,6 +34,20 @@ def test_motivo_otro_requiere_comentario():
     assert resultado == (False, "otro", "Pregunta ambigua")
 
 
+def test_vista_rechazadas_revisor_omite_trivias_etiquetadas_por_usuario():
+    rechazada_por_revisor = {
+        "id": "ia-1", "estado": "rechazada", "proveedor_rev": "openrouter",
+    }
+    rechazada_por_usuario = {
+        "id": "humana-1", "estado": "rechazada", "proveedor_rev": "openrouter",
+    }
+
+    assert revisar_trivias.es_rechazada_por_revisor(rechazada_por_revisor, {})
+    assert not revisar_trivias.es_rechazada_por_revisor(
+        rechazada_por_usuario, {"humana-1": {"publicable": False}},
+    )
+
+
 def test_generacion_se_ejecuta_con_limite_mayor_a_cinco_minutos(monkeypatch):
     job_id = "prueba"
     monkeypatch.setattr(
