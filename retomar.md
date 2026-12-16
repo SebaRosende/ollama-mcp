@@ -6,15 +6,15 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 
 ## Regla de commits (2026-12-16)
 - El usuario reforzó que hay que commitear **todos los cambios** al terminar cada paso para evitar perder trabajo. La regla queda explícita en `AGENTS.md`; nunca incluir claves ni secretos. Push solo con autorización.
-- El último commit observado es `f8e47b4` (`Simplificar etiqueta del contador de cola`). Al retomar, había cambios de regeneración/UI/almacenamiento pendientes de commit en la rama `feature/regenerar-trivia-motivo`.
+- Los cambios de regeneración/UI/almacenamiento pendientes en la rama `feature/regenerar-trivia-motivo` se guardaron en `33860f4` (`Agregar regeneración de trivias por motivo`).
 
 ## Regeneración por motivo (2026-12-16)
 - Se creó la rama `feature/regenerar-trivia-motivo` desde `main` para implementar una nueva versión de trivias del agente marcadas "No publicar".
 - La acción usa la categoría elegida como instrucción; solo `otro` requiere comentario. Se conserva la trivia original y su decisión, y la nueva queda vinculada con `version_de` y vuelve a revisión IA sin publicarse automáticamente.
 - La UI muestra "Generar otra versión" solo para trivias del agente con una decisión humana negativa; el endpoint ejecuta el proceso en segundo plano y evita iniciar regeneraciones simultáneas.
 - Se agregaron estrategias por motivo, validación de precondiciones, exclusión de versiones de la misma familia al revisar duplicados y pruebas enfocadas.
-- Verificado: `pytest` (100 pruebas), `node --check web/app.js`, `py_compile` de los módulos cambiados y `git diff --check`. No se hizo una llamada real al LLM ni una prueba visual en navegador.
-- Se preservan fuera del commit cambios locales preexistentes en `AGENTS.md`, `.vscode/`, `datos/trivias.jsonl` y artículos JSON.
+- Verificado antes del commit: `pytest` (100 pruebas), `node --check web/app.js` y `git diff --check`. No se hizo una llamada real al LLM ni una prueba visual en navegador.
+- Se incluyeron los cambios de esta tanda en `33860f4`; el árbol de trabajo quedó guardado para evitar que se pierdan.
 
 ## Correccion del flujo de etiquetado humano (2026-12-16)
 - Se detecto que el endpoint de la UI cambiaba el estado IA a `rechazada` al elegir "No publicar", aunque la decision humana se guarda aparte en `etiquetas`.
