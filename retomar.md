@@ -4,6 +4,11 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 
 ## Estado al 2026-12-14
 
+## Botón «Generar otra versión» (2026-12-16)
+- Causa del fallo: la UI servía el JavaScript que mostraba el botón, pero el proceso Python que ocupaba el puerto 8000 tenía cargado un backend anterior y respondía `No encontrado` a `/api/trivias/<id>/regenerar`.
+- Se reinició el servidor con el código actual. Verificado: el POST para un id inexistente ahora responde `Trivia no encontrada` (la ruta existe), y el JavaScript servido coincide con `web/app.js`. No se inició ninguna generación real ni se llamó a un LLM.
+- Se detectó una nueva trivia humana en `datos/trivias.jsonl` (`agente-a9fcc319b82d`); se conserva para incluirla en el próximo commit.
+
 ## Regla de commits (2026-12-16)
 - El usuario reforzó que hay que commitear **todos los cambios** al terminar cada paso para evitar perder trabajo. La regla queda explícita en `AGENTS.md`; nunca incluir claves ni secretos. Push solo con autorización.
 - Los cambios de regeneración/UI/almacenamiento pendientes en la rama `feature/regenerar-trivia-motivo` se guardaron en `33860f4` (`Agregar regeneración de trivias por motivo`).
