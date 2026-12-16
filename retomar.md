@@ -14,7 +14,7 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - La UI muestra "Generar otra versión" solo para trivias del agente con una decisión humana negativa; el endpoint ejecuta el proceso en segundo plano y evita iniciar regeneraciones simultáneas.
 - Se agregaron estrategias por motivo, validación de precondiciones, exclusión de versiones de la misma familia al revisar duplicados y pruebas enfocadas.
 - Verificado antes del commit: `pytest` (100 pruebas), `node --check web/app.js` y `git diff --check`. No se hizo una llamada real al LLM ni una prueba visual en navegador.
-- Se incluyeron los cambios de esta tanda en `33860f4`; el árbol de trabajo quedó guardado para evitar que se pierdan.
+- El commit `33860f4` también contiene cambios ajenos a esta función (`AGENTS.md`, `.vscode/`, `datos/trivias.jsonl` y artículos JSON) que estaban en el árbol al guardar. No se restauran ni alteran en esta continuación para preservar esos cambios; no se hizo push.
 
 ## Correccion del flujo de etiquetado humano (2026-12-16)
 - Se detecto que el endpoint de la UI cambiaba el estado IA a `rechazada` al elegir "No publicar", aunque la decision humana se guarda aparte en `etiquetas`.
