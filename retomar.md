@@ -20,6 +20,13 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - El resumen de "Generacion" distingue los controles de codigo (estructura/opciones, evidencia textual y duplicados) del criterio semantico que revisa el LLM despues.
 - Verificacion: `pytest tests/test_generacion_web.py` (8 pruebas, todas pasan), `node --check web/app.js` y consulta visual de filtros/tarjetas en el navegador.
 
+## Medicion real de "Generar 1 pregunta" (2026-12-16)
+- Se ejecuto desde la UI; lote `lote-20261216-181521`, trivia `agente-50167e2cf0f4` (Seleccion de futsal de Argentina), estado final `pendiente` de revision IA. No se ejecuto la revision IA.
+- Desde el clic hasta que la generacion informo que termino: 186.965 s (3:07).
+- La reanudacion HITL del lote tardo 147.452 s (2:27); el aviso final de trivia guardada aparecio a los 335.136 s desde el clic (5:35). La diferencia corresponde al refresco/actualizacion final de la UI.
+- Mediciones locales sobre esa trivia: estructura/evidencia 0.065 ms en la primera llamada; busqueda de duplicados contra 79 preguntas, 53.943 ms. Paso estructura y evidencia exacta; no duplicada (similitud maxima 0.5595). Medianas de 100 repeticiones: 0.012 ms y 38.697 ms, respectivamente.
+- La validacion local observada es insignificante frente a los minutos del flujo. Los intervalos de 187 s y 147 s son fases completas, no duraciones separadas de Gemini, MCP o cada tool: el proceso web no conserva el stdout detallado del agente. La reanudacion ejecuta el grafo HITL para guardar, no la accion separada "Revisar pendientes (IA)".
+
 ## Cambio de revisor (2026-12-14)
 - El usuario confirmÃ³ que la API de OpenAI no tiene saldo y pidiÃ³ eliminarla del flujo.
 - El revisor ahora usa **OpenRouter** por defecto (`PROVEEDOR_REV=openrouter`, `OPENROUTER_API_KEY`) y su lista de modelos con `route=fallback`.
