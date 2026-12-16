@@ -199,13 +199,17 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/generar":
             import re
             import subprocess
-            res = subprocess.run(
-                [sys.executable, "-u", "-m", "agente.generar", "--n", "1"],
-                cwd=str(ROOT),
-                capture_output=True,
-                text=True,
-                timeout=300,
-            )
+            try:
+                res = subprocess.run(
+                    [sys.executable, "-u", "-m", "agente.generar", "--n", "1"],
+                    cwd=str(ROOT),
+                    capture_output=True,
+                    text=True,
+                    timeout=300,
+                )
+            except subprocess.TimeoutExpired:
+                respuesta_json(self, {"error": "Tiempo de espera agotado al generar (300s). Intentá de nuevo."}, 504)
+                return
             salida = (res.stdout or "") + "\n" + (res.stderr or "")
             if res.returncode != 0:
                 respuesta_json(self, {"error": salida.strip()[-400:] or "Error al generar"}, 500)
