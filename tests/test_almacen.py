@@ -48,7 +48,7 @@ def test_listar_filtra(conn):
     db.guardar_trivia(conn, trivia("c", estado="rechazada", creado_en="2026-01-03T00:00:00+00:00"))
     assert [t["id"] for t in db.listar_trivias(conn)] == ["c", "b", "a"]
     assert [t["id"] for t in db.listar_trivias(conn, origen="agente")] == ["c", "a"]
-    assert [t["id"] for t in db.listar_trivias(conn, estados=["aprobada", "rechazada"])] == ["b", "c"]
+    assert [t["id"] for t in db.listar_trivias(conn, estados=["aprobada", "rechazada"])] == ["c", "b"]
 
 
 def test_etiqueta_publicable_descarta_motivo(conn):
