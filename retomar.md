@@ -11,6 +11,7 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - Se agrego la vista "No publicar (humano)" para que las decisiones humanas negativas sigan accesibles sin mezclarse con los rechazos IA. El contador "A revision humano" ahora excluye las trivias ya etiquetadas.
 - Las tarjetas con etiqueta humana muestran "Publicar (humano)" o "No publicar (humano)" en el estado visible, y ofrecen "Reabrir decision humana" en vez de repetir los botones de decision.
 - El filtro `Pendiente revision humana` excluye tambien las trivias que conservan `estado = a_revision` pero ya tienen etiqueta humana.
+- `render()` conserva por separado el boton activo de vista y el boton activo de estado; los filtros de estado ya no disparan el manejador de las pestañas principales.
 - Verificacion: `pytest tests/test_generacion_web.py` (8 pruebas, todas pasan), `node --check web/app.js` y consulta visual de la tarjeta de Sebastián Crismanich en el navegador.
 
 ## Cambio de revisor (2026-12-14)

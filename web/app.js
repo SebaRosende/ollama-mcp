@@ -103,7 +103,12 @@ function render() {
   const inicio = (state.pagina - 1) * POR_HOJA;
   const visibles = state.trivias.slice(inicio, inicio + POR_HOJA);
   summary.textContent = `Mostrando ${visibles.length} de ${state.total_filtrado} trivia(s) · 10 por hoja`;
-  document.querySelectorAll(".filter").forEach(b => b.classList.toggle("active", b.dataset.vista === state.vista));
+  document.querySelectorAll(".filter[data-vista]").forEach(
+    b => b.classList.toggle("active", b.dataset.vista === state.vista),
+  );
+  document.querySelectorAll(".filter[data-estado]").forEach(
+    b => b.classList.toggle("active", b.dataset.estado === state.estado),
+  );
   renderPagination(totalHojas);
   list.innerHTML = visibles.length ? visibles.map(t => card(t)).join("") : "<p class='empty'>No hay trivias en esta vista.</p>";
 }
@@ -196,7 +201,7 @@ function mostrarMotivos(cardElement) {
   cardElement.querySelector(".decision").after(panel);
 }
 
-document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => { state.vista = b.dataset.vista; state.pagina = 1; cargar().catch(error); }));
+document.querySelectorAll(".filter[data-vista]").forEach(b => b.addEventListener("click", () => { state.vista = b.dataset.vista; state.pagina = 1; cargar().catch(error); }));
 document.querySelectorAll(".filter[data-estado]").forEach(btn => btn.addEventListener("click", () => {
   document.querySelectorAll(".filter[data-estado]").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
