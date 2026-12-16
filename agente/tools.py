@@ -21,7 +21,12 @@ from agente import revisor
 
 def leer_articulo(archivo):
     """Lee la copia local completa que guardó el MCP (datos/articulos/...)."""
-    ruta = (config.ROOT / archivo).resolve()
+    ruta_archivo = Path(archivo)
+    if not ruta_archivo.is_absolute() and len(ruta_archivo.parts) == 1:
+        ruta = config.ARTICULOS / ruta_archivo
+    else:
+        ruta = config.ROOT / ruta_archivo
+    ruta = ruta.resolve()
     if config.ARTICULOS.resolve() not in ruta.parents:
         raise ValueError(f"El archivo {archivo!r} no está en datos/articulos/")
     if not ruta.exists():

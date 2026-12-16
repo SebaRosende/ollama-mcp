@@ -73,7 +73,10 @@ def _familia_prompt(trivia, motivo, comentario, tema_alternativo):
             "tema_id": trivia.get("tema_id"),
             "tema": trivia.get("tema"),
             "subtema": trivia.get("subtema"),
-            "archivo": trivia.get("archivo"),
+            "archivo": (
+                f"datos/articulos/{trivia['archivo']}"
+                if trivia.get("archivo") else None
+            ),
         },
         "comentario_humano": comentario,
         "tema_alternativo": tema_alternativo,
@@ -96,9 +99,10 @@ La persona eligió un motivo; sigue la instrucción específica que aparece en e
 3. Genera una sola trivia que atienda el motivo. No inventes datos.
 4. Conserva la fuente factual y la cita textual requeridas; si no es posible cumplir
    el motivo con una trivia válida, explícalo y no llames a registrar_trivia.
-5. Llama a registrar_trivia exactamente una vez con el JSON de trivia, el archivo
-   usado y el tema_id correspondiente. La tool valida y guarda el intento; si falla
-   por código, también se conserva como rechazada.
+5. Llama a registrar_trivia exactamente una vez con el JSON de trivia, la ruta de
+   archivo indicada en trivia_original y el tema_id correspondiente. Usa la ruta
+   completa datos/articulos/..., no solo el nombre del archivo. La tool valida y
+   guarda el intento; si falla por código, también se conserva como rechazada.
 6. No llames a revisar_trivia: la interfaz la dejará pendiente de revisión IA.
 7. No publiques ni cambies la etiqueta humana de la trivia original.
 

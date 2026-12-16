@@ -20,8 +20,10 @@ def test_prompt_explica_motivo_sin_exigir_comentario():
     sistema = _prompt_sistema("redaccion")
 
     assert '"motivo_humano": "redaccion"' in pedido
+    assert '"archivo": "datos/articulos/Fabricio_Oberto__rev1.json"' in pedido
     assert "infiere qué parte necesita mejora" in pedido
     assert "etiqueta humana de la trivia original" in sistema
+    assert "no solo el nombre del archivo" in sistema
     assert '"comentario_humano": null' in pedido
 
 

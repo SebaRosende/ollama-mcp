@@ -49,6 +49,10 @@ def test_valida_mezcla_y_guarda_pendiente(entorno):
     assert guardada["revision_id"] == 1 and guardada["lote_id"] == "L1"
 
 
+def test_leer_articulo_acepta_nombre_de_archivo(entorno):
+    assert tools.leer_articulo("Las_Leonas__rev1.json")["titulo"] == "Las Leonas"
+
+
 def test_parafrasis_se_guarda_rechazada_con_motivo(entorno):
     r = tools.evaluar_y_guardar(entorno, trivia(evidencia="fueron campeonas en 2002"), ARCHIVO)
     assert r["estado"] == "rechazada"
