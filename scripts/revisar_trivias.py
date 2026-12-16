@@ -72,6 +72,14 @@ def reabrir_revision(conn, trivia_id):
         conn.execute("UPDATE trivias SET estado = 'a_revision' WHERE id = ?", (trivia_id,))
 
 
+def guardar_decision_humana(conn, trivia_id, publicable, motivo, comentario):
+    db.guardar_etiqueta(
+        conn, trivia_id, publicable, motivo, comentario,
+        revisado_por="usuario",
+    )
+    db.exportar_jsonl(conn)
+
+
 def es_rechazada_por_revisor(trivia, etiquetas):
     return bool(
         trivia.get("estado") == "rechazada"
@@ -205,14 +213,7 @@ class Handler(BaseHTTPRequestHandler):
                 conn.close()
                 respuesta_json(self, {"error": "Trivia no encontrada"}, 404)
                 return
-            db.guardar_etiqueta(
-                conn, trivia_id, publicable, motivo, comentario,
-                revisado_por="usuario",
-            )
-            nuevo_estado = "aprobada" if publicable else "rechazada"
-            conn.execute("UPDATE trivias SET estado = ? WHERE id = ?", (nuevo_estado, trivia_id))
-            conn.commit()
-            db.exportar_jsonl(conn)
+            guardar_decision_humana(conn, trivia_id, publicable, motivo, comentario)
             trivia = enriquecer(db.obtener_trivia(conn, trivia_id), db.etiquetas(conn))
             conn.close()
         respuesta_json(self, {"trivia": trivia})

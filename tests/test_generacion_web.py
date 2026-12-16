@@ -48,6 +48,29 @@ def test_vista_rechazadas_revisor_omite_trivias_etiquetadas_por_usuario():
     )
 
 
+def test_decision_humana_no_cambia_estado_del_revisor(tmp_path, monkeypatch):
+    ruta_jsonl = tmp_path / "trivias.jsonl"
+    monkeypatch.setattr(db, "RUTA_JSONL", ruta_jsonl)
+    conn = db.conectar(tmp_path / "trivias.db")
+    db.guardar_trivia(conn, {
+        "id": "trivia-1",
+        "origen": "agente",
+        "estado": "a_revision",
+        "proveedor_rev": "openrouter",
+    })
+
+    revisar_trivias.guardar_decision_humana(
+        conn, "trivia-1", False, "redaccion", "Error de redacción",
+    )
+
+    trivia = db.obtener_trivia(conn, "trivia-1")
+    assert trivia["estado"] == "a_revision"
+    assert db.etiquetas(conn)["trivia-1"]["motivo"] == "redaccion"
+    assert not revisar_trivias.es_rechazada_por_revisor(trivia, db.etiquetas(conn))
+    assert '"estado": "a_revision"' in ruta_jsonl.read_text(encoding="utf-8")
+    conn.close()
+
+
 def test_generacion_se_ejecuta_con_limite_mayor_a_cinco_minutos(monkeypatch):
     job_id = "prueba"
     monkeypatch.setattr(
