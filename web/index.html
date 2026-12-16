@@ -5,13 +5,14 @@
   <title>Revisión humana de trivias</title><link rel="stylesheet" href="/static/styles.css">
 </head>
 <body><main class="shell">
-  <header class="topbar"><div><p class="eyebrow">Trivias deportivas</p><h1>Generación y revisión de trivias</h1><ul class="subtitle-list"><li><b>Generación:</b> el agente genera y valida en código (<code>pendiente_ia</code>).</li><li><b>Revisión IA:</b> el revisor LLM filtra (si aprueba pasa a <code>A revisión humano</code>; si no, <code>Rechazada</code>).</li><li><b>Cola principal:</b> revisión humana para etiquetar (<code>Publicar</code> / <code>No publicar</code>).</li><li><b>Rechazadas por revisor IA:</b> las que descartó el LLM, para auditarlo.</li></ul></div></header>
+  <header class="topbar"><div><p class="eyebrow">Trivias deportivas</p><h1>Generación y revisión de trivias</h1><ul class="subtitle-list"><li><b>Generación:</b> el agente genera y valida en código (<code>pendiente_ia</code>).</li><li><b>Revisión IA:</b> el revisor LLM filtra (si aprueba pasa a <code>A revisión humano</code>; si no, <code>Rechazada</code>).</li><li><b>Cola principal:</b> revisión humana para etiquetar (<code>Publicar</code> / <code>No publicar</code>).</li><li><b>No publicar (humano):</b> decisiones humanas negativas, separadas de los rechazos IA.</li><li><b>Rechazadas por revisor IA:</b> las que descartó el LLM, para auditarlo.</li></ul></div></header>
   <div class="actions-top"><button id="generate-one" class="button">Generar 1 pregunta</button><button id="review-pending" class="button">Revisar pendientes (IA)</button><button id="refresh" class="button">Actualizar</button><button id="refresh-info" class="button" type="button" title="Recarga la lista, contadores y filtros desde la base de datos (útil si generaste trivias por consola)." aria-label="Información sobre Actualizar">ⓘ</button></div>
   <div id="notice" class="notice" hidden></div>
   <section id="stats" class="stats" aria-label="Resumen"></section>
   <nav class="filters filters-stacked">
     <div class="filter-row">
       <button class="filter active" data-vista="cola">Cola principal</button>
+      <button class="filter" data-vista="no_publicables_humano">No publicar (humano)</button>
       <button class="filter" data-vista="rechazadas_revisor">Rechazadas por revisor IA</button>
       <button class="filter" data-vista="todos">Todas</button>
     </div>

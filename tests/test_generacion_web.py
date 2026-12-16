@@ -46,6 +46,10 @@ def test_vista_rechazadas_revisor_omite_trivias_etiquetadas_por_usuario():
     assert not revisar_trivias.es_rechazada_por_revisor(
         rechazada_por_usuario, {"humana-1": {"publicable": False}},
     )
+    assert revisar_trivias.es_no_publicable_por_usuario(
+        rechazada_por_usuario, {"humana-1": {"publicable": False}},
+    )
+    assert not revisar_trivias.es_no_publicable_por_usuario(rechazada_por_revisor, {})
 
 
 def test_decision_humana_no_cambia_estado_del_revisor(tmp_path, monkeypatch):
@@ -67,6 +71,7 @@ def test_decision_humana_no_cambia_estado_del_revisor(tmp_path, monkeypatch):
     assert trivia["estado"] == "a_revision"
     assert db.etiquetas(conn)["trivia-1"]["motivo"] == "redaccion"
     assert not revisar_trivias.es_rechazada_por_revisor(trivia, db.etiquetas(conn))
+    assert revisar_trivias.es_no_publicable_por_usuario(trivia, db.etiquetas(conn))
     assert '"estado": "a_revision"' in ruta_jsonl.read_text(encoding="utf-8")
     conn.close()
 

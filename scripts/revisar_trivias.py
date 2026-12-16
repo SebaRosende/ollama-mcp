@@ -88,6 +88,11 @@ def es_rechazada_por_revisor(trivia, etiquetas):
     )
 
 
+def es_no_publicable_por_usuario(trivia, etiquetas):
+    etiqueta = etiquetas.get(trivia["id"])
+    return bool(etiqueta and not etiqueta["publicable"])
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, formato, *args):
         print(f"[{self.address_string()}] {formato % args}")
@@ -117,6 +122,8 @@ class Handler(BaseHTTPRequestHandler):
                     etiquetas = db.etiquetas(conn)
                     if vista == "rechazadas_revisor":
                         filas = [f for f in todas if es_rechazada_por_revisor(f, etiquetas)]
+                    elif vista == "no_publicables_humano":
+                        filas = [f for f in todas if es_no_publicable_por_usuario(f, etiquetas)]
                     elif vista == "todos":
                         filas = list(todas)
                     else:
@@ -136,6 +143,7 @@ class Handler(BaseHTTPRequestHandler):
                     lotes = set()
                     deportes = set()
                     cola_pendiente = 0
+                    a_revision_pendiente = 0
                     for f in todas:
                         est = f.get("estado") or "desconocido"
                         por_estado[est] = por_estado.get(est, 0) + 1
@@ -145,6 +153,8 @@ class Handler(BaseHTTPRequestHandler):
                             deportes.add(f["deporte"])
                         if est in {"a_revision", "aprobada"} and f["id"] not in etiquetas:
                             cola_pendiente += 1
+                        if est == "a_revision" and f["id"] not in etiquetas:
+                            a_revision_pendiente += 1
 
                     etiquetas_si = sum(1 for e in etiquetas.values() if e.get("publicable"))
                     etiquetas_no = len(etiquetas) - etiquetas_si
@@ -154,6 +164,7 @@ class Handler(BaseHTTPRequestHandler):
                         "etiquetas_total": len(etiquetas),
                         "etiquetas_si": etiquetas_si,
                         "etiquetas_no": etiquetas_no,
+                        "a_revision_pendiente": a_revision_pendiente,
                         "por_estado": por_estado,
                         "lotes": sorted(lotes, reverse=True),
                         "deportes": sorted(deportes),

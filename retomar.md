@@ -8,7 +8,8 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - Se detecto que el endpoint de la UI cambiaba el estado IA a `rechazada` al elegir "No publicar", aunque la decision humana se guarda aparte en `etiquetas`.
 - La decision humana ahora solo guarda su etiqueta; no modifica el estado del pipeline IA. Se agrego una prueba de regresion.
 - La trivia etiquetada como `redaccion` cuya revision IA aprobo fue restaurada a `a_revision`; conserva la etiqueta humana y queda fuera de "Rechazadas por revisor IA".
-- Verificacion: `pytest tests/test_generacion_web.py` (7 pruebas, todas pasan).
+- Se agrego la vista "No publicar (humano)" para que las decisiones humanas negativas sigan accesibles sin mezclarse con los rechazos IA. El contador "A revision humano" ahora excluye las trivias ya etiquetadas.
+- Verificacion: `pytest tests/test_generacion_web.py` (7 pruebas, todas pasan) y `node --check web/app.js`.
 
 ## Cambio de revisor (2026-12-14)
 - El usuario confirmÃ³ que la API de OpenAI no tiene saldo y pidiÃ³ eliminarla del flujo.
