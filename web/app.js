@@ -70,7 +70,7 @@ function renderStats() {
   if (!r) { stats.innerHTML = ""; return; }
   stats.innerHTML = `
     <div class="stat"><div class="stat-value">${r.etiquetas_total}</div><div class="stat-label">Etiquetas (${r.etiquetas_si} sí · ${r.etiquetas_no} no)</div></div>
-    <div class="stat"><div class="stat-value">${r.cola_pendiente}</div><div class="stat-label">Faltan clasificar en cola</div></div>
+    <div class="stat"><div class="stat-value">${r.cola_pendiente}</div><div class="stat-label">Clasificar en cola</div></div>
     <div class="stat"><div class="stat-value">${r.total_trivias}</div><div class="stat-label">Total trivias</div></div>
     <div class="stat"><div class="stat-value">${(r.por_estado || {}).pendiente || 0}</div><div class="stat-label">Pendiente IA</div></div>
     <div class="stat"><div class="stat-value">${r.a_revision_pendiente || 0}</div><div class="stat-label">Pendiente revisión humana</div></div>
