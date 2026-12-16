@@ -44,6 +44,34 @@ def enriquecer(trivia, etiquetas):
     return copia
 
 
+def validar_etiqueta(cuerpo):
+    if not isinstance(cuerpo, dict):
+        raise ValueError("Etiqueta inválida")
+    publicable = cuerpo.get("publicable")
+    motivo = cuerpo.get("motivo")
+    comentario = cuerpo.get("comentario")
+    if not isinstance(publicable, bool):
+        raise ValueError("Etiqueta inválida")
+    if comentario is not None and not isinstance(comentario, str):
+        raise ValueError("Comentario inválido")
+    if publicable:
+        return publicable, None, comentario
+    if motivo not in MOTIVOS:
+        raise ValueError("Elegí un motivo para no publicar")
+    if motivo == "otro" and not (comentario or "").strip():
+        raise ValueError('El motivo "Otro" requiere un comentario')
+    return publicable, motivo, comentario
+
+
+def reabrir_revision(conn, trivia_id):
+    with conn:
+        conn.execute(
+            "DELETE FROM etiquetas WHERE trivia_id = ? AND ronda = 'principal'",
+            (trivia_id,),
+        )
+        conn.execute("UPDATE trivias SET estado = 'a_revision' WHERE id = ?", (trivia_id,))
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, formato, *args):
         print(f"[{self.address_string()}] {formato % args}")
@@ -152,26 +180,15 @@ class Handler(BaseHTTPRequestHandler):
                         conn.close()
                         respuesta_json(self, {"error": "Trivia no encontrada"}, 404)
                         return
-                    conn.execute("UPDATE trivias SET estado = 'a_revision' WHERE id = ?", (trivia_id,))
-                    conn.commit()
+                    reabrir_revision(conn, trivia_id)
                     db.exportar_jsonl(conn)
                     trivia = enriquecer(db.obtener_trivia(conn, trivia_id), db.etiquetas(conn))
                     conn.close()
                 respuesta_json(self, {"trivia": trivia})
                 return
-            publicable = cuerpo["publicable"]
-            motivo = cuerpo.get("motivo")
-            comentario = cuerpo.get("comentario")
-            if not isinstance(publicable, bool):
-                raise ValueError
-            if publicable:
-                motivo = None
-            else:
-                motivo = motivo or "poco_interesante"
-                if motivo not in MOTIVOS:
-                    raise ValueError
-        except (KeyError, ValueError, TypeError, json.JSONDecodeError):
-            respuesta_json(self, {"error": "Etiqueta inválida"}, 400)
+            publicable, motivo, comentario = validar_etiqueta(cuerpo)
+        except (KeyError, ValueError, TypeError, json.JSONDecodeError) as error:
+            respuesta_json(self, {"error": str(error) or "Etiqueta inválida"}, 400)
             return
 
         with LOCK:

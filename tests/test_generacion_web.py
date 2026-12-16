@@ -1,7 +1,37 @@
 import subprocess
 from types import SimpleNamespace
 
+import pytest
+
+from almacen import db
 from scripts import revisar_trivias
+
+
+def test_reabrir_revision_limpia_etiqueta_principal(tmp_path):
+    conn = db.conectar(tmp_path / "trivias.db")
+    db.guardar_trivia(conn, {"id": "trivia-1", "origen": "agente", "estado": "rechazada"})
+    db.guardar_etiqueta(conn, "trivia-1", False, motivo="ambigua")
+
+    revisar_trivias.reabrir_revision(conn, "trivia-1")
+
+    assert db.obtener_trivia(conn, "trivia-1")["estado"] == "a_revision"
+    assert db.etiquetas(conn) == {}
+    conn.close()
+
+
+def test_etiqueta_no_publicable_requiere_motivo():
+    with pytest.raises(ValueError, match="Elegí un motivo"):
+        revisar_trivias.validar_etiqueta({"publicable": False})
+
+
+def test_motivo_otro_requiere_comentario():
+    with pytest.raises(ValueError, match="requiere un comentario"):
+        revisar_trivias.validar_etiqueta({"publicable": False, "motivo": "otro"})
+
+    resultado = revisar_trivias.validar_etiqueta({
+        "publicable": False, "motivo": "otro", "comentario": "Pregunta ambigua",
+    })
+    assert resultado == (False, "otro", "Pregunta ambigua")
 
 
 def test_generacion_se_ejecuta_con_limite_mayor_a_cinco_minutos(monkeypatch):

@@ -130,7 +130,9 @@ function card(t) {
       : `<span class="badge">Revisada por LLM</span>`,
     t.creado_en ? `<span class="badge">${escapeHtml(formatearFecha(t.creado_en))}</span>` : "",
   ].filter(Boolean).join("");
-  const botones = t.estado === "aprobada"
+  const botones = t.estado === "rechazada"
+    ? `<div class="decision"><button class="review" data-volver-revision="true">Volver a revisión humana</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
+    : t.estado === "aprobada"
     ? `<div class="decision"><button class="review" data-volver-revision="true">Volver a revisión</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
     : `<div class="decision"><button class="publish" data-publicable="true">Publicar</button><button class="no-publish" data-publicable="false">No publicar</button><button class="remove" data-eliminar="true">Eliminar</button></div>`;
   return `<article class="card" data-id="${escapeHtml(t.id)}">
@@ -152,14 +154,38 @@ function card(t) {
   </article>`;
 }
 
-async function etiquetar(cardElement, publicable, motivo = null) {
+async function etiquetar(cardElement, publicable, motivo = null, comentario = "") {
   const r = await fetch(`/api/trivias/${encodeURIComponent(cardElement.dataset.id)}`, {
     method: "PATCH",
     headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({publicable, motivo, comentario: ""}),
+    body: JSON.stringify({publicable, motivo, comentario}),
   });
-  if (!r.ok) throw new Error("No se pudo guardar la etiqueta");
+  if (!r.ok) {
+    const datos = await r.json().catch(() => ({}));
+    throw new Error(datos.error || "No se pudo guardar la etiqueta");
+  }
   await cargar();
+}
+
+function mostrarMotivos(cardElement) {
+  const existente = cardElement.querySelector(".motivos");
+  if (existente) {
+    existente.remove();
+    return;
+  }
+  const panel = document.createElement("div");
+  panel.className = "motivos";
+  panel.setAttribute("role", "group");
+  panel.setAttribute("aria-label", "Elegí el motivo para no publicar");
+  panel.innerHTML = `
+    <span class="motivos-titulo">Elegí un motivo:</span>
+    ${state.motivos.map(motivo => `<button type="button" class="motivo" data-motivo="${escapeHtml(motivo)}">${escapeHtml(motivoTexto[motivo] || motivo)}</button>`).join("")}
+    <label class="comentario-label">Comentario opcional
+      <textarea class="comentario" rows="2" placeholder="Agregá contexto si hace falta"></textarea>
+    </label>
+    <p class="motivo-error" role="alert" hidden>Para elegir “Otro”, escribí un comentario.</p>
+  `;
+  cardElement.querySelector(".decision").after(panel);
 }
 
 document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => { state.vista = b.dataset.vista; state.pagina = 1; cargar().catch(error); }));
@@ -330,8 +356,19 @@ list.addEventListener("click", e => {
   const c = e.target.closest(".card");
   if (!c) return;
   if (e.target.matches("[data-publicable='true']")) etiquetar(c, true).catch(error);
-  if (e.target.matches("[data-publicable='false']")) etiquetar(c, false).catch(error);
-  if (e.target.matches(".motivo")) etiquetar(c, false, e.target.dataset.motivo).catch(error);
+  if (e.target.matches("[data-publicable='false']")) mostrarMotivos(c);
+  if (e.target.matches(".motivo")) {
+    const panel = c.querySelector(".motivos");
+    const comentario = panel.querySelector(".comentario").value.trim();
+    const motivo = e.target.dataset.motivo;
+    if (motivo === "otro" && !comentario) {
+      const aviso = panel.querySelector(".motivo-error");
+      aviso.hidden = false;
+      panel.querySelector(".comentario").focus();
+      return;
+    }
+    etiquetar(c, false, motivo, comentario).catch(error);
+  }
   if (e.target.matches("[data-eliminar='true']")) eliminar(c).catch(error);
   if (e.target.matches("[data-volver-revision='true']")) volverARevision(c).catch(error);
 });

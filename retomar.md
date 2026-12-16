@@ -225,3 +225,8 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Se decidió que un artículo puede producir más de una trivia.
 - La cantidad depende de la longitud y variedad de hechos verificables; los artículos cortos pueden generar una sola.
 - Las nuevas reglas se actualizaron en la skill, el prompt del agente y el prompt del servidor MCP.
+
+## Ajustes de revisión en la UI (2026-12-16)
+- “No publicar” ahora abre la selección de motivo; no se aplica un motivo por defecto. El motivo `otro` requiere comentario.
+- Las trivias `Rechazada` muestran solo “Volver a revisión humana” y “Eliminar”.
+- Al volver a revisión se limpia la etiqueta humana principal para que la trivia vuelva a la cola.
