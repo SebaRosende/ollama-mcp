@@ -170,6 +170,9 @@ document.querySelectorAll(".filter[data-estado]").forEach(btn => btn.addEventLis
   if (state.estado) {
     state.vista = "todos";
     document.querySelectorAll(".filter[data-vista]").forEach(b => b.classList.toggle("active", b.dataset.vista === "todos"));
+  } else {
+    state.vista = "todos";
+    document.querySelectorAll(".filter[data-vista]").forEach(b => b.classList.toggle("active", b.dataset.vista === "todos"));
   }
   state.pagina = 1;
   cargar().catch(error);
