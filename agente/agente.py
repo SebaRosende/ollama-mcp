@@ -50,7 +50,10 @@ def _backend():
     )
 
 
-async def crear_agente(ruta_db=None, lote_id=None, checkpointer=None, proveedor=None):
+async def crear_agente(
+    ruta_db=None, lote_id=None, checkpointer=None, proveedor=None,
+    system_prompt=None, tools_adicionales=None, version_de=None,
+):
     """Devuelve (agente, cliente_mcp). El cliente mantiene vivo el servidor."""
     proveedor_actual = proveedor or config.PROVEEDOR_GEN
     cliente = MultiServerMCPClient({
@@ -63,8 +66,12 @@ async def crear_agente(ruta_db=None, lote_id=None, checkpointer=None, proveedor=
     tools_mcp = await cliente.get_tools()
     agente = create_deep_agent(
         model=config.modelo_generador(proveedor_actual),
-        tools=[*tools_mcp, *crear_tools(ruta_db, lote_id, proveedor_actual)],
-        system_prompt=SYSTEM_PROMPT,
+        tools=[
+            *tools_mcp,
+            *crear_tools(ruta_db, lote_id, proveedor_actual, version_de),
+            *(tools_adicionales or []),
+        ],
+        system_prompt=system_prompt or SYSTEM_PROMPT,
         skills=["/skills/"],
         backend=_backend(),
         # La skill es de solo lectura para el agente.

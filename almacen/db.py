@@ -47,7 +47,7 @@ COLUMNAS = (
     "veredicto_codigo", "veredicto_revisor",
     "estado", "estado_original", "motivo_rechazo",
     "dificultad_llm", "dificultad_revisor", "semilla",
-    "creado_en", "timestamps",
+    "creado_en", "timestamps", "version_de",
 )
 COLUMNAS_JSON = {"opciones", "veredicto_codigo", "veredicto_revisor", "timestamps"}
 
@@ -92,7 +92,8 @@ CREATE TABLE IF NOT EXISTS trivias (
     dificultad_revisor TEXT,
     semilla            INTEGER,
     creado_en          TEXT NOT NULL,
-    timestamps         TEXT
+    timestamps         TEXT,
+    version_de         TEXT REFERENCES trivias (id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS ix_trivias_origen ON trivias (origen);
 CREATE INDEX IF NOT EXISTS ix_trivias_estado ON trivias (estado);
@@ -130,6 +131,12 @@ def conectar(ruta=None):
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA journal_mode = WAL")
     conn.executescript(ESQUEMA)
+    columnas = {fila["name"] for fila in conn.execute("PRAGMA table_info(trivias)")}
+    if "version_de" not in columnas:
+        conn.execute(
+            "ALTER TABLE trivias ADD COLUMN version_de TEXT "
+            "REFERENCES trivias (id) ON DELETE SET NULL"
+        )
     return conn
 
 

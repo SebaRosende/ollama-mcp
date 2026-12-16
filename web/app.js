@@ -15,9 +15,14 @@ function avisar(texto, tipo = "ok") {
 const filtroLote = document.querySelector("#filtro-lote");
 
 const motivoTexto = {
-  evidencia_no_sustenta: "La evidencia no sustenta la respuesta", ambigua: "Ambigua",
-  obvia: "Obvia", desactualizada: "Desactualizada", poco_interesante: "Poco interesante",
-  redaccion: "Redacción", fuera_de_alcance: "Fuera de alcance", otro: "Otro",
+  evidencia_no_sustenta: "La evidencia no respalda la respuesta",
+  ambigua: "Puede tener más de una respuesta",
+  obvia: "Es demasiado obvia",
+  desactualizada: "El dato puede estar desactualizado",
+  poco_interesante: "Poco interesante",
+  redaccion: "Mal redactada o poco clara",
+  fuera_de_alcance: "Fuera del alcance del proyecto",
+  otro: "Otro problema",
 };
 
 function etiquetaEstado(estado) {
@@ -119,6 +124,7 @@ function card(t) {
     return `<li class="option${esCorrecta ? " correct" : ""}">${escapeHtml(o.texto)}${esCorrecta ? "<b>Correcta</b>" : ""}</li>`;
   }).join("");
   const decidido = Boolean(t.etiqueta_humana);
+  const puedeRegenerar = t.origen === "agente" && decidido && !t.etiqueta_humana.publicable;
   const estadoVisible = decidido
     ? (t.etiqueta_humana.publicable ? "Publicar (humano)" : "No publicar (humano)")
     : etiquetaEstado(t.estado);
@@ -135,6 +141,7 @@ function card(t) {
   const badges = [
     t.deporte ? `<span class="badge">${escapeHtml(t.deporte)}</span>` : "",
     t.lote_id ? `<span class="badge">${escapeHtml(t.lote_id)}</span>` : "",
+    t.version_de ? `<span class="badge">Versión de ${escapeHtml(t.version_de_titulo || t.version_de)}</span>` : "",
     t.proveedor_gen ? `<span class="badge">gen: ${escapeHtml(t.proveedor_gen)}</span>` : "",
     t.estado === "pendiente"
       ? `<span class="badge">Falta revisión automática (LLM)</span>`
@@ -142,7 +149,7 @@ function card(t) {
     t.creado_en ? `<span class="badge">${escapeHtml(formatearFecha(t.creado_en))}</span>` : "",
   ].filter(Boolean).join("");
   const botones = decidido
-    ? `<div class="decision"><button class="review" data-volver-revision="true">Reabrir decisión humana</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
+    ? `<div class="decision">${puedeRegenerar ? `<button class="review" data-regenerar="true">Generar otra versión</button>` : ""}<button class="review" data-volver-revision="true">Reabrir decisión humana</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
     : t.estado === "rechazada"
     ? `<div class="decision"><button class="review" data-volver-revision="true">Volver a revisión humana</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
     : t.estado === "aprobada"
@@ -189,14 +196,14 @@ function mostrarMotivos(cardElement) {
   const panel = document.createElement("div");
   panel.className = "motivos";
   panel.setAttribute("role", "group");
-  panel.setAttribute("aria-label", "Elegí el motivo para no publicar");
+  panel.setAttribute("aria-label", "Elige el motivo para no publicar");
   panel.innerHTML = `
-    <span class="motivos-titulo">Elegí un motivo:</span>
+    <span class="motivos-titulo">Elige un motivo:</span>
     ${state.motivos.map(motivo => `<button type="button" class="motivo" data-motivo="${escapeHtml(motivo)}">${escapeHtml(motivoTexto[motivo] || motivo)}</button>`).join("")}
-    <label class="comentario-label">Comentario opcional
-      <textarea class="comentario" rows="2" placeholder="Agregá contexto si hace falta"></textarea>
+    <label class="comentario-label">Detalle adicional (opcional; obligatorio para “Otro”)
+      <textarea class="comentario" rows="2" placeholder="Añade contexto si hace falta"></textarea>
     </label>
-    <p class="motivo-error" role="alert" hidden>Para elegir “Otro”, escribí un comentario.</p>
+    <p class="motivo-error" role="alert" hidden>Para elegir “Otro”, escribe un comentario.</p>
   `;
   cardElement.querySelector(".decision").after(panel);
 }
@@ -366,6 +373,56 @@ async function volverARevision(cardElement) {
   await cargar();
 }
 
+async function generarOtraVersion(cardElement) {
+  const boton = cardElement.querySelector("[data-regenerar='true']");
+  const acciones = [...cardElement.querySelectorAll(".decision button")];
+  const estadoAcciones = acciones.map(accion => accion.disabled);
+  acciones.forEach(accion => { accion.disabled = true; });
+  const textoOriginal = boton.textContent;
+  boton.textContent = "⏳ Generando…";
+  avisar("Preparando otra versión según el motivo humano…", "ok");
+  try {
+    const r = await fetch(`/api/trivias/${encodeURIComponent(cardElement.dataset.id)}/regenerar`, {
+      method: "POST",
+    });
+    let trabajo = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(trabajo.error || "No se pudo iniciar la nueva versión");
+    const inicio = Date.now();
+    while (trabajo.estado === "ejecutando") {
+      const segundos = Math.floor((Date.now() - inicio) / 1000);
+      const minutos = Math.floor(segundos / 60);
+      const resto = String(segundos % 60).padStart(2, "0");
+      avisar(`⏳ Generando otra versión… ${minutos}:${resto}`, "ok");
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      const estado = await fetch(`/api/generar/${encodeURIComponent(trabajo.job_id)}`, {cache: "no-store"});
+      trabajo = await estado.json().catch(() => ({}));
+      if (!estado.ok) throw new Error(trabajo.error || "No se pudo consultar la generación");
+    }
+    if (trabajo.estado !== "terminado") {
+      throw new Error(trabajo.error || "No se pudo generar otra versión");
+    }
+    state.vista = "todos";
+    state.estado = trabajo.estado_trivia;
+    state.lote = "";
+    state.pagina = 1;
+    document.querySelectorAll(".filter[data-vista]").forEach(b => b.classList.toggle("active", b.dataset.vista === "todos"));
+    document.querySelectorAll(".filter[data-estado]").forEach(b => b.classList.toggle("active", b.dataset.estado === state.estado));
+    filtroLote.value = "";
+    await cargar();
+    avisar(
+      trabajo.estado_trivia === "pendiente"
+        ? "Nueva versión guardada. Queda pendiente de revisión IA."
+        : "La nueva versión quedó rechazada por los validadores de código; puedes verla en Todas → Rechazada.",
+      trabajo.estado_trivia === "pendiente" ? "ok" : "err",
+    );
+  } catch (e) {
+    avisar(e.message || "No se pudo generar otra versión", "err");
+  } finally {
+    acciones.forEach((accion, indice) => { accion.disabled = estadoAcciones[indice]; });
+    boton.textContent = textoOriginal;
+  }
+}
+
 list.addEventListener("click", e => {
   const c = e.target.closest(".card");
   if (!c) return;
@@ -384,6 +441,7 @@ list.addEventListener("click", e => {
     etiquetar(c, false, motivo, comentario).catch(error);
   }
   if (e.target.matches("[data-eliminar='true']")) eliminar(c).catch(error);
+  if (e.target.matches("[data-regenerar='true']")) generarOtraVersion(c);
   if (e.target.matches("[data-volver-revision='true']")) volverARevision(c).catch(error);
 });
 function error(e) { list.innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`; }

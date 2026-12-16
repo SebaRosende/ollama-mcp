@@ -38,9 +38,12 @@ def respuesta_json(handler, datos, status=200):
     handler.wfile.write(contenido)
 
 
-def enriquecer(trivia, etiquetas):
+def enriquecer(trivia, etiquetas, por_id=None):
     copia = dict(trivia)
     copia["etiqueta_humana"] = etiquetas.get(trivia["id"])
+    padre = (por_id or {}).get(trivia.get("version_de"))
+    if padre:
+        copia["version_de_titulo"] = padre.get("titulo") or padre["id"]
     return copia
 
 
@@ -57,7 +60,7 @@ def validar_etiqueta(cuerpo):
     if publicable:
         return publicable, None, comentario
     if motivo not in MOTIVOS:
-        raise ValueError("Elegí un motivo para no publicar")
+        raise ValueError("Elige un motivo para no publicar")
     if motivo == "otro" and not (comentario or "").strip():
         raise ValueError('El motivo "Otro" requiere un comentario')
     return publicable, motivo, comentario
@@ -176,7 +179,8 @@ class Handler(BaseHTTPRequestHandler):
                         "lotes": sorted(lotes, reverse=True),
                         "deportes": sorted(deportes),
                     }
-                    datos = [enriquecer(f, etiquetas) for f in filas[:limite]]
+                    por_id = {f["id"]: f for f in todas}
+                    datos = [enriquecer(f, etiquetas, por_id) for f in filas[:limite]]
                     conn.close()
                 respuesta_json(self, {
                     "trivias": datos,
@@ -216,7 +220,13 @@ class Handler(BaseHTTPRequestHandler):
                         return
                     reabrir_revision(conn, trivia_id)
                     db.exportar_jsonl(conn)
-                    trivia = enriquecer(db.obtener_trivia(conn, trivia_id), db.etiquetas(conn))
+                    todas = db.listar_trivias(conn)
+                    por_id = {t["id"]: t for t in todas}
+                    trivia = enriquecer(
+                        db.obtener_trivia(conn, trivia_id),
+                        db.etiquetas(conn),
+                        por_id,
+                    )
                     conn.close()
                 respuesta_json(self, {"trivia": trivia})
                 return
@@ -232,7 +242,13 @@ class Handler(BaseHTTPRequestHandler):
                 respuesta_json(self, {"error": "Trivia no encontrada"}, 404)
                 return
             guardar_decision_humana(conn, trivia_id, publicable, motivo, comentario)
-            trivia = enriquecer(db.obtener_trivia(conn, trivia_id), db.etiquetas(conn))
+            todas = db.listar_trivias(conn)
+            por_id = {t["id"]: t for t in todas}
+            trivia = enriquecer(
+                db.obtener_trivia(conn, trivia_id),
+                db.etiquetas(conn),
+                por_id,
+            )
             conn.close()
         respuesta_json(self, {"trivia": trivia})
 
@@ -261,7 +277,7 @@ class Handler(BaseHTTPRequestHandler):
                 if GENERACION_ACTIVA["job_id"]:
                     respuesta_json(
                         self,
-                        {"error": "Ya hay una generación en curso. Esperá a que termine."},
+                        {"error": "Ya hay una generación en curso. Espera a que termine."},
                         409,
                     )
                     return
@@ -314,6 +330,67 @@ class Handler(BaseHTTPRequestHandler):
                 db.exportar_jsonl(conn)
                 conn.close()
             respuesta_json(self, {"ok": True, "revisadas": len(pendientes), "detalle": conteo})
+            return
+        prefijo_trivia = "/api/trivias/"
+        if self.path.startswith(prefijo_trivia) and self.path.endswith("/regenerar"):
+            trivia_id = self.path[len(prefijo_trivia):-len("/regenerar")].strip("/")
+            with LOCK:
+                conn = db.conectar()
+                original = db.obtener_trivia(conn, trivia_id)
+                etiqueta = db.etiquetas(conn).get(trivia_id)
+                conn.close()
+            if not original:
+                respuesta_json(self, {"error": "Trivia no encontrada"}, 404)
+                return
+            if not etiqueta or etiqueta["publicable"]:
+                respuesta_json(
+                    self,
+                    {"error": "Solo se puede generar otra versión de una trivia marcada No publicar"},
+                    409,
+                )
+                return
+            if original.get("origen") != "agente":
+                respuesta_json(
+                    self,
+                    {"error": "Por ahora solo se pueden rehacer trivias generadas por el agente"},
+                    409,
+                )
+                return
+            with GENERACIONES_LOCK:
+                if GENERACION_ACTIVA["job_id"]:
+                    respuesta_json(
+                        self,
+                        {"error": "Ya hay una generación en curso. Espera a que termine."},
+                        409,
+                    )
+                    return
+                while len(GENERACIONES) >= 20:
+                    GENERACIONES.pop(next(iter(GENERACIONES)))
+                job_id = uuid.uuid4().hex
+                lote_id = (
+                    "lote-regeneracion-"
+                    + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+                    + "-"
+                    + job_id[:8]
+                )
+                GENERACIONES[job_id] = {
+                    "job_id": job_id,
+                    "tipo": "regeneracion",
+                    "estado": "ejecutando",
+                    "trivia_id": trivia_id,
+                    "lote_id": lote_id,
+                }
+                GENERACION_ACTIVA["job_id"] = job_id
+            threading.Thread(
+                target=ejecutar_regeneracion,
+                args=(job_id, trivia_id, lote_id),
+                daemon=True,
+            ).start()
+            respuesta_json(
+                self,
+                {"job_id": job_id, "tipo": "regeneracion", "estado": "ejecutando"},
+                202,
+            )
             return
         prefijo = "/api/lotes/"
         if not self.path.startswith(prefijo) or not self.path.endswith("/reanudar"):
@@ -393,6 +470,42 @@ def ejecutar_generacion(job_id):
                 "estado": "terminado",
                 "lote_id": lote.group(0) if lote else None,
             }
+
+    with GENERACIONES_LOCK:
+        GENERACIONES[job_id] = job
+        if GENERACION_ACTIVA["job_id"] == job_id:
+            GENERACION_ACTIVA["job_id"] = None
+
+
+def ejecutar_regeneracion(job_id, trivia_id, lote_id):
+    """Genera y guarda una alternativa sin sobrescribir la decisión original."""
+    try:
+        from agente.regenerar import regenerar_trivia
+
+        resultado = asyncio.run(regenerar_trivia(trivia_id, lote_id))
+        job = {
+            "job_id": job_id,
+            "tipo": "regeneracion",
+            "estado": "terminado",
+            "trivia_id": resultado["id"],
+            "estado_trivia": resultado["estado"],
+            "lote_id": resultado["lote_id"],
+            "version_de": resultado["version_de"],
+        }
+    except (ValueError, RuntimeError) as error:
+        job = {
+            "job_id": job_id,
+            "tipo": "regeneracion",
+            "estado": "error",
+            "error": str(error),
+        }
+    except Exception as error:
+        job = {
+            "job_id": job_id,
+            "tipo": "regeneracion",
+            "estado": "error",
+            "error": f"No se pudo generar otra versión ({type(error).__name__})",
+        }
 
     with GENERACIONES_LOCK:
         GENERACIONES[job_id] = job

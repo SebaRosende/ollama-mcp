@@ -62,6 +62,98 @@ def test_duplicada_se_rechaza(entorno):
     assert r["estado"] == "rechazada" and "duplicada" in r["motivo_rechazo"]
 
 
+def test_nueva_version_no_se_compara_con_su_familia(entorno):
+    original = tools.evaluar_y_guardar(entorno, trivia(), ARCHIVO, lote_id="L-original")
+    entorno.execute(
+        "UPDATE trivias SET estado = 'a_revision' WHERE id = ?",
+        (original["id"],),
+    )
+    db.guardar_etiqueta(
+        entorno, original["id"], False, motivo="redaccion",
+    )
+
+    version = tools.evaluar_y_guardar(
+        entorno,
+        trivia(),
+        ARCHIVO,
+        lote_id="L-version",
+        version_de=original["id"],
+    )
+    hermana = tools.evaluar_y_guardar(
+        entorno,
+        trivia(),
+        ARCHIVO,
+        lote_id="L-hermana",
+        version_de=original["id"],
+    )
+
+    assert version["estado"] == "pendiente"
+    assert hermana["estado"] == "pendiente"
+    assert db.obtener_trivia(entorno, version["id"])["version_de"] == original["id"]
+    assert db.etiquetas(entorno)[original["id"]]["motivo"] == "redaccion"
+
+
+def test_nueva_version_sigue_comparandose_con_trivias_ajenas(entorno):
+    original = tools.evaluar_y_guardar(entorno, trivia(), ARCHIVO, lote_id="L-original")
+    entorno.execute(
+        "UPDATE trivias SET estado = 'a_revision' WHERE id = ?",
+        (original["id"],),
+    )
+    db.guardar_etiqueta(
+        entorno, original["id"], False, motivo="redaccion",
+    )
+    db.guardar_trivia(entorno, {
+        "id": "otra-trivia",
+        "origen": "agente",
+        "estado": "a_revision",
+        "pregunta": trivia()["pregunta"],
+    })
+
+    version = tools.evaluar_y_guardar(
+        entorno,
+        trivia(),
+        ARCHIVO,
+        lote_id="L-version",
+        version_de=original["id"],
+    )
+
+    assert version["estado"] == "rechazada"
+    assert "duplicada" in version["motivo_rechazo"]
+
+
+def test_familia_de_versiones_incluye_ancestros_y_descendientes(entorno):
+    db.guardar_trivia(entorno, {
+        "id": "original",
+        "origen": "agente",
+        "estado": "a_revision",
+    })
+    db.guardar_trivia(entorno, {
+        "id": "version-1",
+        "origen": "agente",
+        "estado": "a_revision",
+        "version_de": "original",
+    })
+    db.guardar_trivia(entorno, {
+        "id": "version-2",
+        "origen": "agente",
+        "estado": "a_revision",
+        "version_de": "version-1",
+    })
+    db.guardar_trivia(entorno, {
+        "id": "hermana",
+        "origen": "agente",
+        "estado": "a_revision",
+        "version_de": "original",
+    })
+
+    assert tools._familia_versiones(entorno, "version-1") == {
+        "original",
+        "version-1",
+        "version-2",
+        "hermana",
+    }
+
+
 def test_archivo_fuera_de_articulos(entorno):
     with pytest.raises(ValueError):
         tools.evaluar_y_guardar(entorno, trivia(), "../.env")

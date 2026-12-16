@@ -131,3 +131,19 @@ def test_exportar_jsonl_incluye_etiquetas(conn, tmp_path):
     assert registros["t1"]["etiqueta_humana"]["motivo"] == "ambigua"
     assert registros["t2"]["etiqueta_humana"] is None
     assert registros["t1"]["etiqueta_consistencia"] is None
+
+
+def test_conectar_migra_esquema_sin_version_de(tmp_path):
+    ruta = tmp_path / "anterior.db"
+    conn = sqlite3.connect(ruta)
+    esquema_anterior = db.ESQUEMA.replace(
+        "    timestamps         TEXT,\n    version_de         TEXT REFERENCES trivias (id) ON DELETE SET NULL\n",
+        "    timestamps         TEXT\n",
+    )
+    conn.executescript(esquema_anterior)
+    conn.close()
+
+    conn = db.conectar(ruta)
+    columnas = {fila["name"] for fila in conn.execute("PRAGMA table_info(trivias)")}
+    assert "version_de" in columnas
+    conn.close()

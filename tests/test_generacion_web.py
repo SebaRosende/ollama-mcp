@@ -20,7 +20,7 @@ def test_reabrir_revision_limpia_etiqueta_principal(tmp_path):
 
 
 def test_etiqueta_no_publicable_requiere_motivo():
-    with pytest.raises(ValueError, match="Elegí un motivo"):
+    with pytest.raises(ValueError, match="Elige un motivo"):
         revisar_trivias.validar_etiqueta({"publicable": False})
 
 
@@ -91,6 +91,15 @@ def test_filtro_a_revision_excluye_trivias_ya_etiquetadas():
     assert [trivia["id"] for trivia in resultado] == ["pendiente"]
 
 
+def test_enriquecer_muestra_el_titulo_de_la_version_original():
+    version = {"id": "version-1", "version_de": "original-1"}
+    originales = {"original-1": {"id": "original-1", "titulo": "Fabricio Oberto"}}
+
+    resultado = revisar_trivias.enriquecer(version, {}, originales)
+
+    assert resultado["version_de_titulo"] == "Fabricio Oberto"
+
+
 def test_generacion_se_ejecuta_con_limite_mayor_a_cinco_minutos(monkeypatch):
     job_id = "prueba"
     monkeypatch.setattr(
@@ -158,4 +167,40 @@ def test_generacion_informa_si_alcanza_el_limite(monkeypatch):
 
     assert revisar_trivias.GENERACIONES[job_id]["estado"] == "error"
     assert "20 minutos" in revisar_trivias.GENERACIONES[job_id]["error"]
+    assert revisar_trivias.GENERACION_ACTIVA["job_id"] is None
+
+
+def test_regeneracion_separa_estado_del_trabajo_y_estado_de_la_trivia(monkeypatch):
+    job_id = "regeneracion"
+    monkeypatch.setattr(
+        revisar_trivias,
+        "GENERACIONES",
+        {job_id: {"job_id": job_id, "estado": "ejecutando"}},
+    )
+    monkeypatch.setattr(
+        revisar_trivias,
+        "GENERACIONES_LOCK",
+        revisar_trivias.threading.Lock(),
+    )
+    monkeypatch.setattr(
+        revisar_trivias,
+        "GENERACION_ACTIVA",
+        {"job_id": job_id},
+    )
+
+    def ejecutar(corutina):
+        corutina.close()
+        return {
+            "id": "version-1",
+            "estado": "pendiente",
+            "lote_id": "lote-regeneracion",
+            "version_de": "original-1",
+        }
+
+    monkeypatch.setattr(revisar_trivias.asyncio, "run", ejecutar)
+    revisar_trivias.ejecutar_regeneracion(job_id, "original-1", "lote-regeneracion")
+
+    assert revisar_trivias.GENERACIONES[job_id]["estado"] == "terminado"
+    assert revisar_trivias.GENERACIONES[job_id]["estado_trivia"] == "pendiente"
+    assert revisar_trivias.GENERACIONES[job_id]["trivia_id"] == "version-1"
     assert revisar_trivias.GENERACION_ACTIVA["job_id"] is None

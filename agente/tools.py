@@ -29,6 +29,29 @@ def leer_articulo(archivo):
     return json.loads(ruta.read_text(encoding="utf-8"))
 
 
+def _familia_versiones(conn, trivia_id):
+    """Ids de la misma cadena de versiones para no detectar un autorrepetido."""
+    relaciones = {
+        registro["id"]: registro.get("version_de")
+        for registro in db.listar_trivias(conn)
+    }
+    familia = {trivia_id}
+    while True:
+        nuevas = {
+            id_
+            for id_, padre_id in relaciones.items()
+            if id_ in familia or padre_id in familia
+        }
+        nuevas.update(
+            padre_id
+            for id_, padre_id in relaciones.items()
+            if id_ in familia and padre_id
+        )
+        if nuevas <= familia:
+            return familia
+        familia.update(nuevas)
+
+
 def _id_trivia(lote_id, archivo, pregunta):
     clave = f"{lote_id}|{archivo}|{pregunta}"
     return "agente-" + hashlib.sha1(clave.encode("utf-8")).hexdigest()[:12]
@@ -43,14 +66,19 @@ def _motivo(veredicto, duplicado):
     return "; ".join(motivos) or None
 
 
-def evaluar_y_guardar(conn, trivia, archivo, tema_id=None, lote_id=None, origen="agente", proveedor_gen=None):
+def evaluar_y_guardar(
+    conn, trivia, archivo, tema_id=None, lote_id=None, origen="agente",
+    proveedor_gen=None, version_de=None,
+):
     """Lógica de registrar_trivia, sin LLM (testeable). Devuelve un resumen."""
     articulo = leer_articulo(archivo)
     if not isinstance(trivia, dict):
         raise ValueError("La trivia tiene que ser un objeto JSON")
 
     veredicto = validar_trivia(trivia, articulo["texto"])
-    existentes = preguntas_de(db.listar_trivias(conn))
+    registros = db.listar_trivias(conn)
+    familia = _familia_versiones(conn, version_de) if version_de else set()
+    existentes = preguntas_de(r for r in registros if r["id"] not in familia)
     pregunta = trivia.get("pregunta") or ""
     duplicado = (
         buscar_duplicado(pregunta, existentes, UMBRAL_DEFECTO) if pregunta
@@ -95,6 +123,7 @@ def evaluar_y_guardar(conn, trivia, archivo, tema_id=None, lote_id=None, origen=
         "motivo_rechazo": None if pasa else _motivo(veredicto, duplicado),
         "dificultad_llm": trivia.get("dificultad"),
         "semilla": trivia.get("semilla") if pasa else None,
+        "version_de": version_de,
     }
     db.guardar_trivia(conn, registro)
     return {
@@ -105,7 +134,7 @@ def evaluar_y_guardar(conn, trivia, archivo, tema_id=None, lote_id=None, origen=
     }
 
 
-def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None):
+def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None, version_de=None):
     """Tools ligadas a una base y a un lote."""
 
     @tool
@@ -132,6 +161,7 @@ def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None):
             resultado = evaluar_y_guardar(
                 conn, trivia, archivo, tema_id, lote_id,
                 proveedor_gen=proveedor_gen,
+                version_de=version_de,
             )
         except ValueError as e:
             print(f"  [registrar_trivia error] {e}", flush=True)
