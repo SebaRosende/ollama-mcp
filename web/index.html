@@ -5,12 +5,12 @@
   <title>Revisión humana de trivias</title><link rel="stylesheet" href="/static/styles.css">
 </head>
 <body><main class="shell">
-  <header class="topbar"><div><p class="eyebrow">Panel local</p><h1>Revisión humana</h1><p class="subtitle">El agente genera y valida en código (<b>pendiente_ia</b>); el revisor LLM filtra (<b>aprobada / rechazada / a_revision_humano</b>). <b>Cola principal</b> es tu cola humana para etiquetar; <b>Rechazadas por revisor</b> guarda las que descartó el LLM para auditarlo.</p></div><div class="actions-top"><button id="generate-one" class="button">Generar 1 pregunta</button><button id="review-pending" class="button">Revisar pendientes</button><button id="refresh" class="button">Actualizar</button><button id="refresh-info" class="button" type="button" title="Recarga la lista, contadores y filtros desde la base de datos (útil si generaste trivias por consola)." aria-label="Información sobre Actualizar">ⓘ</button></div></header>
+  <header class="topbar"><div><p class="eyebrow">Panel local</p><h1>Revisión humana</h1><p class="subtitle">El agente genera y valida en código (<b>pendiente_ia</b>); el revisor LLM filtra (<b>aprobada / rechazada / a_revision_humano</b>). <b>Cola principal</b> es tu cola humana para etiquetar; <b>Rechazadas por revisor IA</b> guarda las que descartó el LLM para auditarlo.</p></div><div class="actions-top"><button id="generate-one" class="button">Generar 1 pregunta</button><button id="review-pending" class="button">Revisar pendientes</button><button id="refresh" class="button">Actualizar</button><button id="refresh-info" class="button" type="button" title="Recarga la lista, contadores y filtros desde la base de datos (útil si generaste trivias por consola)." aria-label="Información sobre Actualizar">ⓘ</button></div></header>
   <div id="notice" class="notice" hidden></div>
   <section id="stats" class="stats" aria-label="Resumen"></section>
   <nav class="filters">
     <button class="filter active" data-vista="cola">Cola principal</button>
-    <button class="filter" data-vista="rechazadas_revisor">Rechazadas por revisor</button>
+    <button class="filter" data-vista="rechazadas_revisor">Rechazadas por revisor IA</button>
     <button class="filter" data-vista="todos">Todas</button>
     <label class="topic-filter">Estado
       <select id="filtro-estado"><option value="">Todos</option><option value="pendiente">pendiente_ia</option><option value="a_revision">a_revision_humano</option><option value="aprobada">aprobada</option><option value="rechazada">rechazada</option></select>
