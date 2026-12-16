@@ -10,6 +10,7 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - Se detectó una nueva trivia humana en `datos/trivias.jsonl` (`agente-a9fcc319b82d`); se preservó en el commit `5d062f2`.
 - El primer intento real después del reinicio falló en `registrar_trivia`: el modelo pasó solo `Fabricio_Oberto__rev175954302.json`, pero la herramienta esperaba una ruta dentro de `datos/articulos/`. La copia del artículo sí existe.
 - Se corrigió `leer_articulo` para resolver también nombres de archivo simples dentro de `datos/articulos/` manteniendo la validación de ruta, y el prompt ahora da explícitamente la ruta completa. Prueba exacta con `Fabricio_Oberto__rev175954302.json` correcta; `pytest` pasa con 101 tests. Servidor reiniciado con el arreglo; no se hizo otro llamado al LLM.
+- La versión `agente-25b8bc5d8e4e` del lote `lote-regeneracion-20261216-191740-f6f9616c` quedó `rechazada` por el validador de código, no por el revisor IA: `dificultad fuera de facil|media|dificil`; `proveedor_rev` y `veredicto_revisor` son nulos. Se detectó que la UI la etiquetaba erróneamente como “Revisada por LLM”; se ajustaron las etiquetas para distinguir rechazo de código y rechazo del revisor IA.
 
 ## Regla de commits (2026-12-16)
 - El usuario reforzó que hay que commitear **todos los cambios** al terminar cada paso para evitar perder trabajo. La regla queda explícita en `AGENTS.md`; nunca incluir claves ni secretos. Push solo con autorización.

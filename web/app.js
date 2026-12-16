@@ -135,7 +135,7 @@ function card(t) {
     ? `<div class="after"><b>Tu etiqueta:</b> ${t.etiqueta_humana.publicable ? "Publicar" : `No publicar (${escapeHtml(motivoTexto[t.etiqueta_humana.motivo] || t.etiqueta_humana.motivo || "-")})`}${t.etiqueta_humana.comentario ? ` — ${escapeHtml(t.etiqueta_humana.comentario)}` : ""}</div>`
     : "";
   const veredicto = (decidido || t.estado === "rechazada") && (t.veredicto_revisor || t.motivo_rechazo)
-    ? `<div class="after"><b>Veredicto del revisor:</b> ${escapeHtml((t.veredicto_revisor && t.veredicto_revisor.motivo) || t.motivo_rechazo || "Aprobada por el revisor")}</div>`
+    ? `<div class="after"><b>${t.proveedor_rev ? "Veredicto del revisor IA:" : "Resultado de validación de código:"}</b> ${escapeHtml((t.veredicto_revisor && t.veredicto_revisor.motivo) || t.motivo_rechazo || "Aprobada por el revisor")}</div>`
     : "";
   const prediccion = decidido && t.prediccion_clasificador ? `<div class="after"><b>Predicción:</b> ${escapeHtml(t.prediccion_clasificador)}</div>` : "";
   const badges = [
@@ -145,7 +145,11 @@ function card(t) {
     t.proveedor_gen ? `<span class="badge">gen: ${escapeHtml(t.proveedor_gen)}</span>` : "",
     t.estado === "pendiente"
       ? `<span class="badge">Falta revisión automática (LLM)</span>`
-      : `<span class="badge">Revisada por LLM</span>`,
+      : t.proveedor_rev
+      ? `<span class="badge">${t.estado === "rechazada" ? "Rechazada por revisor IA" : "Revisada por LLM"}</span>`
+      : t.estado === "rechazada"
+      ? `<span class="badge">Rechazada por validadores de código</span>`
+      : `<span class="badge">Sin revisión IA</span>`,
     t.creado_en ? `<span class="badge">${escapeHtml(formatearFecha(t.creado_en))}</span>` : "",
   ].filter(Boolean).join("");
   const botones = decidido
