@@ -263,7 +263,7 @@ btnGen.addEventListener("click", async () => {
       const resto = String(segundos % 60).padStart(2, "0");
       avisar(`⏳ Generando 1 trivia… ${minutos}:${resto}`, "ok");
       await new Promise(resolve => setTimeout(resolve, 2000));
-      const estado = await fetch(`/api/generar/${encodeURIComponent(generacion.job_id)}`);
+      const estado = await fetch(`/api/generar/${encodeURIComponent(generacion.job_id)}`, {cache: "no-store"});
       generacion = await estado.json().catch(() => ({}));
       if (!estado.ok) throw new Error(generacion.error || "No se pudo consultar la generación");
     }
@@ -271,6 +271,8 @@ btnGen.addEventListener("click", async () => {
       throw new Error(generacion.error || "La generación no terminó correctamente");
     }
     if (generacion.lote_id) {
+      btnGen.textContent = "⏳ Guardando…";
+      avisar("Generación terminada. Guardando la trivia en la cola…", "ok");
       document.querySelector("#lote-id").value = generacion.lote_id;
       const r2 = await fetch(`/api/lotes/${encodeURIComponent(generacion.lote_id)}/reanudar`, {
         method: "POST",
@@ -289,7 +291,12 @@ btnGen.addEventListener("click", async () => {
     filtroLote.value = "";
     state.pagina = 1;
     await cargar();
-    avisar(generacion.lote_id ? `Listo: se generó el lote ${generacion.lote_id}.` : "Listo: generación terminada.", "ok");
+    avisar(
+      generacion.lote_id
+        ? `Trivia guardada en el lote ${generacion.lote_id}. Queda pendiente de revisión IA.`
+        : "Generación terminada.",
+      "ok",
+    );
   } catch (e) {
     avisar(e.message || "Error al generar", "err");
     error(e);

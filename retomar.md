@@ -12,7 +12,9 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - Las tarjetas con etiqueta humana muestran "Publicar (humano)" o "No publicar (humano)" en el estado visible, y ofrecen "Reabrir decision humana" en vez de repetir los botones de decision.
 - El filtro `Pendiente revision humana` excluye tambien las trivias que conservan `estado = a_revision` pero ya tienen etiqueta humana.
 - `render()` conserva por separado el boton activo de vista y el boton activo de estado; los filtros de estado ya no disparan el manejador de las pestañas principales.
-- Verificacion: `pytest tests/test_generacion_web.py` (8 pruebas, todas pasan), `node --check web/app.js` y consulta visual de la tarjeta de Sebastián Crismanich en el navegador.
+- En "Generar 1 pregunta", el aviso ahora distingue la generacion de la reanudacion/guardado; al final informa que queda pendiente de revision IA. El polling de estado evita respuestas cacheadas.
+- El usuario genero `lote-20261216-175603`: trivia `agente-2233976a56b4` guardada como `pendiente`; falta revisar con IA.
+- Verificacion: `pytest tests/test_generacion_web.py` (8 pruebas, todas pasan), `node --check web/app.js` y consulta visual de filtros/tarjetas en el navegador.
 
 ## Cambio de revisor (2026-12-14)
 - El usuario confirmÃ³ que la API de OpenAI no tiene saldo y pidiÃ³ eliminarla del flujo.
