@@ -190,7 +190,7 @@ def listar_trivias(conn, origen=None, estados=None):
         params.extend(estados)
     if condiciones:
         sql += " WHERE " + " AND ".join(condiciones)
-    sql += " ORDER BY creado_en, rowid"
+    sql += " ORDER BY creado_en DESC, rowid DESC"
     return [_a_dict(f) for f in conn.execute(sql, params)]
 
 

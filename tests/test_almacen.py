@@ -46,8 +46,8 @@ def test_listar_filtra(conn):
     db.guardar_trivia(conn, trivia("b", origen="baseline", estado="aprobada",
                                    creado_en="2026-01-02T00:00:00+00:00"))
     db.guardar_trivia(conn, trivia("c", estado="rechazada", creado_en="2026-01-03T00:00:00+00:00"))
-    assert [t["id"] for t in db.listar_trivias(conn)] == ["a", "b", "c"]
-    assert [t["id"] for t in db.listar_trivias(conn, origen="agente")] == ["a", "c"]
+    assert [t["id"] for t in db.listar_trivias(conn)] == ["c", "b", "a"]
+    assert [t["id"] for t in db.listar_trivias(conn, origen="agente")] == ["c", "a"]
     assert [t["id"] for t in db.listar_trivias(conn, estados=["aprobada", "rechazada"])] == ["b", "c"]
 
 
