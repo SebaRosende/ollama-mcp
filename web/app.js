@@ -22,6 +22,12 @@ const motivoTexto = {
   redaccion: "Redacción", fuera_de_alcance: "Fuera de alcance", otro: "Otro",
 };
 
+function etiquetaEstado(estado) {
+  if (estado === "pendiente") return "pendiente_ia";
+  if (estado === "a_revision") return "a_revision_humano";
+  return estado || "sin estado";
+}
+
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
 }
@@ -56,7 +62,7 @@ function renderStats() {
     <div class="stat"><div class="stat-value">${r.etiquetas_total}</div><div class="stat-label">Etiquetas (${r.etiquetas_si} sí · ${r.etiquetas_no} no)</div></div>
     <div class="stat"><div class="stat-value">${r.cola_pendiente}</div><div class="stat-label">Faltan en cola</div></div>
     <div class="stat"><div class="stat-value">${r.total_trivias}</div><div class="stat-label">Total trivias</div></div>
-    <div class="stat"><div class="stat-value">${est.pendiente || 0} / ${est.a_revision || 0}</div><div class="stat-label">Pendiente / A revisión</div></div>
+    <div class="stat"><div class="stat-value">${est.pendiente || 0} / ${est.a_revision || 0}</div><div class="stat-label">Pendiente IA / A revisión humano</div></div>
   `;
   syncSelect(filtroLote, r.lotes || [], state.lote);
   syncSelect(filtroDeporte, r.deportes || [], state.deporte);
@@ -119,7 +125,7 @@ function card(t) {
         <p class="title">${escapeHtml(t.titulo || t.archivo || t.id)}</p>
         <div class="badges">${badges}</div>
       </div>
-      <span class="status ${escapeHtml(t.estado || "")}">${escapeHtml(t.estado || "sin estado")}</span>
+      <span class="status ${escapeHtml(t.estado || "")}">${escapeHtml(etiquetaEstado(t.estado))}</span>
     </div>
     <h2 class="question">${escapeHtml(t.pregunta || "Sin pregunta")}</h2>
     <ol class="options">${opciones}</ol>
@@ -203,7 +209,7 @@ btnGen.addEventListener("click", async () => {
     filtroDeporte.value = "";
     state.pagina = 1;
     await cargar();
-    avisar(dato.lote_id ? `Listo: se generó el lote ${dato.lote_id} en estado pendiente; usá "Revisar pendientes" para evaluarla con el LLM.` : "Listo: generación terminada.", "ok");
+    avisar(dato.lote_id ? `Listo: se generó el lote ${dato.lote_id} en estado pendiente_ia; usá "Revisar pendientes" para evaluarla con el LLM.` : "Listo: generación terminada.", "ok");
   } catch (e) {
     avisar(e.message || "Error al generar", "err");
     error(e);
@@ -226,7 +232,7 @@ btnRev.addEventListener("click", async () => {
       avisar("No hay trivias pendientes para revisar.", "ok");
     } else {
       const d = dato.detalle || {};
-      avisar(`Revisadas ${dato.revisadas}: ${d.aprobada || 0} aprobada(s), ${d.rechazada || 0} rechazada(s), ${d.a_revision || 0} a revisión.`, "ok");
+      avisar(`Revisadas ${dato.revisadas}: ${d.aprobada || 0} aprobada(s), ${d.rechazada || 0} rechazada(s), ${d.a_revision || 0} a_revision_humano.`, "ok");
     }
   } catch (e) {
     avisar(e.message || "Error al revisar", "err");
