@@ -9,17 +9,26 @@
   <div class="actions-top"><button id="generate-one" class="button">Generar 1 pregunta</button><button id="review-pending" class="button">Revisar pendientes (IA)</button><button id="refresh" class="button">Actualizar</button><button id="refresh-info" class="button" type="button" title="Recarga la lista, contadores y filtros desde la base de datos (útil si generaste trivias por consola)." aria-label="Información sobre Actualizar">ⓘ</button></div>
   <div id="notice" class="notice" hidden></div>
   <section id="stats" class="stats" aria-label="Resumen"></section>
-  <nav class="filters">
-    <button class="filter active" data-vista="cola">Cola principal</button>
-    <button class="filter" data-vista="rechazadas_revisor">Rechazadas por revisor IA</button>
-    <button class="filter" data-vista="todos">Todas</button>
-    <label class="topic-filter">Estado
-      <select id="filtro-estado"><option value="">Todos</option><option value="pendiente">pendiente_ia</option><option value="a_revision">a_revision_humano</option><option value="aprobada">aprobada</option><option value="rechazada">rechazada</option></select>
-    </label>
-    <label class="topic-filter">Lote
-      <select id="filtro-lote"><option value="">Todos</option></select>
-    </label>
+  <nav class="filters filters-stacked">
+    <div class="filter-row">
+      <button class="filter active" data-vista="cola">Cola principal</button>
+      <button class="filter" data-vista="rechazadas_revisor">Rechazadas por revisor IA</button>
+      <button class="filter" data-vista="todos">Todas</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Estado:</span>
+      <button class="filter active" data-estado="">Todos</button>
+      <button class="filter" data-estado="pendiente">pendiente_ia</button>
+      <button class="filter" data-estado="a_revision">a_revision_humano</button>
+      <button class="filter" data-estado="aprobada">aprobada</button>
+      <button class="filter" data-estado="rechazada">rechazada</button>
+    </div>
+    <div class="filter-row">
+      <label class="topic-filter">Lote:
+        <select id="filtro-lote"><option value="">Todos</option></select>
+      </label>
+      <div class="resume"><label for="lote-id">Lote pausado</label><input id="lote-id" placeholder="lote-AAAAMMDD-HHMMSS"><button id="resume-lote" class="button">Reanudar guardado</button></div>
+    </div>
   </nav>
-  <div class="resume"><label for="lote-id">Lote pausado</label><input id="lote-id" placeholder="lote-AAAAMMDD-HHMMSS"><button id="resume-lote" class="button">Reanudar guardado</button></div>
   <p id="summary" class="summary"></p><div id="pagination" class="pagination"></div><section id="list" class="cards" aria-live="polite"></section><div id="pagination-bottom" class="pagination"></div>
 </main><script src="/static/app.js"></script></body></html>

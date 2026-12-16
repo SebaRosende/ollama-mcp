@@ -79,6 +79,10 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 48px); letter-spacing: -.04em; }
 .subtitle-list li { margin: 2px 0; }
 #refresh { margin-left: auto; }
 .actions-top { margin-bottom: 14px; }
+.filters-stacked { flex-direction: column; align-items: stretch; gap: 10px; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filter-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-right: 4px; }
+.filter-row .resume { margin: 0 0 0 8px; }
 .motivos { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 .motivo { background: var(--amber); font-size: 13px; }
 .comentario { border: 1px solid var(--line); border-radius: 7px; flex-basis: 100%; font: inherit; min-height: 55px; padding: 8px; }
