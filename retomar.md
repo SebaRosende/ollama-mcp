@@ -14,6 +14,7 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - `render()` conserva por separado el boton activo de vista y el boton activo de estado; los filtros de estado ya no disparan el manejador de las pestañas principales.
 - En "Generar 1 pregunta", el aviso ahora distingue la generacion de la reanudacion/guardado; al final informa que queda pendiente de revision IA. El polling de estado evita respuestas cacheadas.
 - El usuario genero `lote-20261216-175603`: trivia `agente-2233976a56b4` guardada como `pendiente`; falta revisar con IA.
+- El boton ambiguo "Actualizar" se renombro a "Recargar datos"; su ayuda aclara que solo consulta la base, actualiza tarjetas/contadores/opciones de lote y no genera, revisa ni modifica trivias.
 - Verificacion: `pytest tests/test_generacion_web.py` (8 pruebas, todas pasan), `node --check web/app.js` y consulta visual de filtros/tarjetas en el navegador.
 
 ## Cambio de revisor (2026-12-14)

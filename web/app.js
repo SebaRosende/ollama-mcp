@@ -228,13 +228,13 @@ const btnRefresh = document.querySelector("#refresh");
 btnRefresh.addEventListener("click", async () => {
   btnRefresh.disabled = true;
   const orig = btnRefresh.textContent;
-  btnRefresh.textContent = "⏳ Actualizando…";
-  avisar("⏳ Actualizando lista…", "ok");
+  btnRefresh.textContent = "⏳ Recargando…";
+  avisar("Consultando la base de datos…", "ok");
   try {
     await cargar();
-    avisar("Lista actualizada.", "ok");
+    avisar("Datos recargados desde la base.", "ok");
   } catch (e) {
-    avisar(e.message || "Error al actualizar", "err");
+    avisar(e.message || "Error al recargar los datos", "err");
     error(e);
   } finally {
     btnRefresh.disabled = false;
@@ -244,7 +244,10 @@ btnRefresh.addEventListener("click", async () => {
 const btnRefreshInfo = document.querySelector("#refresh-info");
 if (btnRefreshInfo) {
   btnRefreshInfo.addEventListener("click", () => {
-    avisar("Actualizar recarga la lista, los contadores y los filtros desde la base de datos (útil si generaste trivias por consola).", "ok");
+    avisar(
+      "Recargar datos vuelve a consultar la base y actualiza las tarjetas, los contadores y las opciones de lote. Úsalo si agregaste o modificaste trivias fuera de esta pantalla; no genera, revisa ni modifica trivias.",
+      "ok",
+    );
   });
 }
 const btnGen = document.querySelector("#generate-one");
