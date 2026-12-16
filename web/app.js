@@ -28,6 +28,17 @@ function etiquetaEstado(estado) {
   return estado || "sin estado";
 }
 
+function formatearFecha(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mi = String(d.getMinutes()).padStart(2, "0");
+  return `${dd}/${mm} ${hh}:${mi}`;
+}
+
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
 }
@@ -115,6 +126,7 @@ function card(t) {
     t.estado === "pendiente"
       ? `<span class="badge">Falta revisión automática (LLM)</span>`
       : `<span class="badge">Revisada por LLM</span>`,
+    t.creado_en ? `<span class="badge">${escapeHtml(formatearFecha(t.creado_en))}</span>` : "",
   ].filter(Boolean).join("");
   const botones = t.estado === "aprobada"
     ? `<div class="decision"><button class="review" data-volver-revision="true">Volver a revisión</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
