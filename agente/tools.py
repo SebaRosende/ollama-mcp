@@ -125,6 +125,7 @@ def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None):
         try:
             trivia = json.loads(trivia_json)
         except json.JSONDecodeError as e:
+            print(f"  [registrar_trivia error] JSON inválido: {e}", flush=True)
             return json.dumps({"error": f"JSON inválido: {e}"}, ensure_ascii=False)
         conn = db.conectar(ruta_db)
         try:
@@ -133,6 +134,7 @@ def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None):
                 proveedor_gen=proveedor_gen,
             )
         except ValueError as e:
+            print(f"  [registrar_trivia error] {e}", flush=True)
             return json.dumps({"error": str(e)}, ensure_ascii=False)
         finally:
             conn.close()
