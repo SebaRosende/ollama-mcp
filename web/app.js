@@ -1,5 +1,5 @@
 const POR_HOJA = 10;
-const state = { vista: "cola", estado: "", lote: "", deporte: "", pagina: 1, trivias: [], total_filtrado: 0, motivos: [], resumen: null };
+const state = { vista: "cola", estado: "", lote: "", pagina: 1, trivias: [], total_filtrado: 0, motivos: [], resumen: null };
 const list = document.querySelector("#list");
 const summary = document.querySelector("#summary");
 const stats = document.querySelector("#stats");
@@ -14,7 +14,6 @@ function avisar(texto, tipo = "ok") {
 }
 const filtroEstado = document.querySelector("#filtro-estado");
 const filtroLote = document.querySelector("#filtro-lote");
-const filtroDeporte = document.querySelector("#filtro-deporte");
 
 const motivoTexto = {
   evidencia_no_sustenta: "La evidencia no sustenta la respuesta", ambigua: "Ambigua",
@@ -49,7 +48,6 @@ async function cargar() {
   const params = new URLSearchParams({ vista: state.vista, limite: "500" });
   if (state.estado) params.set("estado", state.estado);
   if (state.lote) params.set("lote", state.lote);
-  if (state.deporte) params.set("deporte", state.deporte);
   const r = await fetch(`/api/trivias?${params.toString()}`);
   if (!r.ok) throw new Error("No se pudieron cargar las trivias");
   const datos = await r.json();
@@ -78,7 +76,6 @@ function renderStats() {
     <div class="stat"><div class="stat-value">${est.a_revision || 0}</div><div class="stat-label">A revisión humano</div></div>
   `;
   syncSelect(filtroLote, r.lotes || [], state.lote);
-  syncSelect(filtroDeporte, r.deportes || [], state.deporte);
 }
 
 function renderPagination(totalHojas) {
@@ -167,7 +164,6 @@ async function etiquetar(cardElement, publicable, motivo = null) {
 document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => { state.vista = b.dataset.vista; state.pagina = 1; cargar().catch(error); }));
 filtroEstado.addEventListener("change", () => { state.estado = filtroEstado.value; if (state.estado) state.vista = "todos"; state.pagina = 1; cargar().catch(error); });
 filtroLote.addEventListener("change", () => { state.lote = filtroLote.value; state.pagina = 1; cargar().catch(error); });
-filtroDeporte.addEventListener("change", () => { state.deporte = filtroDeporte.value; state.pagina = 1; cargar().catch(error); });
 [paginationTop, paginationBottom].forEach(el => el.addEventListener("click", e => {
   const totalHojas = Math.max(1, Math.ceil(state.total_filtrado / POR_HOJA));
   if (e.target.matches(".page-first") && state.pagina > 1) { state.pagina = 1; render(); window.scrollTo(0, 0); }
@@ -222,10 +218,8 @@ btnGen.addEventListener("click", async () => {
     state.vista = "cola";
     state.estado = "";
     state.lote = "";
-    state.deporte = "";
     filtroEstado.value = "";
     filtroLote.value = "";
-    filtroDeporte.value = "";
     state.pagina = 1;
     await cargar();
     avisar(dato.lote_id ? `Listo: se generó el lote ${dato.lote_id} en estado pendiente_ia; usá "Revisar pendientes (IA)" para evaluarla con el LLM.` : "Listo: generación terminada.", "ok");
@@ -275,10 +269,8 @@ btnResume.addEventListener("click", async () => {
     state.vista = "cola";
     state.estado = "";
     state.lote = "";
-    state.deporte = "";
     filtroEstado.value = "";
     filtroLote.value = "";
-    filtroDeporte.value = "";
     state.pagina = 1;
     await cargar();
     avisar(`Lote ${lote} reanudado.`, "ok");
