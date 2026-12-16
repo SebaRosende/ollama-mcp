@@ -10,7 +10,8 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - La trivia etiquetada como `redaccion` cuya revision IA aprobo fue restaurada a `a_revision`; conserva la etiqueta humana y queda fuera de "Rechazadas por revisor IA".
 - Se agrego la vista "No publicar (humano)" para que las decisiones humanas negativas sigan accesibles sin mezclarse con los rechazos IA. El contador "A revision humano" ahora excluye las trivias ya etiquetadas.
 - Las tarjetas con etiqueta humana muestran "Publicar (humano)" o "No publicar (humano)" en el estado visible, y ofrecen "Reabrir decision humana" en vez de repetir los botones de decision.
-- Verificacion: `pytest tests/test_generacion_web.py` (7 pruebas, todas pasan) y `node --check web/app.js`.
+- El filtro `Pendiente revision humana` excluye tambien las trivias que conservan `estado = a_revision` pero ya tienen etiqueta humana.
+- Verificacion: `pytest tests/test_generacion_web.py` (8 pruebas, todas pasan), `node --check web/app.js` y consulta visual de la tarjeta de Sebastián Crismanich en el navegador.
 
 ## Cambio de revisor (2026-12-14)
 - El usuario confirmÃ³ que la API de OpenAI no tiene saldo y pidiÃ³ eliminarla del flujo.

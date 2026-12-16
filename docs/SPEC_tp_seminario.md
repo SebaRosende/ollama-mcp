@@ -99,6 +99,7 @@ Revisión humana (ver 4.5): tabla aparte **`etiquetas`** (`trivia_id`, `ronda` p
 - Los botones Aprobada / A revisión / Eliminar se **reemplazan** por **Publicar** / **No publicar**. "No publicar" despliega los 8 motivos de 4.5 como botones, más un comentario opcional.
 - Guarda `publicable_humano`, `motivo_humano`, `comentario_humano` y `revisado_en`.
 - Una trivia ya etiquetada muestra su decisión humana como estado visible (`Publicar (humano)` o `No publicar (humano)`), sin cambiar el estado del flujo de IA. Para modificarla, se debe reabrir la decisión humana.
+- El filtro `Pendiente revisión humana` muestra solo trivias sin etiqueta humana, aunque su estado del flujo de IA sea `a_revision`.
 - Muestra la predicción del clasificador (sí/no, motivo, probabilidad) cuando exista, **recién después** de que el humano decide. Lo mismo con el veredicto del revisor, para no sesgar la etiqueta.
 - **No se edita** la trivia en la UI: solo Publicar / No publicar. Para un arreglo menor se marca "No publicar" con motivo `redaccion` y un comentario.
 - **Lotes de 10 trivias.** El agente pausa con `interrupt_on` antes de `guardar_trivia` y la UI reanuda con la decisión (checkpointer de LangGraph en SQLite, para poder cerrar la UI y retomar el lote).

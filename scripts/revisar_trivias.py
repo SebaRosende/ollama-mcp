@@ -93,6 +93,13 @@ def es_no_publicable_por_usuario(trivia, etiquetas):
     return bool(etiqueta and not etiqueta["publicable"])
 
 
+def filtrar_por_estado(trivias, estado, etiquetas):
+    filas = [trivia for trivia in trivias if trivia.get("estado") == estado]
+    if estado == "a_revision":
+        filas = [trivia for trivia in filas if trivia["id"] not in etiquetas]
+    return filas
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, formato, *args):
         print(f"[{self.address_string()}] {formato % args}")
@@ -133,7 +140,7 @@ class Handler(BaseHTTPRequestHandler):
                             if f.get("estado") in {"a_revision", "aprobada"} and f["id"] not in etiquetas
                         ]
                     if estado_filtro:
-                        filas = [f for f in filas if f.get("estado") == estado_filtro]
+                        filas = filtrar_por_estado(filas, estado_filtro, etiquetas)
                     if lote_filtro:
                         filas = [f for f in filas if f.get("lote_id") == lote_filtro]
                     if deporte_filtro:

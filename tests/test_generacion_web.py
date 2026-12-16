@@ -76,6 +76,21 @@ def test_decision_humana_no_cambia_estado_del_revisor(tmp_path, monkeypatch):
     conn.close()
 
 
+def test_filtro_a_revision_excluye_trivias_ya_etiquetadas():
+    pendientes = [
+        {"id": "pendiente", "estado": "a_revision"},
+        {"id": "etiquetada", "estado": "a_revision"},
+    ]
+
+    resultado = revisar_trivias.filtrar_por_estado(
+        pendientes,
+        "a_revision",
+        {"etiquetada": {"publicable": False}},
+    )
+
+    assert [trivia["id"] for trivia in resultado] == ["pendiente"]
+
+
 def test_generacion_se_ejecuta_con_limite_mayor_a_cinco_minutos(monkeypatch):
     job_id = "prueba"
     monkeypatch.setattr(
