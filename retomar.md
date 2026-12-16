@@ -17,6 +17,7 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 - El boton ambiguo "Actualizar" se renombro a "Recargar datos"; su ayuda aclara que solo consulta la base, actualiza tarjetas/contadores/opciones de lote y no genera, revisa ni modifica trivias.
 - Se elimino el boton ⓘ; la explicacion ahora aparece como `title` al pasar el cursor sobre "Recargar datos".
 - El encabezado de "Revision IA" explicita sus dos criterios: la evidencia respalda la respuesta y hay una sola opcion correcta.
+- El resumen de "Generacion" distingue los controles de codigo (estructura/opciones, evidencia textual y duplicados) del criterio semantico que revisa el LLM despues.
 - Verificacion: `pytest tests/test_generacion_web.py` (8 pruebas, todas pasan), `node --check web/app.js` y consulta visual de filtros/tarjetas en el navegador.
 
 ## Cambio de revisor (2026-12-14)
