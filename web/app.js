@@ -34,9 +34,10 @@ function formatearFecha(iso) {
   if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
   const dd = String(d.getDate()).padStart(2, "0");
   const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yy = String(d.getFullYear()).slice(-2);
   const hh = String(d.getHours()).padStart(2, "0");
   const mi = String(d.getMinutes()).padStart(2, "0");
-  return `${dd}/${mm} ${hh}:${mi}`;
+  return `${dd}/${mm}/${yy} ${hh}:${mi}`;
 }
 
 function escapeHtml(value) {
@@ -86,9 +87,11 @@ function renderPagination(totalHojas) {
     return;
   }
   const html = `
+    <button class="button page-first" ${state.pagina <= 1 ? "disabled" : ""}>Primera</button>
     <button class="button page-prev" ${state.pagina <= 1 ? "disabled" : ""}>Anterior</button>
     <span class="page-info">Hoja ${state.pagina} de ${totalHojas}</span>
     <button class="button page-next" ${state.pagina >= totalHojas ? "disabled" : ""}>Siguiente</button>
+    <button class="button page-last" ${state.pagina >= totalHojas ? "disabled" : ""}>Última</button>
   `;
   paginationTop.innerHTML = html;
   paginationBottom.innerHTML = html;
@@ -165,8 +168,11 @@ filtroEstado.addEventListener("change", () => { state.estado = filtroEstado.valu
 filtroLote.addEventListener("change", () => { state.lote = filtroLote.value; state.pagina = 1; cargar().catch(error); });
 filtroDeporte.addEventListener("change", () => { state.deporte = filtroDeporte.value; state.pagina = 1; cargar().catch(error); });
 [paginationTop, paginationBottom].forEach(el => el.addEventListener("click", e => {
+  const totalHojas = Math.max(1, Math.ceil(state.total_filtrado / POR_HOJA));
+  if (e.target.matches(".page-first") && state.pagina > 1) { state.pagina = 1; render(); window.scrollTo(0, 0); }
   if (e.target.matches(".page-prev") && state.pagina > 1) { state.pagina -= 1; render(); window.scrollTo(0, 0); }
-  if (e.target.matches(".page-next")) { state.pagina += 1; render(); window.scrollTo(0, 0); }
+  if (e.target.matches(".page-next") && state.pagina < totalHojas) { state.pagina += 1; render(); window.scrollTo(0, 0); }
+  if (e.target.matches(".page-last") && state.pagina < totalHojas) { state.pagina = totalHojas; render(); window.scrollTo(0, 0); }
 }));
 const btnRefresh = document.querySelector("#refresh");
 btnRefresh.addEventListener("click", async () => {
