@@ -98,10 +98,11 @@ Revisión humana (ver 4.5): tabla aparte **`etiquetas`** (`trivia_id`, `ronda` p
 - Lee y escribe `datos/trivias.jsonl` (ya no `datos/resultados_trivia.json`).
 - Los botones Aprobada / A revisión / Eliminar se **reemplazan** por **Publicar** / **No publicar**. "No publicar" despliega los 8 motivos de 4.5 como botones, más un comentario opcional.
 - Guarda `publicable_humano`, `motivo_humano`, `comentario_humano` y `revisado_en`.
+- Una trivia ya etiquetada muestra su decisión humana como estado visible (`Publicar (humano)` o `No publicar (humano)`), sin cambiar el estado del flujo de IA. Para modificarla, se debe reabrir la decisión humana.
 - Muestra la predicción del clasificador (sí/no, motivo, probabilidad) cuando exista, **recién después** de que el humano decide. Lo mismo con el veredicto del revisor, para no sesgar la etiqueta.
 - **No se edita** la trivia en la UI: solo Publicar / No publicar. Para un arreglo menor se marca "No publicar" con motivo `redaccion` y un comentario.
 - **Lotes de 10 trivias.** El agente pausa con `interrupt_on` antes de `guardar_trivia` y la UI reanuda con la decisión (checkpointer de LangGraph en SQLite, para poder cerrar la UI y retomar el lote).
-- **Qué llega a la UI:** las que pasan el código y el revisor van a la cola principal. Las que **rechaza el revisor** van a una sección aparte, "Rechazadas por el revisor". Las que **rechaza el código** solo se guardan (estado `rechazada` + motivo) y no se muestran.
+- **Qué llega a la UI:** las que pasan el código y el revisor van a la cola principal. Las que **rechaza el revisor** van a una sección aparte, "Rechazadas por el revisor". Las que el usuario marca como no publicables quedan en "No publicar (humano)", separadas de los rechazos IA. Las que **rechaza el código** solo se guardan (estado `rechazada` + motivo) y no se muestran.
 
 ## 5. Evaluación (parte de datos del TP)
 Definir **hipótesis y métricas antes de correr** (pre-registro en `docs/preregistro.md`). Hipótesis acordadas:

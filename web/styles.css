@@ -38,8 +38,10 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 48px); letter-spacing: -.04em; }
 .question { margin: 7px 0 17px; font-size: 21px; line-height: 1.28; }
 .status { border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .status.aprobada, .status.aprobada_automaticamente { background: #dff6e9; color: var(--green); }
+.status.publicable_humano { background: #dff6e9; color: var(--green); }
 .status.a_revision { background: #fff0c9; color: var(--amber); }
 .status.pendiente { background: #e6eeff; color: var(--blue); }
+.status.no_publicable_humano { background: #ffe2e2; color: var(--red); }
 .status.rechazada, .status.error { background: #ffe2e2; color: var(--red); }
 .status.eliminada { background: #e9edf2; color: var(--muted); }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }

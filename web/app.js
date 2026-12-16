@@ -114,6 +114,12 @@ function card(t) {
     return `<li class="option${esCorrecta ? " correct" : ""}">${escapeHtml(o.texto)}${esCorrecta ? "<b>Correcta</b>" : ""}</li>`;
   }).join("");
   const decidido = Boolean(t.etiqueta_humana);
+  const estadoVisible = decidido
+    ? (t.etiqueta_humana.publicable ? "Publicar (humano)" : "No publicar (humano)")
+    : etiquetaEstado(t.estado);
+  const claseEstado = decidido
+    ? (t.etiqueta_humana.publicable ? "publicable_humano" : "no_publicable_humano")
+    : (t.estado || "");
   const etiquetaTxt = decidido
     ? `<div class="after"><b>Tu etiqueta:</b> ${t.etiqueta_humana.publicable ? "Publicar" : `No publicar (${escapeHtml(motivoTexto[t.etiqueta_humana.motivo] || t.etiqueta_humana.motivo || "-")})`}${t.etiqueta_humana.comentario ? ` — ${escapeHtml(t.etiqueta_humana.comentario)}` : ""}</div>`
     : "";
@@ -130,7 +136,9 @@ function card(t) {
       : `<span class="badge">Revisada por LLM</span>`,
     t.creado_en ? `<span class="badge">${escapeHtml(formatearFecha(t.creado_en))}</span>` : "",
   ].filter(Boolean).join("");
-  const botones = t.estado === "rechazada"
+  const botones = decidido
+    ? `<div class="decision"><button class="review" data-volver-revision="true">Reabrir decisión humana</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
+    : t.estado === "rechazada"
     ? `<div class="decision"><button class="review" data-volver-revision="true">Volver a revisión humana</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
     : t.estado === "aprobada"
     ? `<div class="decision"><button class="review" data-volver-revision="true">Volver a revisión</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
@@ -141,7 +149,7 @@ function card(t) {
         <p class="title">${escapeHtml(t.titulo || t.archivo || t.id)}</p>
         <div class="badges">${badges}</div>
       </div>
-      <span class="status ${escapeHtml(t.estado || "")}">${escapeHtml(etiquetaEstado(t.estado))}</span>
+      <span class="status ${escapeHtml(claseEstado)}">${escapeHtml(estadoVisible)}</span>
     </div>
     <h2 class="question">${escapeHtml(t.pregunta || "Sin pregunta")}</h2>
     <ol class="options">${opciones}</ol>
