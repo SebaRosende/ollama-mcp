@@ -74,7 +74,8 @@ function renderStats() {
     <div class="stat"><div class="stat-value">${r.etiquetas_total}</div><div class="stat-label">Etiquetas (${r.etiquetas_si} sí · ${r.etiquetas_no} no)</div></div>
     <div class="stat"><div class="stat-value">${r.cola_pendiente}</div><div class="stat-label">Faltan clasificar en cola</div></div>
     <div class="stat"><div class="stat-value">${r.total_trivias}</div><div class="stat-label">Total trivias</div></div>
-    <div class="stat"><div class="stat-value">${est.pendiente || 0} / ${est.a_revision || 0}</div><div class="stat-label">Pendiente IA / A revisión humano</div></div>
+    <div class="stat"><div class="stat-value">${est.pendiente || 0}</div><div class="stat-label">Pendiente IA</div></div>
+    <div class="stat"><div class="stat-value">${est.a_revision || 0}</div><div class="stat-label">A revisión humano</div></div>
   `;
   syncSelect(filtroLote, r.lotes || [], state.lote);
   syncSelect(filtroDeporte, r.deportes || [], state.deporte);
@@ -227,7 +228,7 @@ btnGen.addEventListener("click", async () => {
     filtroDeporte.value = "";
     state.pagina = 1;
     await cargar();
-    avisar(dato.lote_id ? `Listo: se generó el lote ${dato.lote_id} en estado pendiente_ia; usá "Revisar pendientes" para evaluarla con el LLM.` : "Listo: generación terminada.", "ok");
+    avisar(dato.lote_id ? `Listo: se generó el lote ${dato.lote_id} en estado pendiente_ia; usá "Revisar pendientes (IA)" para evaluarla con el LLM.` : "Listo: generación terminada.", "ok");
   } catch (e) {
     avisar(e.message || "Error al generar", "err");
     error(e);
@@ -257,7 +258,7 @@ btnRev.addEventListener("click", async () => {
     error(e);
   } finally {
     btnRev.disabled = false;
-    btnRev.textContent = "Revisar pendientes";
+    btnRev.textContent = "Revisar pendientes (IA)";
   }
 });
 const btnResume = document.querySelector("#resume-lote");
