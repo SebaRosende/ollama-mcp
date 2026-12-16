@@ -75,6 +75,8 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 48px); letter-spacing: -.04em; }
 .publish { background: var(--green); }
 .no-publish { background: var(--red); }
 #generate-one:not(:disabled) { background: var(--green); border-color: var(--green); color: #fff; }
+.subtitle-list { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.subtitle-list li { margin: 2px 0; }
 .motivos { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 .motivo { background: var(--amber); font-size: 13px; }
 .comentario { border: 1px solid var(--line); border-radius: 7px; flex-basis: 100%; font: inherit; min-height: 55px; padding: 8px; }
