@@ -346,3 +346,9 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - El revisor (OpenRouter `meta/muse-ember-1.1:free` con fallback, luego Groq `openai/gpt-oss-120b`) se quedó sin cuota diaria en ambos.
 - Antes la UI mostraba "fallaron todos los proveedores del revisor". Ahora `agente/revisor.py` (`ProveedoresAgotados`, `describir_error`) explica la falla de cada proveedor y cuándo reintentar, y `/api/revisar` informa cuántas alcanzó a revisar (exporta el jsonl si hubo) y devuelve 503. El front recarga si hubo revisadas.
 - Pendiente decisión del usuario: ¿sumar Gemini como tercer proveedor del revisor? (mismo modelo que genera, pierde independencia).
+
+## Duplicados semánticos y escala (2026-12-19, sin codear todavía)
+- Respuesta del profesor (notas_tp_b7.md §2.4): preguntó para qué sirve la base; sugerimos FTS5/vectores para similares y calibración con rechazadas.
+- Decisiones del usuario: 1) FTS5 para traer candidatas + regla de "mismo hecho" por código + pasar al agente las preguntas ya guardadas del tema; vectores (sqlite-vec) solo si se escapan muchas paráfrasis. 2) Sí pasar también rechazadas con motivo (calibración). 3) Si la regla marca "mismo hecho": rechazo directo. 4) Sin tope fijo de trivias por tema: depende del artículo (ya lo había dicho). 5) Temas nuevos: proponer lista primero.
+- Medido hoy: listar_trivias 41 µs/fila; SequenceMatcher 471 µs/comparación (con 100k guardadas: ~47 s por trivia solo en dedup + ~4 s de carga); checkpoints.db 70 MB con 79 hilos (~0,9 MB por lote); jsonl ~1,8 KB por trivia; artículos ~25 KB c/u (292 = 7,4 MB).
+- Usuario pidió analizar qué pasa con 100 mil trivias. Análisis entregado en el chat; "aún no codear".
