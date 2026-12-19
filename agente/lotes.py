@@ -191,6 +191,11 @@ async def orquestar(
         antes = len(filas)
         try:
             await generar_fn(tam, semilla, ruta_db, lote_id)
+        except SystemExit as error:
+            # generar.correr corta así cuando ya no quedan temas sin usar.
+            lotes.remove(lote_id)
+            log(f"{error}: paro.")
+            break
         except Exception as error:
             log(f"⚠ generación falló: {type(error).__name__}")
 

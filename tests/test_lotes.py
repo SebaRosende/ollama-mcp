@@ -100,3 +100,21 @@ def test_solo_cuenta_lotes_de_esta_corrida(tmp_path):
 def test_detecta_errores_de_limite():
     assert lotes.es_limite(RuntimeError("429 Too Many Requests"))
     assert not lotes.es_limite(ValueError("otra cosa"))
+
+
+def test_para_limpio_si_no_quedan_temas(tmp_path):
+    falso = Falso(tmp_path / "t.db", por_lote=2)
+    original = falso.generar
+    llamadas = []
+
+    async def generar(tam, semilla, ruta_db, lote_id):
+        llamadas.append(lote_id)
+        if len(llamadas) > 1:
+            raise SystemExit("No quedan temas sin usar en datos/temas.csv")
+        await original(tam, semilla, ruta_db, lote_id)
+
+    falso.generar = generar
+    filas = correr(falso, 10, tmp_path)
+    assert len(filas) == 2
+    assert len(llamadas) == 2
+    assert falso.esperas == []  # no reintenta: corta enseguida

@@ -336,3 +336,8 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
   3. Campo nuevo `tipo_pregunta` (`historia` | `reglamento`) completado por el agente; las viejas como `historia`. Migración idempotente.
   4. Link "Ver fuente" (versión exacta) en las tarjetas de la UI de revisión.
 - Aplicar 2 y 3 sin chocar con corridas de `agente.lotes` en curso.
+
+## Temas agotados (2026-12-19)
+- `python -m agente.lotes --cantidad 100 --horas 2` cortó enseguida con "No quedan temas sin usar": los 285 temas de `datos/temas.csv` ya tienen al menos una trivia del agente (323 trivias del agente en total; la corrida anterior llegó a 181/200 y cortó por lo mismo).
+- `agente.lotes` ahora toma ese caso como fin normal (mensaje "…: paro.", resumen y export), sin reintentos. Test `test_para_limpio_si_no_quedan_temas`.
+- Pendiente decidir con el usuario: sumar temas nuevos o permitir repetir temas.
