@@ -305,3 +305,4 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - `generar.correr` acepta `lote_id` para que el orquestador sepa qué thread reanudar (evita el error de reanudar un lote viejo).
 - Validación: `tests/test_lotes.py` (7, modelos falsos, incluye 429 simulado); `pytest`: **109 pasan**. No se hizo todavía una corrida real del comando: queda para el usuario cuando termine la cadena actual.
 - Pendiente del SPEC T0: guardar tokens/duración/reintentos por trivia (migración) y respetar `Retry-After`.
+- Cadena temporal terminada: **74 trivias guardadas** desde `lote-20261218-223618` (37 `pendiente`, 26 `a_revision`, 11 `rechazada`); 48 con `gemini-3.5-flash-lite` y 26 con `gemini-3.7-flash`. Se versionan los artículos nuevos de `datos/articulos/` y el export `datos/trivias.jsonl`.
