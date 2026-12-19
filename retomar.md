@@ -361,3 +361,17 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Hecho: estado activo/agotado de temas + `lote_temas` + `db.cerrar_lote` (en `agente.lotes`, solo lotes completos) + tool `informar_tema_agotado`; elección ponderada 1/(1+trivias) sin agotados; pedido con hechos ya usados (≤15/tema) y rechazos recientes (≤8); FTS5 con triggers y `db.buscar_parecidas`; regla `buscar_mismo_hecho` (rechazo directo, `hecho_nuevo` en veredicto_codigo); índices; consultas SQL en agente, lotes, regenerar y /api/revisar. 133 tests pasan.
 - Probado en copia de la base real: 0,04 s de migración; 2,3 ms por búsqueda; 8 pares duplicados ya existentes detectados (todos reales; quedan en la base, no se borra nada). Un falso positivo con umbral 50 % (Boca vs Independiente, 1905) → umbral 60 % y "año" excluido.
 - Falta: UI `/api/trivias` sigue cargando todo (va con el front); corrida real de `agente.lotes` (la base real se migra sola al conectar).
+
+## Primera corrida real con T0b y cierre del día (2026-12-19)
+- El usuario corrió `agente.lotes` con T0b: 10 lotes (`lote-20261219-185615` a `lote-20261219-194717`), **101 trivias nuevas** (75 `pendiente`, 12 `a_revision`, 14 `rechazada`). Totales en la base: 255 pendiente, 106 a_revision, 77 aprobada, 53 rechazada.
+- Rechazos nuevos: la mayoría por "la evidencia no aparece textual"; 1 por la regla de **mismo hecho** (carreras de senderos) y 2 por duplicado textual (AMRAP de CrossFit, aro de básquet). La regla funciona en real.
+- **Temas agotados: 21** (377 activos). A revisar mañana, porque parece demasiado rápido: un tema se agota con **un solo lote** en el que no sacó trivia válida. Entre ellos hay artículos grandes (Juan Martín del Potro, Miguel Najdorf, Atenas 2004, Béisbol) que seguramente dan para más. Posibles ajustes, a decidir con el usuario (sin codear todavía): a) agotar recién después de 2 lotes seguidos sin trivia válida; b) no contar como fallo los rechazos por "evidencia no textual" (es error del modelo, no falta de hechos); c) reactivar a mano los 21 o algunos.
+- Commit del export `datos/trivias.jsonl` con estas 101 trivias.
+- Sigue sin versionar: copias en `datos/articulos/` creadas al verificar temas con el MCP y en la corrida (415 en disco, 292 versionadas). Decidir: versionar las de la corrida y borrar las de la verificación (`git clean` lo bloqueó el modo automático).
+
+### Para mañana
+1. Decidir la regla de agotado (opciones a/b/c de arriba) y reactivar si corresponde.
+2. Decidir qué hacer con las copias sin versionar de `datos/articulos/`.
+3. Etiquetar en la UI las 255 pendientes (incluye los 8 pares duplicados viejos que detectó la regla).
+4. Pendientes abiertos: ¿Gemini como 3er proveedor del revisor?; `/api/trivias` a SQL (con el front); pendientes del front (catálogo de deportes, deporte del baseline, `tipo_pregunta`, "Ver fuente"); SPEC T0, T1, T2, T3, T5, T6 (preregistro antes del 21) y T7 (informe con "Escalabilidad y próximos pasos").
+5. Push: los commits desde `cc4bd34` no están subidos; solo con autorización.
