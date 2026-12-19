@@ -147,3 +147,28 @@ def test_conectar_migra_esquema_sin_version_de(tmp_path):
     columnas = {fila["name"] for fila in conn.execute("PRAGMA table_info(trivias)")}
     assert "version_de" in columnas
     conn.close()
+
+
+def test_migra_base_vieja_para_aceptar_disciplina(tmp_path):
+    import sqlite3
+
+    ruta = tmp_path / "vieja.db"
+    vieja = sqlite3.connect(ruta)
+    vieja.executescript(db.ESQUEMA.replace(", 'disciplina'", ""))
+    vieja.execute("INSERT INTO temas (id, tema, deporte, tipo, ambito) VALUES (7, 'Messi', 'fútbol', 'deportista', 'exterior')")
+    vieja.execute("INSERT INTO trivias (id, origen, tema_id, estado, creado_en) VALUES ('t1', 'agente', 7, 'pendiente', 'x')")
+    vieja.commit()
+    vieja.close()
+
+    conn = db.conectar(ruta)
+    assert db.obtener_tema(conn, 7)["tema"] == "Messi"
+    assert db.obtener_trivia(conn, "t1")["tema_id"] == 7
+    csv = tmp_path / "temas.csv"
+    csv.write_text("tema,deporte,tipo,ambito,prioridad\nBaloncesto,básquet,disciplina,local,1\n", encoding="utf-8")
+    db.importar_temas(conn, csv)
+    assert any(t["tipo"] == "disciplina" for t in db.listar_temas(conn))
+    assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
+    conn.close()
+    conn = db.conectar(ruta)  # idempotente
+    assert len(db.listar_temas(conn)) == 2
+    conn.close()

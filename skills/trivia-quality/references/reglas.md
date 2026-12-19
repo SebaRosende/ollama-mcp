@@ -7,6 +7,7 @@ Basadas en el prompt de `scripts/generar_lote.py` (baseline), con el alcance nue
 2. Solo deporte: todos los deportes, con foco en Argentina (deportistas, clubes, torneos y selecciones) y en los referentes argentinos que compiten afuera.
 3. Público: deportistas y personas afines al deporte, no hinchas. Preferir trayectoria, logros, récords históricos y datos de la disciplina antes que chismes o rivalidades.
 3 bis. Tono: español **neutro e impersonal** ("¿Quién…?", "¿En qué año…?"), sin voseo ni modismos regionales.
+3 ter. Tipos de pregunta: además de **historia** (trayectoria, logros, récords, fechas, que se mantiene), incluir preguntas de **reglamento y técnica** cuando el artículo lo permita: medidas del campo y del equipamiento, duración, puntuación, faltas y sanciones, posiciones, gestos técnicos. Ejemplos: "¿A qué altura está el aro de básquet?", "¿Cuánto mide de ancho un arco de fútbol?", "¿Qué ocurre cuando un jugador de básquet comete su quinta falta personal?". En los temas de tipo `disciplina` (el artículo del deporte o de su reglamento) priorizar reglamento y técnica, sin dejar de lado la historia. Si el artículo no menciona la regla, no se pregunta.
 4. Nada de situaciones actuales o variables ("el actual presidente", "el último campeón", récords vigentes).
 5. No inventar información: todo sale del artículo.
 

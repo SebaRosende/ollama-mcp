@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS temas (
     id        INTEGER PRIMARY KEY,
     tema      TEXT NOT NULL UNIQUE,
     deporte   TEXT NOT NULL,
-    tipo      TEXT NOT NULL CHECK (tipo IN ('deportista', 'club', 'torneo', 'seleccion')),
+    tipo      TEXT NOT NULL CHECK (tipo IN ('deportista', 'club', 'torneo', 'seleccion', 'disciplina')),
     ambito    TEXT NOT NULL CHECK (ambito IN ('local', 'exterior')),
     prioridad INTEGER NOT NULL DEFAULT 1
 );
@@ -131,6 +131,7 @@ def conectar(ruta=None):
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA journal_mode = WAL")
     conn.executescript(ESQUEMA)
+    _migrar_tipo_disciplina(conn)
     columnas = {fila["name"] for fila in conn.execute("PRAGMA table_info(trivias)")}
     if "version_de" not in columnas:
         conn.execute(
@@ -138,6 +139,33 @@ def conectar(ruta=None):
             "REFERENCES trivias (id) ON DELETE SET NULL"
         )
     return conn
+
+
+def _migrar_tipo_disciplina(conn):
+    """Bases creadas antes de 2026-12-19: rehace `temas` para aceptar tipo 'disciplina'.
+
+    SQLite no permite cambiar un CHECK; se copia la tabla conservando los ids
+    (trivias.tema_id los referencia). Idempotente.
+    """
+    sql = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='temas'").fetchone()
+    if sql is None or "'disciplina'" in sql[0]:
+        return
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        with conn:
+            conn.execute("""CREATE TABLE temas_nueva (
+                id        INTEGER PRIMARY KEY,
+                tema      TEXT NOT NULL UNIQUE,
+                deporte   TEXT NOT NULL,
+                tipo      TEXT NOT NULL CHECK (tipo IN ('deportista', 'club', 'torneo', 'seleccion', 'disciplina')),
+                ambito    TEXT NOT NULL CHECK (ambito IN ('local', 'exterior')),
+                prioridad INTEGER NOT NULL DEFAULT 1
+            )""")
+            conn.execute("INSERT INTO temas_nueva SELECT id, tema, deporte, tipo, ambito, prioridad FROM temas")
+            conn.execute("DROP TABLE temas")
+            conn.execute("ALTER TABLE temas_nueva RENAME TO temas")
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
 
 
 # ---------------------------------------------------------------- trivias

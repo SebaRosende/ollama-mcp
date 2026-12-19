@@ -96,7 +96,10 @@ async def correr(n, semilla, ruta_db=None, lote_id=None):
     from agente.checkpoint import abrir_checkpointer
 
     pedido = "Generá tantas trivias como hechos distintos y verificables tenga cada artículo. Empezá al menos con una trivia por tema:\n" + "\n".join(
-        f"- tema_id={t['id']}: {t['tema']} (deporte: {t['deporte']})" for t in temas
+        f"- tema_id={t['id']}: {t['tema']} (deporte: {t['deporte']}, tipo: {t.get('tipo', '?')})" for t in temas
+    ) + (
+        "\nEn los temas de tipo disciplina priorizá preguntas de reglamento y técnica "
+        "(medidas, puntuación, faltas y sanciones), sin dejar de lado la historia."
     )
     inicio = time.monotonic()
     async with abrir_checkpointer() as checkpointer:

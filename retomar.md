@@ -310,3 +310,9 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 ## Disciplinas para buscar en Wikipedia (2026-12-18)
 - El usuario pasó una lista de disciplinas (114 activas, 34 inactivas) para que el agente pueda buscar info en Wikipedia sobre ellas. Guardada tal cual en `datos/disciplinas.csv` (`disciplina,estado`).
 - Todavía **no** se integró a la generación: `datos/temas.csv` sigue igual (130 temas puntuales: deportistas, torneos, selecciones, clubes). Varias entradas no son deportes con artículo propio (p. ej. Cerámica, Teatro, Colonia de Vacaciones, Funcional) y otras no coinciden con el título de Wikipedia (p. ej. "Hockey s/ Césped" → "Hockey sobre césped"). Falta decidir con el usuario cómo usarlas.
+
+## Preguntas de reglamento y técnica (2026-12-19)
+- El usuario notó que no hay preguntas de reglas/técnica (altura del aro, medidas del arco, 5 faltas en básquet). Causa: los 130 temas son personas, clubes, torneos y selecciones; el agente nunca lee el artículo de un deporte.
+- Decisiones del usuario: (1) sumar disciplinas con artículo en Wikipedia como temas de tipo `disciplina` (opción c: también temas puntuales nuevos); todas, activas e inactivas; descartar las que no tengan artículo. (2) agregar la regla de reglamento/técnica **sin quitar** las de historia. (3) si Wikipedia no lo dice, no se pregunta.
+- Hecho: `almacen/db.py` acepta tipo `disciplina` con migración idempotente que conserva ids (test nuevo); `references/reglas.md` regla 3 ter; `generar.py` pasa el tipo de cada tema al agente. `pytest`: 110 pasan.
+- En curso: pasada por el MCP de las 148 disciplinas para elegir títulos exactos.
