@@ -320,3 +320,9 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - `datos/disciplinas.csv` ahora tiene `decision` (114 sumadas, 34 descartadas), `deporte`, `articulos` y `motivo`. Criterio de descarte: sin artículo, ambiguo o no deportivo (danzas, teatro, cerámica, colonia, etc.); se conservaron fitness (yoga, pilates, zumba, CrossFit).
 - `datos/temas.csv`: +155 temas (137 `disciplina` con títulos exactos de Wikipedia, 18 puntuales argentinos: selecciones, torneos y deportistas), prioridad 2. Total 285. Probado sobre una copia de la base: migración ok, 190 trivias intactas, sin errores de FK. La base real se migra sola en la próxima conexión.
 - Con los pesos actuales un lote de 10 sale con ~6 disciplinas y ~4 temas puntuales.
+
+## Revisión del SPEC y push (2026-12-19)
+- `docs/SPEC_etapa_final.md` actualizado (estado de datos, cambios de alcance, avance de T0, problema de procedencia agregado a T2 sin implementar). Por decisión del usuario queda **solo local**: se ignoran `docs/SPEC_etapa_final.md` y `docs/fuentes_datina.md`; `SPEC_respuesta_profesor.md` (vacío) se borró.
+- Pendiente T2: la procedencia guardada es la del proveedor que reanuda, no la del que generó (120/123 atribuidas a Gemini). Los registros existentes no son confiables en ese campo.
+- Clasificador: ~94 % "publicar" en el agente. Se acordó no forzar negativos, etiquetar con criterio "¿la publicaría tal cual?", y presentar el clasificador como exploratorio; el resultado principal es la tasa de publicables del pipeline.
+- Búsqueda de claves en el historial (patrones de Gemini, Groq, OpenRouter, OpenAI, sin imprimir valores): sin claves. Las 2 coincidencias del patrón `sk-` eran una URL dentro de `narwhals` en un `.venv` que se versionó por error en el pasado (`69e86c5`) y luego se quitó. `.env`, `venv`, `.venv` y las bases están ignorados; nunca se versionó `.env` ni un `.db`.

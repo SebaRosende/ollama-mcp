@@ -24,3 +24,7 @@ datos/*.db-shm
 datos/logs/
 datos/PARAR
 datos/GENERANDO.lock
+
+# Documentos de trabajo locales (no se versionan)
+docs/SPEC_etapa_final.md
+docs/fuentes_datina.md
