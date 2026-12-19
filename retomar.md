@@ -326,3 +326,13 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Pendiente T2: la procedencia guardada es la del proveedor que reanuda, no la del que generó (120/123 atribuidas a Gemini). Los registros existentes no son confiables en ese campo.
 - Clasificador: ~94 % "publicar" en el agente. Se acordó no forzar negativos, etiquetar con criterio "¿la publicaría tal cual?", y presentar el clasificador como exploratorio; el resultado principal es la tasa de publicables del pipeline.
 - Búsqueda de claves en el historial (patrones de Gemini, Groq, OpenRouter, OpenAI, sin imprimir valores): sin claves. Las 2 coincidencias del patrón `sk-` eran una URL dentro de `narwhals` en un `.venv` que se versionó por error en el pasado (`69e86c5`) y luego se quitó. `.env`, `venv`, `.venv` y las bases están ignorados; nunca se versionó `.env` ni un `.db`.
+
+## Pendientes para el front de la trivia (2026-12-19, anotado a pedido del usuario)
+- Fuente por trivia: el agente guarda `url`, `revision_id`, `archivo` y `evidencia` (142/142). Versión exacta: `https://es.wikipedia.org/w/index.php?oldid=<revision_id>`. El baseline no tiene `revision_id`.
+- Deporte: `deporte` está completo en el agente (sale del tema, coincide siempre); vacío en el baseline. `subtema` y `categoria` son inconsistentes (los escribe el LLM): no usarlos en el front.
+- Pendientes (no empezados):
+  1. Catálogo cerrado de deportes (id fijo + nombre visible) para unificar variantes (básquet/básquetbol, hockey…).
+  2. Completar `deporte` del baseline en la base a partir de `subtema`/artículo, sin tocar `datos/resultados_trivia.json`; marcar las dudosas para revisión.
+  3. Campo nuevo `tipo_pregunta` (`historia` | `reglamento`) completado por el agente; las viejas como `historia`. Migración idempotente.
+  4. Link "Ver fuente" (versión exacta) en las tarjetas de la UI de revisión.
+- Aplicar 2 y 3 sin chocar con corridas de `agente.lotes` en curso.
