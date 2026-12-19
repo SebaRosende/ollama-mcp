@@ -323,7 +323,21 @@ class Handler(BaseHTTPRequestHandler):
                         conn.close()
                     conteo[nuevo] = conteo.get(nuevo, 0) + 1
                 except Exception as exc:
-                    respuesta_json(self, {"error": f"Error revisando {t['id']}: {exc}"}, 500)
+                    hechas = sum(conteo.values())
+                    if hechas:
+                        with LOCK:
+                            conn = db.conectar()
+                            db.exportar_jsonl(conn)
+                            conn.close()
+                    avance = (
+                        f"Revisé {hechas} de {len(pendientes)} (quedaron guardadas); "
+                        if hechas else f"No pude revisar ninguna de las {len(pendientes)} pendientes: "
+                    )
+                    respuesta_json(self, {
+                        "error": f"{avance}corté en {t['id']} porque {exc} Las demás siguen pendientes.",
+                        "revisadas": hechas,
+                        "detalle": conteo,
+                    }, 503 if "ningún proveedor" in str(exc) else 500)
                     return
             with LOCK:
                 conn = db.conectar()

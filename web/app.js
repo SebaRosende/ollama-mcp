@@ -318,7 +318,10 @@ btnRev.addEventListener("click", async () => {
   try {
     const r = await fetch("/api/revisar", { method: "POST" });
     const dato = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(dato.error || "No se pudo revisar");
+    if (!r.ok) {
+      if (dato.revisadas) await cargar();
+      throw new Error(`⚠ ${dato.error || "No se pudo revisar"}`);
+    }
     await cargar();
     if (!dato.revisadas) {
       avisar("No hay trivias pendientes para revisar.", "ok");

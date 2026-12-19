@@ -341,3 +341,8 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - `python -m agente.lotes --cantidad 100 --horas 2` cortó enseguida con "No quedan temas sin usar": los 285 temas de `datos/temas.csv` ya tienen al menos una trivia del agente (323 trivias del agente en total; la corrida anterior llegó a 181/200 y cortó por lo mismo).
 - `agente.lotes` ahora toma ese caso como fin normal (mensaje "…: paro.", resumen y export), sin reintentos. Test `test_para_limpio_si_no_quedan_temas`.
 - Pendiente decidir con el usuario: sumar temas nuevos o permitir repetir temas.
+
+## Error del revisor más claro en la UI (2026-12-19)
+- El revisor (OpenRouter `meta/muse-ember-1.1:free` con fallback, luego Groq `openai/gpt-oss-120b`) se quedó sin cuota diaria en ambos.
+- Antes la UI mostraba "fallaron todos los proveedores del revisor". Ahora `agente/revisor.py` (`ProveedoresAgotados`, `describir_error`) explica la falla de cada proveedor y cuándo reintentar, y `/api/revisar` informa cuántas alcanzó a revisar (exporta el jsonl si hubo) y devuelve 503. El front recarga si hubo revisadas.
+- Pendiente decisión del usuario: ¿sumar Gemini como tercer proveedor del revisor? (mismo modelo que genera, pierde independencia).

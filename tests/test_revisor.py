@@ -76,3 +76,36 @@ def test_guardar_veredicto_rechaza(tmp_path):
 
     assert resultado["estado"] == "rechazada"
     assert resultado["motivo_rechazo"] == veredicto["motivo"]
+
+
+def test_describe_cupo_diario_de_openrouter():
+    from agente.revisor import describir_error
+
+    error = RuntimeError("Error code: 429 - Rate limit exceeded: free-models-per-day. Add 10 credits")
+    assert "cupo diario de modelos gratis" in describir_error("openrouter", error)
+
+
+def test_describe_limite_diario_de_groq_con_espera():
+    from agente.revisor import describir_error
+
+    error = RuntimeError("Error code: 429 - requests per day (RPD): Limit 100, Used 100. Please try again in 14m24s.")
+    texto = describir_error("groq", error)
+    assert "límite diario" in texto and "14m24s" in texto
+
+
+def test_mensaje_cuando_fallan_todos(monkeypatch):
+    from agente import revisor
+
+    class Roto:
+        def __init__(self, proveedor):
+            self.proveedor = proveedor
+
+        def invoke(self, _):
+            raise RuntimeError("Error code: 429 - rate limit, try again in 5m")
+
+    monkeypatch.setattr(revisor, "crear_revisor", Roto)
+    try:
+        revisor.revisar_trivia_con_metadatos({"pregunta": "¿?"}, {"texto": ""})
+    except revisor.ProveedoresAgotados as error:
+        texto = str(error)
+    assert "OpenRouter" in texto and "Groq" in texto and "reintentar en 5m" in texto
