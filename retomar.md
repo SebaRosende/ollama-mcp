@@ -297,3 +297,11 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 | Gemini 4 Neon, 4 Carbon, 3.1 Pro, 2 Flash, 2 Flash Lite | 0 | 0 | 0 (sin cuota gratis) |
 
 - Orden sugerido para alternar: 3.5 Flash Lite → 3.1 Flash Lite → resto de 20/día. Verificar el id exacto con `models.list()` antes de usar uno (p. ej. `gemini-3.1-flash-lite`).
+
+## Generación por consola: `agente.lotes` (2026-12-18)
+- Decisión del usuario: solo consola (no UI) para generar sin depender de Claude y viendo el avance. La cadena temporal hasta 70 sigue corriendo mientras tanto.
+- Nuevo `python -m agente.lotes --cantidad N [--tam 10] [--horas H]`: encadena lotes, aprueba las pausas HITL solo para guardar, muestra cada trivia guardada (estado, modelo, motivo) y el total, con hora y tiempo transcurrido. Log en `datos/logs/` (ignorado por git).
+- Ante errores de proveedor espera con retroceso exponencial (60 s → 30 min) y sigue. Para con la meta, `--horas`, 2 h sin progreso, `datos/PARAR` o Ctrl+C. `datos/GENERANDO.lock` evita dos corridas simultáneas (no coordina con el botón de la UI).
+- `generar.correr` acepta `lote_id` para que el orquestador sepa qué thread reanudar (evita el error de reanudar un lote viejo).
+- Validación: `tests/test_lotes.py` (7, modelos falsos, incluye 429 simulado); `pytest`: **109 pasan**. No se hizo todavía una corrida real del comando: queda para el usuario cuando termine la cadena actual.
+- Pendiente del SPEC T0: guardar tokens/duración/reintentos por trivia (migración) y respetar `Retry-After`.

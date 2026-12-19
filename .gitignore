@@ -13,8 +13,14 @@ datos/wikipedia/
 
 # Notas privadas del TP
 info.md
+notas_tp_b7.md
 
 # Base SQLite (fuente de verdad, se versiona el export datos/trivias.jsonl)
 datos/*.db
 datos/*.db-wal
 datos/*.db-shm
+
+# Corridas de agente.lotes
+datos/logs/
+datos/PARAR
+datos/GENERANDO.lock

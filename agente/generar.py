@@ -72,7 +72,7 @@ def elegir_temas(temas, usados, n, semilla):
     return elegidos
 
 
-async def correr(n, semilla, ruta_db=None):
+async def correr(n, semilla, ruta_db=None, lote_id=None):
     from agente.agente import crear_agente
 
     conn = db.conectar(ruta_db)
@@ -83,7 +83,7 @@ async def correr(n, semilla, ruta_db=None):
     if not temas:
         raise SystemExit("No quedan temas sin usar en datos/temas.csv")
 
-    lote_id = datetime.now(timezone.utc).strftime("lote-%Y%m%d-%H%M%S")
+    lote_id = lote_id or datetime.now(timezone.utc).strftime("lote-%Y%m%d-%H%M%S")
     modelo_mostrado = {
         "gemini": config.MODELO_GEN,
         "groq": config.MODELO_RESPALDO,
