@@ -306,3 +306,7 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Validación: `tests/test_lotes.py` (7, modelos falsos, incluye 429 simulado); `pytest`: **109 pasan**. No se hizo todavía una corrida real del comando: queda para el usuario cuando termine la cadena actual.
 - Pendiente del SPEC T0: guardar tokens/duración/reintentos por trivia (migración) y respetar `Retry-After`.
 - Cadena temporal terminada: **74 trivias guardadas** desde `lote-20261218-223618` (37 `pendiente`, 26 `a_revision`, 11 `rechazada`); 48 con `gemini-3.5-flash-lite` y 26 con `gemini-3.7-flash`. Se versionan los artículos nuevos de `datos/articulos/` y el export `datos/trivias.jsonl`.
+
+## Disciplinas para buscar en Wikipedia (2026-12-18)
+- El usuario pasó una lista de disciplinas (114 activas, 34 inactivas) para que el agente pueda buscar info en Wikipedia sobre ellas. Guardada tal cual en `datos/disciplinas.csv` (`disciplina,estado`).
+- Todavía **no** se integró a la generación: `datos/temas.csv` sigue igual (130 temas puntuales: deportistas, torneos, selecciones, clubes). Varias entradas no son deportes con artículo propio (p. ej. Cerámica, Teatro, Colonia de Vacaciones, Funcional) y otras no coinciden con el título de Wikipedia (p. ej. "Hockey s/ Césped" → "Hockey sobre césped"). Falta decidir con el usuario cómo usarlas.
