@@ -26,7 +26,7 @@ for carpeta in (SKILL_SCRIPTS, ROOT):
 # Modelos verificados el 2026-12-14 contra los listados de cada API.
 PROVEEDOR_GEN = os.getenv("PROVEEDOR_GEN", "gemini")
 PROVEEDOR_RESPALDO = os.getenv("PROVEEDOR_RESPALDO", "groq")
-MODELO_GEN = os.getenv("MODELO_GEN", "gemini-3.7-flash")
+MODELO_GEN = os.getenv("MODELO_GEN", "gemini-3.5-flash-lite")
 MODELO_RESPALDO = os.getenv("MODELO_RESPALDO", "openai/gpt-oss-120b")
 MODELO_OPENROUTER = os.getenv("MODELO_OPENROUTER", "meta/muse-ember-1.1:free")
 MODELOS_OPENROUTER = tuple(

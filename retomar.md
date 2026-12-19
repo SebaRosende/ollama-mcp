@@ -276,3 +276,24 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Las trivias `Rechazada` muestran solo “Volver a revisión humana” y “Eliminar”.
 - Al volver a revisión se limpia la etiqueta humana principal para que la trivia vuelva a la cola.
 - La vista “Rechazadas por revisor IA” excluye las trivias que ya tienen etiqueta humana, aunque su estado final sea `rechazada`.
+
+## Generación de lotes y cuotas Gemini (2026-12-18)
+- El usuario pidió 10–20 trivias para clasificar, luego 50 y luego 70 en total. Se corrió una cadena de lotes de 10 temas (script temporal fuera del repo) que aprueba las pausas HITL solo para guardar como `pendiente`.
+- Incidente: la primera corrida reanudó por error un hilo viejo (`lote-regeneracion-20261216-194107-7d58ccc0`) y guardó una trivia rechazada de Sebastián Crismanich en ese lote. No se borró nada.
+- Gemini `gemini-3.7-flash` y Groq dieron límite de uso; casi todo salió por OpenRouter. Una corrida la cortó Claude Code por memoria baja del sistema (no fue error del script).
+- A pedido del usuario el modelo Gemini por defecto pasa a `gemini-3.5-flash-lite` (verificado en `models.list()` y con una llamada mínima que respondió).
+- Cuotas del plan gratis que mostró el usuario (requests/min · tokens/min · requests/día), para ir cambiando de modelo con `MODELO_GEN` cuando uno se agote:
+
+| Modelo | RPM | TPM | RPD |
+|---|---|---|---|
+| Gemini 3.5 Flash Lite | 15 | 250K | 500 |
+| Gemini 3.1 Flash Lite | 15 | 250K | 500 |
+| Gemini 2.5 Flash Lite | 10 | 250K | 20 |
+| Gemini 3.8 Flash | 5 | 250K | 20 (agotado: 29/20 el 18/12) |
+| Gemini 3.6 Flash | 5 | 250K | 20 |
+| Gemini 3 Flash | 5 | 250K | 20 |
+| Gemini Helium | 5 | 250K | 20 |
+| Gemini 4 Hydrogen | 5 | 250K | 20 |
+| Gemini 4 Neon, 4 Carbon, 3.1 Pro, 2 Flash, 2 Flash Lite | 0 | 0 | 0 (sin cuota gratis) |
+
+- Orden sugerido para alternar: 3.5 Flash Lite → 3.1 Flash Lite → resto de 20/día. Verificar el id exacto con `models.list()` antes de usar uno (p. ej. `gemini-3.1-flash-lite`).
