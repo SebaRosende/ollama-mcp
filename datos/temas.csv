@@ -129,3 +129,158 @@ Agustín Vernice,canotaje,deportista,exterior,3
 Selección de sóftbol de Argentina,sóftbol,seleccion,local,2
 Selección de fútbol sala de Argentina,futsal,seleccion,local,2
 Maximiliano Richeze,ciclismo,deportista,exterior,3
+Acrobacia,acrobacia,disciplina,local,2
+Tela acrobática,acrobacia,disciplina,local,2
+Acuatlón,acuatlón,disciplina,local,2
+Aeromodelismo,aeromodelismo,disciplina,local,2
+Ajedrez,ajedrez,disciplina,local,2
+Gimnasia acuática,gimnasia acuática,disciplina,local,2
+Atletismo,atletismo,disciplina,local,2
+Automodelismo,automodelismo,disciplina,local,2
+Automovilismo,automovilismo,disciplina,local,2
+Automovilismo en Argentina,automovilismo,disciplina,local,2
+Bádminton,bádminton,disciplina,local,2
+Baloncesto,básquet,disciplina,local,2
+Baloncesto en Argentina,básquet,disciplina,local,2
+Falta personal,básquet,disciplina,local,2
+Billar,billar,disciplina,local,2
+Ciclismo BMX,BMX,disciplina,local,2
+Bochas,bochas,disciplina,local,2
+Bowling,bowling,disciplina,local,2
+Boxeo,boxeo,disciplina,local,2
+Boxeo en Argentina,boxeo,disciplina,local,2
+Buceo,buceo,disciplina,local,2
+Calistenia,calistenia,disciplina,local,2
+Piragüismo,canotaje,disciplina,local,2
+Capoeira,capoeira,disciplina,local,2
+Cestoball,cestoball,disciplina,local,2
+Ciclismo en carretera,ciclismo,disciplina,local,2
+Colombofilia,colombofilia,disciplina,local,2
+CrossFit,CrossFit,disciplina,local,2
+Defensa personal,defensa personal,disciplina,local,2
+Escalada,escalada,disciplina,local,2
+Fútbol,fútbol,disciplina,local,2
+Reglas del fútbol,fútbol,disciplina,local,2
+Fuera de juego,fútbol,disciplina,local,2
+Portería (fútbol),fútbol,disciplina,local,2
+Fútbol en Argentina,fútbol,disciplina,local,2
+Fútbol femenino en Argentina,fútbol,disciplina,local,2
+Gimnasia aeróbica,gimnasia,disciplina,local,2
+Gimnasia artística,gimnasia,disciplina,local,2
+Gimnasia rítmica,gimnasia,disciplina,local,2
+Golf,golf,disciplina,local,2
+Halterofilia,halterofilia,disciplina,local,2
+Levantamiento de potencia,halterofilia,disciplina,local,2
+Balonmano,handball,disciplina,local,2
+Breakdance,breaking,disciplina,local,2
+Hípica,hípica,disciplina,local,2
+Hockey sobre césped,hockey,disciplina,local,2
+Jiu-jitsu brasileño,jiu-jitsu,disciplina,local,2
+Jūjutsu,jiu-jitsu,disciplina,local,2
+Judo,judo,disciplina,local,2
+Deporte adaptado,deporte adaptado,disciplina,local,2
+Karate,karate,disciplina,local,2
+Karting,karting,disciplina,local,2
+Kick boxing,artes marciales,disciplina,local,2
+Artes marciales mixtas,artes marciales,disciplina,local,2
+Motocross,motociclismo,disciplina,local,2
+Enduro,motociclismo,disciplina,local,2
+Bicicleta de montaña,ciclismo,disciplina,local,2
+Muay thai,muay thai,disciplina,local,2
+Culturismo,culturismo,disciplina,local,2
+Natación (deporte),natación,disciplina,local,2
+Natación en Argentina,natación,disciplina,local,2
+Carrera de obstáculos (OCR),carrera de obstáculos,disciplina,local,2
+Orientación (deporte),orientación,disciplina,local,2
+Pádel,pádel,disciplina,local,2
+Paintball,paintball,disciplina,local,2
+Parapente,parapente,disciplina,local,2
+Parkour,parkour,disciplina,local,2
+Patinaje artístico sobre ruedas,patinaje,disciplina,local,2
+Pelota paleta,pelota paleta,disciplina,local,2
+Pentatlón moderno,pentatlón,disciplina,local,2
+Pesca deportiva,pesca deportiva,disciplina,local,2
+Pilates,pilates,disciplina,local,2
+Baile en barra,pole dance,disciplina,local,2
+Polo (deporte),polo,disciplina,local,2
+Remo (deporte),remo,disciplina,local,2
+Roller derby,patinaje,disciplina,local,2
+Rugby,rugby,disciplina,local,2
+Rugby en Argentina,rugby,disciplina,local,2
+Carrera de senderos,running,disciplina,local,2
+Ultra trail,running,disciplina,local,2
+Sapo (juego),sapo,disciplina,local,2
+Monopatinaje,skate,disciplina,local,2
+Sóftbol,sóftbol,disciplina,local,2
+Speedway (motociclismo),motociclismo,disciplina,local,2
+Squash,squash,disciplina,local,2
+Taekwondo,taekwondo,disciplina,local,2
+Taekwondo en Argentina,taekwondo,disciplina,local,2
+Tejo (deportivo),tejo,disciplina,local,2
+Tenis,tenis,disciplina,local,2
+Cancha de tenis,tenis,disciplina,local,2
+Tenis en Argentina,tenis,disciplina,local,2
+Tenis de mesa,tenis de mesa,disciplina,local,2
+Tiro con arco,tiro con arco,disciplina,local,2
+Tiro deportivo,tiro deportivo,disciplina,local,2
+Senderismo,senderismo,disciplina,local,2
+Senderismo en Argentina,senderismo,disciplina,local,2
+Voleibol,vóley,disciplina,local,2
+Líbero (voleibol),vóley,disciplina,local,2
+Voleibol de playa,vóley de playa,disciplina,local,2
+Voleibol adaptado,vóley adaptado,disciplina,local,2
+Acrobacia aérea,vuelo deportivo,disciplina,local,2
+Ultraligero,vuelo deportivo,disciplina,local,2
+Waterpolo,waterpolo,disciplina,local,2
+Kitesurf,kitesurf,disciplina,local,2
+Yoga,yoga,disciplina,local,2
+Zumba,zumba,disciplina,local,2
+Aikidō,aikido,disciplina,local,2
+Baile deportivo,baile deportivo,disciplina,local,2
+Baloncesto 3×3,básquet,disciplina,local,2
+Baloncesto en silla de ruedas,básquet adaptado,disciplina,local,2
+Béisbol,béisbol,disciplina,local,2
+Bochas adaptadas,boccia,disciplina,local,2
+Piragüismo en eslalon,canotaje,disciplina,local,2
+Críquet,críquet,disciplina,local,2
+Deportes electrónicos,deportes electrónicos,disciplina,local,2
+Duatlón,triatlón,disciplina,local,2
+Triatlón,triatlón,disciplina,local,2
+Esgrima,esgrima,disciplina,local,2
+Esquí,esquí,disciplina,local,2
+Snowboard,esquí,disciplina,local,2
+Fútbol playa,fútbol playa,disciplina,local,2
+Fútbol-tenis,fútbol-tenis,disciplina,local,2
+Fútbol sala,futsal,disciplina,local,2
+Golbol,goalball,disciplina,local,2
+Balonmano playa,handball,disciplina,local,2
+Hockey sobre hielo,hockey sobre hielo,disciplina,local,2
+Kung-fu,kung-fu,disciplina,local,2
+Lucha libre olímpica,lucha,disciplina,local,2
+Lucha grecorromana,lucha,disciplina,local,2
+Natación adaptada,natación adaptada,disciplina,local,2
+Patinaje artístico sobre hielo,patinaje sobre hielo,disciplina,local,2
+Pato (deporte),pato,disciplina,local,2
+Pickleball,pickleball,disciplina,local,2
+Rugby 7,rugby,disciplina,local,2
+Surf,surf,disciplina,local,2
+Tenis de mesa adaptado,tenis de mesa adaptado,disciplina,local,2
+Ultimate (deporte),ultimate,disciplina,local,2
+Olimpíada de ajedrez de 1939,ajedrez,torneo,local,2
+SuperLiga Femenina de Básquet de Argentina,básquet,torneo,local,2
+Selección femenina de básquetbol de Argentina,básquet,seleccion,local,2
+Agustina Roth,BMX,deportista,local,2
+Campeonato de Fútbol Femenino de Primera División A (Argentina),fútbol,torneo,local,2
+Selección masculina de pádel de Argentina,pádel,seleccion,local,2
+Selección de polo de Argentina,polo,seleccion,local,2
+Selección de waterpolo de Argentina,waterpolo,seleccion,local,2
+Selección de béisbol de Argentina,béisbol,seleccion,local,2
+Selección de fútbol playa de Argentina,fútbol playa,seleccion,local,2
+Selección femenina de balonmano playa de Argentina,handball,seleccion,local,2
+Selección femenina de rugby 7 de Argentina,rugby,seleccion,local,2
+Argentina en los Juegos Paralímpicos,deporte adaptado,torneo,local,2
+Santiago Muñiz (surfista argentino),surf,deportista,local,2
+Selección femenina de hockey sobre patines de Argentina,hockey sobre patines,seleccion,local,2
+Sofía Gómez Villafañe,ciclismo,deportista,local,2
+Horacio Llorens,parapente,deportista,local,2
+Gabriel Martirén,pelota paleta,deportista,local,2

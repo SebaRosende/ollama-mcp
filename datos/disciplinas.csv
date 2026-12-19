@@ -1,149 +1,149 @@
-disciplina,estado
-Acqua Cycle,activa
-Acrobacia y Circo,activa
-Acrobacía en tela,activa
-Acuatlón,activa
-Aeromodelismo,activa
-Ajedrez,activa
-Aquagym,activa
-Aro,activa
-Atletismo,activa
-Atletismo PCD,activa
-Automodelismo,activa
-Automovilismo,activa
-Bachata,activa
-Bádminton,activa
-Barre Fit,activa
-Básquet femenino,activa
-Básquetbol,activa
-Billar,activa
-BMX,activa
-Bochas,activa
-Bowling,activa
-Boxeo,activa
-Buceo,activa
-Bungee Fitness,activa
-Calistenia,activa
-Canotaje,activa
-Capoeira,activa
-Cerámica,activa
-Cestoball,activa
-Ciclismo Ruta,activa
-Colombofilia,activa
-Colonia de Vacaciones,activa
-Coreografía Pop,activa
-CrossFit,activa
-Danzas,activa
-Danzas árabes,activa
-Defensa Personal,activa
-Escalada Deportiva,activa
-Folklore,activa
-Freestyle,activa
-Full Body Integral,activa
-Funcional,activa
-Fútbol,activa
-Fútbol Femenino,activa
-Fútbol Integrado,activa
-Gimnasia Adultos Mayores,activa
-Gimnasia Aeróbica,activa
-Gimnasia Artística,activa
-Gimnasia Rítmica,activa
-Golf,activa
-Halterofilia y Potencia,activa
-Handball,activa
-Heels,activa
-Hip Hop & Breaking,activa
-Hípica y Equitación,activa
-Hockey s/ Césped,activa
-Hyrox,activa
-Iniciación Deportiva,activa
-Jiu-Jitsu,activa
-Judo,activa
-Juegos y Deportes Adaptados,activa
-Karate,activa
-Karting,activa
-Kickboxing y MMA,activa
-Matronatación y Iniciación acuática,activa
-Motocross / Enduro,activa
-Mountain Bike,activa
-Muay Thai,activa
-Musculación,activa
-Natación,activa
-Newcom,activa
-OCR (Carreras de Obstáculos),activa
-Orientación,activa
-Pádel,activa
-Paintball,activa
-Parapente,activa
-Parkour,activa
-Patín,activa
-Pelota Paleta,activa
-Pentatlón,activa
-Pesca Deportiva,activa
-Pilates,activa
-Pole Dance,activa
-Polo,activa
-Remo,activa
-Roller,activa
-Rugby,activa
-Running / Trail,activa
-Sapo y Taba,activa
-Scrabble / Rol de Mesa,activa
-Skate,activa
-Sóftbol,activa
-Speedway,activa
-Spinning,activa
-Squash,activa
-Stretching,activa
-Taekwondo,activa
-Taller de estimulación cognitiva,activa
-Teatro,activa
-Tejo,activa
-Tenis,activa
-Tenis de Mesa,activa
-Tiro con arco,activa
-Tiro Deportivo,activa
-Trekking y Senderismo,activa
-Vóley,activa
-Vóleibol de Playa,activa
-Vóleibol sentado,activa
-Vuelo Deportivo / Escuela de Pilotos,activa
-Waterpolo,activa
-Wind/Kitesurf,activa
-Yoga,activa
-Yoga Kurunta,activa
-Zumba,activa
-Aikido,inactiva
-Bailes Sociales,inactiva
-Básquet 3x3,inactiva
-Básquet adaptado,inactiva
-Béisbol,inactiva
-BMX Freestyle,inactiva
-Boccia,inactiva
-Canotaje Competitivo,inactiva
-Caminata,inactiva
-Cricket,inactiva
-Deportes Electrónicos,inactiva
-Duatlón / Triatlón,inactiva
-Esgrima,inactiva
-Esquí / Snowboard,inactiva
-Fútbol Playa,inactiva
-Fútbol tenis,inactiva
-Futsal,inactiva
-Goalball,inactiva
-Handball de playa,inactiva
-Hockey 7,inactiva
-Hockey sobre Hielo,inactiva
-Juegos de Salón,inactiva
-Kung Fu,inactiva
-Lucha libre,inactiva
-Lucha Olímpica,inactiva
-Natación adaptada,inactiva
-Patinaje Artístico sobre Hielo,inactiva
-Pato,inactiva
-Pickleball,inactiva
-Robótica,inactiva
-Rugby 7,inactiva
-Surf,inactiva
-Tenis de Mesa adaptado,inactiva
-Ultimate Frisbee,inactiva
+disciplina,estado,decision,deporte,articulos,motivo
+Acqua Cycle,activa,descartada,,,sin artículo
+Acrobacia y Circo,activa,sumada,acrobacia,Acrobacia,
+Acrobacía en tela,activa,sumada,acrobacia,Tela acrobática,
+Acuatlón,activa,sumada,acuatlón,Acuatlón,
+Aeromodelismo,activa,sumada,aeromodelismo,Aeromodelismo,
+Ajedrez,activa,sumada,ajedrez,Ajedrez,
+Aquagym,activa,sumada,gimnasia acuática,Gimnasia acuática,
+Aro,activa,descartada,,,"ambiguo, sin artículo deportivo"
+Atletismo,activa,sumada,atletismo,Atletismo,
+Atletismo PCD,activa,descartada,,,sin artículo
+Automodelismo,activa,sumada,automodelismo,Automodelismo,
+Automovilismo,activa,sumada,automovilismo,Automovilismo | Automovilismo en Argentina,
+Bachata,activa,descartada,,,no es deporte (género musical)
+Bádminton,activa,sumada,bádminton,Bádminton,
+Barre Fit,activa,descartada,,,sin artículo
+Básquet femenino,activa,descartada,,,sin artículo general; se suman temas puntuales
+Básquetbol,activa,sumada,básquet,Baloncesto | Baloncesto en Argentina | Falta personal,
+Billar,activa,sumada,billar,Billar,
+BMX,activa,sumada,BMX,Ciclismo BMX,
+Bochas,activa,sumada,bochas,Bochas,
+Bowling,activa,sumada,bowling,Bowling,
+Boxeo,activa,sumada,boxeo,Boxeo | Boxeo en Argentina,
+Buceo,activa,sumada,buceo,Buceo,
+Bungee Fitness,activa,descartada,,,sin artículo
+Calistenia,activa,sumada,calistenia,Calistenia,
+Canotaje,activa,sumada,canotaje,Piragüismo,
+Capoeira,activa,sumada,capoeira,Capoeira,
+Cerámica,activa,descartada,,,no es deporte
+Cestoball,activa,sumada,cestoball,Cestoball,
+Ciclismo Ruta,activa,sumada,ciclismo,Ciclismo en carretera,
+Colombofilia,activa,sumada,colombofilia,Colombofilia,
+Colonia de Vacaciones,activa,descartada,,,no es deporte
+Coreografía Pop,activa,descartada,,,no es deporte
+CrossFit,activa,sumada,CrossFit,CrossFit,
+Danzas,activa,descartada,,,no es deporte
+Danzas árabes,activa,descartada,,,no es deporte
+Defensa Personal,activa,sumada,defensa personal,Defensa personal,
+Escalada Deportiva,activa,sumada,escalada,Escalada,
+Folklore,activa,descartada,,,no es deporte
+Freestyle,activa,descartada,,,ambiguo
+Full Body Integral,activa,descartada,,,sin artículo
+Funcional,activa,descartada,,,sin artículo
+Fútbol,activa,sumada,fútbol,Fútbol | Reglas del fútbol | Fuera de juego | Portería (fútbol) | Fútbol en Argentina,
+Fútbol Femenino,activa,sumada,fútbol,Fútbol femenino en Argentina,
+Fútbol Integrado,activa,descartada,,,sin artículo
+Gimnasia Adultos Mayores,activa,descartada,,,sin artículo
+Gimnasia Aeróbica,activa,sumada,gimnasia,Gimnasia aeróbica,
+Gimnasia Artística,activa,sumada,gimnasia,Gimnasia artística,
+Gimnasia Rítmica,activa,sumada,gimnasia,Gimnasia rítmica,
+Golf,activa,sumada,golf,Golf,
+Halterofilia y Potencia,activa,sumada,halterofilia,Halterofilia | Levantamiento de potencia,
+Handball,activa,sumada,handball,Balonmano,
+Heels,activa,descartada,,,no es deporte
+Hip Hop & Breaking,activa,sumada,breaking,Breakdance,
+Hípica y Equitación,activa,sumada,hípica,Hípica,
+Hockey s/ Césped,activa,sumada,hockey,Hockey sobre césped,
+Hyrox,activa,descartada,,,sin artículo
+Iniciación Deportiva,activa,descartada,,,sin artículo
+Jiu-Jitsu,activa,sumada,jiu-jitsu,Jiu-jitsu brasileño | Jūjutsu,
+Judo,activa,sumada,judo,Judo,
+Juegos y Deportes Adaptados,activa,sumada,deporte adaptado,Deporte adaptado,
+Karate,activa,sumada,karate,Karate,
+Karting,activa,sumada,karting,Karting,
+Kickboxing y MMA,activa,sumada,artes marciales,Kick boxing | Artes marciales mixtas,
+Matronatación y Iniciación acuática,activa,descartada,,,sin artículo
+Motocross / Enduro,activa,sumada,motociclismo,Motocross | Enduro,
+Mountain Bike,activa,sumada,ciclismo,Bicicleta de montaña,
+Muay Thai,activa,sumada,muay thai,Muay thai,
+Musculación,activa,sumada,culturismo,Culturismo,
+Natación,activa,sumada,natación,Natación (deporte) | Natación en Argentina,
+Newcom,activa,descartada,,,sin artículo
+OCR (Carreras de Obstáculos),activa,sumada,carrera de obstáculos,Carrera de obstáculos (OCR),
+Orientación,activa,sumada,orientación,Orientación (deporte),
+Pádel,activa,sumada,pádel,Pádel,
+Paintball,activa,sumada,paintball,Paintball,
+Parapente,activa,sumada,parapente,Parapente,
+Parkour,activa,sumada,parkour,Parkour,
+Patín,activa,sumada,patinaje,Patinaje artístico sobre ruedas,
+Pelota Paleta,activa,sumada,pelota paleta,Pelota paleta,
+Pentatlón,activa,sumada,pentatlón,Pentatlón moderno,
+Pesca Deportiva,activa,sumada,pesca deportiva,Pesca deportiva,
+Pilates,activa,sumada,pilates,Pilates,
+Pole Dance,activa,sumada,pole dance,Baile en barra,
+Polo,activa,sumada,polo,Polo (deporte),
+Remo,activa,sumada,remo,Remo (deporte),
+Roller,activa,sumada,patinaje,Roller derby,
+Rugby,activa,sumada,rugby,Rugby | Rugby en Argentina,
+Running / Trail,activa,sumada,running,Carrera de senderos | Ultra trail,
+Sapo y Taba,activa,sumada,sapo,Sapo (juego),
+Scrabble / Rol de Mesa,activa,descartada,,,no es deporte
+Skate,activa,sumada,skate,Monopatinaje,
+Sóftbol,activa,sumada,sóftbol,Sóftbol,
+Speedway,activa,sumada,motociclismo,Speedway (motociclismo),
+Spinning,activa,descartada,,,resultados ambiguos
+Squash,activa,sumada,squash,Squash,
+Stretching,activa,descartada,,,sin artículo
+Taekwondo,activa,sumada,taekwondo,Taekwondo | Taekwondo en Argentina,
+Taller de estimulación cognitiva,activa,descartada,,,no es deporte
+Teatro,activa,descartada,,,no es deporte
+Tejo,activa,sumada,tejo,Tejo (deportivo),
+Tenis,activa,sumada,tenis,Tenis | Cancha de tenis | Tenis en Argentina,
+Tenis de Mesa,activa,sumada,tenis de mesa,Tenis de mesa,
+Tiro con arco,activa,sumada,tiro con arco,Tiro con arco,
+Tiro Deportivo,activa,sumada,tiro deportivo,Tiro deportivo,
+Trekking y Senderismo,activa,sumada,senderismo,Senderismo | Senderismo en Argentina,
+Vóley,activa,sumada,vóley,Voleibol | Líbero (voleibol),
+Vóleibol de Playa,activa,sumada,vóley de playa,Voleibol de playa,
+Vóleibol sentado,activa,sumada,vóley adaptado,Voleibol adaptado,
+Vuelo Deportivo / Escuela de Pilotos,activa,sumada,vuelo deportivo,Acrobacia aérea | Ultraligero,
+Waterpolo,activa,sumada,waterpolo,Waterpolo,
+Wind/Kitesurf,activa,sumada,kitesurf,Kitesurf,
+Yoga,activa,sumada,yoga,Yoga,
+Yoga Kurunta,activa,descartada,,,sin artículo propio (cubierto por Yoga)
+Zumba,activa,sumada,zumba,Zumba,
+Aikido,inactiva,sumada,aikido,Aikidō,
+Bailes Sociales,inactiva,sumada,baile deportivo,Baile deportivo,
+Básquet 3x3,inactiva,sumada,básquet,Baloncesto 3×3,
+Básquet adaptado,inactiva,sumada,básquet adaptado,Baloncesto en silla de ruedas,
+Béisbol,inactiva,sumada,béisbol,Béisbol,
+BMX Freestyle,inactiva,descartada,,,cubierto por Ciclismo BMX
+Boccia,inactiva,sumada,boccia,Bochas adaptadas,
+Canotaje Competitivo,inactiva,sumada,canotaje,Piragüismo en eslalon,
+Caminata,inactiva,descartada,,,ambiguo
+Cricket,inactiva,sumada,críquet,Críquet,
+Deportes Electrónicos,inactiva,sumada,deportes electrónicos,Deportes electrónicos,
+Duatlón / Triatlón,inactiva,sumada,triatlón,Duatlón | Triatlón,
+Esgrima,inactiva,sumada,esgrima,Esgrima,
+Esquí / Snowboard,inactiva,sumada,esquí,Esquí | Snowboard,
+Fútbol Playa,inactiva,sumada,fútbol playa,Fútbol playa,
+Fútbol tenis,inactiva,sumada,fútbol-tenis,Fútbol-tenis,
+Futsal,inactiva,sumada,futsal,Fútbol sala,
+Goalball,inactiva,sumada,goalball,Golbol,
+Handball de playa,inactiva,sumada,handball,Balonmano playa,
+Hockey 7,inactiva,descartada,,,sin artículo
+Hockey sobre Hielo,inactiva,sumada,hockey sobre hielo,Hockey sobre hielo,
+Juegos de Salón,inactiva,descartada,,,ambiguo
+Kung Fu,inactiva,sumada,kung-fu,Kung-fu,
+Lucha libre,inactiva,sumada,lucha,Lucha libre olímpica,
+Lucha Olímpica,inactiva,sumada,lucha,Lucha grecorromana,
+Natación adaptada,inactiva,sumada,natación adaptada,Natación adaptada,
+Patinaje Artístico sobre Hielo,inactiva,sumada,patinaje sobre hielo,Patinaje artístico sobre hielo,
+Pato,inactiva,sumada,pato,Pato (deporte),
+Pickleball,inactiva,sumada,pickleball,Pickleball,
+Robótica,inactiva,descartada,,,no es deporte
+Rugby 7,inactiva,sumada,rugby,Rugby 7,
+Surf,inactiva,sumada,surf,Surf,
+Tenis de Mesa adaptado,inactiva,sumada,tenis de mesa adaptado,Tenis de mesa adaptado,
+Ultimate Frisbee,inactiva,sumada,ultimate,Ultimate (deporte),
