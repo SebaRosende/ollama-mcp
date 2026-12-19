@@ -52,3 +52,50 @@ def test_preguntas_guardadas_ignora_rechazadas(tmp_path):
     ruta.write_text("\n".join(json.dumps(r) for r in registros) + "\n\n", encoding="utf-8")
     assert preguntas_guardadas(ruta) == ["A", "C", "D"]
     assert preguntas_de(registros) == ["A", "C", "D"]
+
+
+# ------------------------------------------------------ regla "mismo hecho"
+from duplicados import buscar_mismo_hecho, mismo_hecho, respuesta_correcta
+
+
+def t(pregunta, correcta, evidencia, idx=None):
+    opciones = [{"texto": correcta, "correcta": True}, {"texto": "Otra", "correcta": False}]
+    return {"pregunta": pregunta, "opciones": opciones, "evidencia": evidencia, "correcta_idx": idx}
+
+
+def test_respuesta_correcta_por_indice_o_por_marca():
+    assert respuesta_correcta(t("¿?", "1893", "", idx=0)) == "1893"
+    assert respuesta_correcta(t("¿?", "1893", "")) == "1893"
+    assert respuesta_correcta({"opciones": []}) is None
+
+
+def test_parafrasis_con_misma_evidencia_es_mismo_hecho():
+    vieja = t("¿En qué año se fundó la AFA?", "1893", "La AFA fue fundada en 1893", idx=0)
+    nueva = t("¿Cuándo fue creada la Asociación del Fútbol Argentino?", "1893", "fue fundada en 1893")
+    assert mismo_hecho(nueva, vieja) == "misma respuesta y misma evidencia"
+
+
+def test_pregunta_equivalente_con_otra_evidencia_es_mismo_hecho():
+    vieja = t("¿En qué ciudad nació Lionel Messi?", "Rosario", "nació en Rosario, Santa Fe", idx=0)
+    nueva = t("¿Cuál es la ciudad natal de Lionel Messi?", "Rosario", "Messi es oriundo de Rosario")
+    assert mismo_hecho(nueva, vieja) == "misma respuesta y pregunta equivalente"
+
+
+def test_misma_respuesta_pero_otro_hecho_no_es_mismo_hecho():
+    vieja = t("¿Quién fue el goleador del Mundial 1978?", "Mario Kempes", "Kempes fue el goleador con seis goles", idx=0)
+    nueva = t("¿Qué jugador de Rosario Central pasó al Valencia en 1976?", "Mario Kempes", "En 1976 fue transferido al Valencia")
+    assert mismo_hecho(nueva, vieja) is None
+
+
+def test_distinta_respuesta_nunca_es_mismo_hecho():
+    vieja = t("¿En qué año se fundó la AFA?", "1893", "fundada en 1893", idx=0)
+    nueva = t("¿En qué año se fundó la AFA?", "1891", "fundada en 1893")
+    assert mismo_hecho(nueva, vieja) is None
+    assert buscar_mismo_hecho(nueva, [vieja]) is None
+
+
+def test_mismo_dato_de_otra_entidad_no_es_mismo_hecho():
+    # Caso real de la base: dos clubes fundados el mismo año.
+    vieja = t("¿En qué año se fundó el Club Atlético Boca Juniors?", "1905", "fue fundado el 3 de abril de 1905", idx=0)
+    nueva = t("¿En qué año se fundó oficialmente el Club Atlético Independiente?", "1905", "fundado oficialmente el 1 de enero de 1905")
+    assert mismo_hecho(nueva, vieja) is None

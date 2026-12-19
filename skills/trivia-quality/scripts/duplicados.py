@@ -42,6 +42,66 @@ def buscar_duplicado(pregunta, existentes, umbral=UMBRAL_DEFECTO):
     return mejor
 
 
+UMBRAL_EVIDENCIA = 0.80
+UMBRAL_PREGUNTA_PALABRAS = 0.60
+PALABRAS_VACIAS = frozenset("""
+a al ante cada como con cual cuales cuando cuantos cuantas de del desde donde durante
+el ella ellos en entre era es esta este fue fueron ha han hasta la las le lo los mas
+para pero por que quien quienes se segun ser si sin sobre su sus un una uno unos y ya
+ano anos
+""".split())
+
+
+def respuesta_correcta(trivia):
+    """Texto de la opción correcta: por `correcta_idx` o por la marca `correcta`."""
+    opciones = trivia.get("opciones") or []
+    idx = trivia.get("correcta_idx")
+    if isinstance(idx, int) and 0 <= idx < len(opciones):
+        opcion = opciones[idx]
+        return opcion.get("texto") if isinstance(opcion, dict) else str(opcion)
+    marcadas = [o for o in opciones if isinstance(o, dict) and o.get("correcta") is True]
+    return marcadas[0].get("texto") if len(marcadas) == 1 else None
+
+
+def _palabras(texto):
+    return {p for p in normalizar_pregunta(texto or "").split() if p not in PALABRAS_VACIAS}
+
+
+def mismo_hecho(nueva, otra):
+    """Regla por código: ¿`nueva` pregunta el mismo hecho que `otra`?
+
+    Exige la misma respuesta correcta (normalizada) y además alguna de estas:
+    - evidencias casi iguales (una contiene a la otra o se parecen >= 80 %);
+    - preguntas que comparten >= 60 % de sus palabras con contenido
+      (sin contar palabras vacías ni "año": con 50 % se confundían, por
+      ejemplo, "¿En qué año se fundó Boca?" y "… Independiente?", ambas 1905).
+    Devuelve el motivo (str) si es el mismo hecho, o None.
+    """
+    r1 = normalizar_pregunta(respuesta_correcta(nueva) or "")
+    r2 = normalizar_pregunta(respuesta_correcta(otra) or "")
+    if not r1 or r1 != r2:
+        return None
+    e1 = normalizar_pregunta(nueva.get("evidencia") or "")
+    e2 = normalizar_pregunta(otra.get("evidencia") or "")
+    if e1 and e2 and (
+        e1 in e2 or e2 in e1 or SequenceMatcher(None, e1, e2).ratio() >= UMBRAL_EVIDENCIA
+    ):
+        return "misma respuesta y misma evidencia"
+    p1, p2 = _palabras(nueva.get("pregunta")), _palabras(otra.get("pregunta"))
+    if p1 and p2 and len(p1 & p2) / len(p1 | p2) >= UMBRAL_PREGUNTA_PALABRAS:
+        return "misma respuesta y pregunta equivalente"
+    return None
+
+
+def buscar_mismo_hecho(nueva, candidatas):
+    """Primera candidata que pregunta el mismo hecho: {"motivo", "contra"} o None."""
+    for otra in candidatas:
+        motivo = mismo_hecho(nueva, otra)
+        if motivo:
+            return {"motivo": motivo, "contra": otra.get("pregunta")}
+    return None
+
+
 ESTADOS_QUE_CUENTAN = ("pendiente", "aprobada", "a_revision")
 
 

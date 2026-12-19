@@ -172,3 +172,111 @@ def test_migra_base_vieja_para_aceptar_disciplina(tmp_path):
     conn = db.conectar(ruta)  # idempotente
     assert len(db.listar_temas(conn)) == 2
     conn.close()
+
+
+# ------------------------------------------------- T0b: búsqueda y temas
+
+def hecho(id_, pregunta, correcta, evidencia, **extra):
+    return trivia(
+        id_, pregunta=pregunta, evidencia=evidencia, correcta_idx=0,
+        opciones=[{"texto": correcta, "correcta": True}, {"texto": "otra", "correcta": False}],
+        **extra,
+    )
+
+
+def test_buscar_parecidas_ordena_por_bm25_y_filtra_estados(conn):
+    db.guardar_trivia(conn, hecho("afa", "¿En qué año se fundó la Asociación del Fútbol Argentino?", "1893",
+                                  "La AFA fue fundada en 1893"))
+    db.guardar_trivia(conn, hecho("messi", "¿En qué club debutó Lionel Messi?", "Barcelona",
+                                  "Messi debutó en el Barcelona"))
+    db.guardar_trivia(conn, hecho("rech", "¿Cuándo se fundó la Asociación del Fútbol Argentino?", "1893",
+                                  "fundada en 1893", estado="rechazada"))
+    filas = db.buscar_parecidas(conn, "¿Cuándo fue fundada la Asociación del Fútbol Argentino?")
+    assert [f["id"] for f in filas][0] == "afa"
+    assert "rech" not in {f["id"] for f in filas}  # las rechazadas no bloquean
+    assert db.buscar_parecidas(conn, "fundación", excluir={"afa"}) == []
+    # La respuesta correcta queda indexada (sale de opciones[correcta_idx]).
+    assert [f["id"] for f in db.buscar_parecidas(conn, "Barcelona", columna="correcta")] == ["messi"]
+
+
+def test_indice_sigue_a_updates_y_borrados(conn):
+    db.guardar_trivia(conn, hecho("t1", "¿Quién ganó el Mundial 1978?", "Argentina", "Argentina ganó"))
+    db.guardar_trivia(conn, hecho("t1", "¿Quién ganó el Mundial 1986?", "Argentina", "Argentina ganó"))
+    assert db.buscar_parecidas(conn, "1978") == []
+    assert [f["id"] for f in db.buscar_parecidas(conn, "1986")] == ["t1"]
+    db.borrar_origen(conn, "agente")
+    assert db.buscar_parecidas(conn, "1986") == []
+    assert conn.execute("SELECT count(*) FROM trivias_fts_ids").fetchone()[0] == 0
+
+
+def test_base_sin_indice_se_reindexa_al_conectar(tmp_path):
+    ruta = tmp_path / "t.db"
+    c = db.conectar(ruta)
+    db.guardar_trivia(c, hecho("t1", "¿Dónde nació Fangio?", "Balcarce", "nació en Balcarce"))
+    c.execute("DELETE FROM trivias_fts")
+    c.execute("DELETE FROM trivias_fts_ids")
+    c.commit()
+    c.close()
+    c = db.conectar(ruta)
+    assert [f["id"] for f in db.buscar_parecidas(c, "Fangio Balcarce")] == ["t1"]
+    c.close()
+
+
+def test_temas_viejos_ganan_estado_y_importar_no_lo_pisa(tmp_path):
+    ruta = tmp_path / "vieja.db"
+    vieja = sqlite3.connect(ruta)
+    vieja.execute("""CREATE TABLE temas (id INTEGER PRIMARY KEY, tema TEXT NOT NULL UNIQUE,
+        deporte TEXT NOT NULL, tipo TEXT NOT NULL CHECK (tipo IN ('deportista', 'club', 'torneo', 'seleccion', 'disciplina')),
+        ambito TEXT NOT NULL, prioridad INTEGER NOT NULL DEFAULT 1)""")
+    vieja.execute("INSERT INTO temas VALUES (1, 'Messi', 'fútbol', 'deportista', 'exterior', 1)")
+    vieja.commit()
+    vieja.close()
+    c = db.conectar(ruta)
+    assert db.obtener_tema(c, 1)["estado"] == "activo"
+    db.marcar_tema_agotado(c, 1, "sin hechos nuevos")
+    csv = tmp_path / "temas.csv"
+    csv.write_text("tema,deporte,tipo,ambito,prioridad\nMessi,fútbol,deportista,exterior,1\n", encoding="utf-8")
+    db.importar_temas(c, csv)
+    assert db.obtener_tema(c, 1)["estado"] == "agotado"
+    assert db.temas_disponibles(c) == []
+    c.close()
+    c = db.conectar(ruta)  # idempotente
+    assert db.obtener_tema(c, 1)["motivo_agotado"] == "sin hechos nuevos"
+    c.close()
+
+
+def importar(conn, tmp_path, *temas):
+    csv = tmp_path / "temas.csv"
+    csv.write_text("tema,deporte,tipo,ambito,prioridad\n" + "".join(
+        f"{t},fútbol,deportista,local,1\n" for t in temas), encoding="utf-8")
+    db.importar_temas(conn, csv)
+    return {t["tema"]: t["id"] for t in db.listar_temas(conn)}
+
+
+def test_cerrar_lote_agota_temas_sin_trivias_validas(conn, tmp_path):
+    ids = importar(conn, tmp_path, "A", "B", "C")
+    db.registrar_temas_lote(conn, "L1", ids.values())
+    db.guardar_trivia(conn, trivia("a1", tema_id=ids["A"], lote_id="L1"))
+    db.guardar_trivia(conn, trivia("b1", tema_id=ids["B"], lote_id="L1", estado="rechazada"))
+    assert db.cerrar_lote(conn, "L1") == ["B", "C"]
+    assert [t["tema"] for t in db.temas_disponibles(conn)] == ["A"]
+    assert db.temas_disponibles(conn)[0]["n_trivias"] == 1
+
+
+def test_cerrar_lote_vacio_no_agota_nada(conn, tmp_path):
+    ids = importar(conn, tmp_path, "A")
+    db.registrar_temas_lote(conn, "L1", ids.values())
+    assert db.cerrar_lote(conn, "L1") == []
+    assert len(db.temas_disponibles(conn)) == 1
+
+
+def test_hechos_de_tema_y_rechazadas_recientes(conn, tmp_path):
+    ids = importar(conn, tmp_path, "A")
+    db.guardar_trivia(conn, hecho("a1", "¿Dónde nació?", "Rosario", "nació en Rosario", tema_id=ids["A"]))
+    db.guardar_trivia(conn, hecho("a2", "¿Otra?", "x", "x", tema_id=ids["A"], estado="rechazada",
+                                  motivo_rechazo="la evidencia no aparece textual en el artículo"))
+    db.guardar_trivia(conn, hecho("a3", "¿Revisor?", "y", "y", estado="rechazada",
+                                  veredicto_revisor={"motivo": "ambigua"}))
+    assert db.hechos_de_tema(conn, ids["A"]) == [{"pregunta": "¿Dónde nació?", "correcta": "Rosario"}]
+    motivos = {r["pregunta"]: r["motivo"] for r in db.rechazadas_recientes(conn)}
+    assert motivos == {"¿Otra?": "la evidencia no aparece textual en el artículo", "¿Revisor?": "ambigua"}

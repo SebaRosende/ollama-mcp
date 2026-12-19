@@ -123,8 +123,8 @@ def _tema_alternativo(conn, tema_id_original):
 def _buscar_version(conn, lote_id, version_de):
     return next(
         (
-            t for t in db.listar_trivias(conn)
-            if t.get("lote_id") == lote_id and t.get("version_de") == version_de
+            t for t in db.listar_trivias(conn, lote_ids=[lote_id])
+            if t.get("version_de") == version_de
         ),
         None,
     )

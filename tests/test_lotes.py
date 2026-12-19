@@ -118,3 +118,16 @@ def test_para_limpio_si_no_quedan_temas(tmp_path):
     assert len(filas) == 2
     assert len(llamadas) == 2
     assert falso.esperas == []  # no reintenta: corta enseguida
+
+
+def test_cierra_solo_lotes_completos(tmp_path):
+    falso = Falso(tmp_path / "t.db", por_lote=1, fallar_generacion=1)
+    cerrados = []
+
+    def cerrar(lote_id, ruta_db):
+        cerrados.append(lote_id)
+        return ["Tema agotado"]
+
+    correr(falso, 1, tmp_path, cerrar_fn=cerrar)
+    # El primer lote falló al generar: no se cierra (no agota temas por un 429).
+    assert cerrados == ["lote-0001"]

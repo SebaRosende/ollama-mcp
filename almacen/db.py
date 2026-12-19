@@ -16,7 +16,9 @@ la base (`datos/trivias.db`) no se commitea.
 
 import csv
 import json
+import re
 import sqlite3
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -58,7 +60,9 @@ CREATE TABLE IF NOT EXISTS temas (
     deporte   TEXT NOT NULL,
     tipo      TEXT NOT NULL CHECK (tipo IN ('deportista', 'club', 'torneo', 'seleccion', 'disciplina')),
     ambito    TEXT NOT NULL CHECK (ambito IN ('local', 'exterior')),
-    prioridad INTEGER NOT NULL DEFAULT 1
+    prioridad INTEGER NOT NULL DEFAULT 1,
+    estado    TEXT NOT NULL DEFAULT 'activo' CHECK (estado IN ('activo', 'agotado')),
+    motivo_agotado TEXT
 );
 
 CREATE TABLE IF NOT EXISTS trivias (
@@ -97,6 +101,16 @@ CREATE TABLE IF NOT EXISTS trivias (
 );
 CREATE INDEX IF NOT EXISTS ix_trivias_origen ON trivias (origen);
 CREATE INDEX IF NOT EXISTS ix_trivias_estado ON trivias (estado);
+CREATE INDEX IF NOT EXISTS ix_trivias_tema ON trivias (tema_id);
+CREATE INDEX IF NOT EXISTS ix_trivias_lote ON trivias (lote_id);
+CREATE INDEX IF NOT EXISTS ix_trivias_estado_origen ON trivias (estado, origen);
+
+-- Temas asignados a cada lote, para decidir al cerrarlo cuáles se agotaron.
+CREATE TABLE IF NOT EXISTS lote_temas (
+    lote_id TEXT NOT NULL,
+    tema_id INTEGER NOT NULL REFERENCES temas (id),
+    PRIMARY KEY (lote_id, tema_id)
+);
 
 CREATE TABLE IF NOT EXISTS etiquetas (
     id           INTEGER PRIMARY KEY,
@@ -115,6 +129,59 @@ CREATE TABLE IF NOT EXISTS etiquetas (
     CHECK (motivo IS NULL OR motivo <> 'otro' OR comentario IS NOT NULL)
 );
 """
+
+# Búsqueda de texto completo (FTS5) sobre pregunta, respuesta correcta y
+# evidencia, para traer candidatas parecidas sin cargar toda la base.
+# `trivias_fts_ids` da a cada trivia un entero estable (el rowid de la tabla
+# FTS): así los triggers borran y actualizan por clave, sin recorrer la tabla.
+# Sin "INSERT OR IGNORE" en los triggers: dentro de un upsert, SQLite aplica
+# la política de conflicto de la sentencia externa y el IGNORE no rige.
+ESQUEMA_BUSQUEDA = """
+CREATE INDEX IF NOT EXISTS ix_trivias_version ON trivias (version_de);
+CREATE TABLE IF NOT EXISTS trivias_fts_ids (
+    n         INTEGER PRIMARY KEY,
+    trivia_id TEXT NOT NULL UNIQUE
+);
+CREATE VIRTUAL TABLE IF NOT EXISTS trivias_fts USING fts5 (
+    pregunta, correcta, evidencia,
+    tokenize = 'unicode61 remove_diacritics 2'
+);
+CREATE TRIGGER IF NOT EXISTS trivias_fts_ai AFTER INSERT ON trivias BEGIN
+    INSERT INTO trivias_fts_ids (trivia_id)
+        SELECT new.id WHERE NOT EXISTS (SELECT 1 FROM trivias_fts_ids WHERE trivia_id = new.id);
+    INSERT INTO trivias_fts (rowid, pregunta, correcta, evidencia) VALUES (
+        (SELECT n FROM trivias_fts_ids WHERE trivia_id = new.id),
+        coalesce(new.pregunta, ''),
+        CASE WHEN new.correcta_idx IS NULL OR NOT json_valid(new.opciones) THEN ''
+             ELSE coalesce(json_extract(new.opciones, '$[' || new.correcta_idx || '].texto'), '') END,
+        coalesce(new.evidencia, ''));
+END;
+CREATE TRIGGER IF NOT EXISTS trivias_fts_au AFTER UPDATE ON trivias BEGIN
+    DELETE FROM trivias_fts WHERE rowid = (SELECT n FROM trivias_fts_ids WHERE trivia_id = old.id);
+    INSERT INTO trivias_fts_ids (trivia_id)
+        SELECT new.id WHERE NOT EXISTS (SELECT 1 FROM trivias_fts_ids WHERE trivia_id = new.id);
+    INSERT INTO trivias_fts (rowid, pregunta, correcta, evidencia) VALUES (
+        (SELECT n FROM trivias_fts_ids WHERE trivia_id = new.id),
+        coalesce(new.pregunta, ''),
+        CASE WHEN new.correcta_idx IS NULL OR NOT json_valid(new.opciones) THEN ''
+             ELSE coalesce(json_extract(new.opciones, '$[' || new.correcta_idx || '].texto'), '') END,
+        coalesce(new.evidencia, ''));
+END;
+CREATE TRIGGER IF NOT EXISTS trivias_fts_ad AFTER DELETE ON trivias BEGIN
+    DELETE FROM trivias_fts WHERE rowid = (SELECT n FROM trivias_fts_ids WHERE trivia_id = old.id);
+    DELETE FROM trivias_fts_ids WHERE trivia_id = old.id;
+END;
+"""
+
+ESTADOS_QUE_CUENTAN = ("pendiente", "aprobada", "a_revision")
+
+# Palabras demasiado comunes para buscar parecidas (se comparan sin tildes).
+PALABRAS_VACIAS = frozenset("""
+a al ante bajo cada como con cual cuales cuando cuantos cuantas de del desde donde
+durante el ella ellos en entre era es esta este fue fueron ha han hasta la las le
+lo los mas mismo mismos muy no o otra otro para pero por que quien quienes se segun
+ser si sin sobre su sus tambien tiene tuvo un una uno unos y ya ano anos
+""".split())
 
 
 def ahora():
@@ -138,7 +205,42 @@ def conectar(ruta=None):
             "ALTER TABLE trivias ADD COLUMN version_de TEXT "
             "REFERENCES trivias (id) ON DELETE SET NULL"
         )
+    _migrar_estado_temas(conn)
+    conn.executescript(ESQUEMA_BUSQUEDA)
+    _sincronizar_busqueda(conn)
     return conn
+
+
+def _migrar_estado_temas(conn):
+    """Bases anteriores a T0b: agrega estado (activo/agotado) a los temas. Idempotente."""
+    columnas = {fila["name"] for fila in conn.execute("PRAGMA table_info(temas)")}
+    with conn:
+        if "estado" not in columnas:
+            conn.execute(
+                "ALTER TABLE temas ADD COLUMN estado TEXT NOT NULL DEFAULT 'activo' "
+                "CHECK (estado IN ('activo', 'agotado'))"
+            )
+        if "motivo_agotado" not in columnas:
+            conn.execute("ALTER TABLE temas ADD COLUMN motivo_agotado TEXT")
+
+
+def _sincronizar_busqueda(conn):
+    """Si el índice FTS no cubre todas las trivias (base vieja), lo rearma entero."""
+    trivias = conn.execute("SELECT count(*) FROM trivias").fetchone()[0]
+    indexadas = conn.execute("SELECT count(*) FROM trivias_fts_ids").fetchone()[0]
+    if trivias == indexadas:
+        return
+    with conn:
+        conn.execute("DELETE FROM trivias_fts")
+        conn.execute("DELETE FROM trivias_fts_ids")
+        conn.execute("INSERT INTO trivias_fts_ids (trivia_id) SELECT id FROM trivias ORDER BY rowid")
+        conn.execute("""
+            INSERT INTO trivias_fts (rowid, pregunta, correcta, evidencia)
+            SELECT m.n, coalesce(t.pregunta, ''),
+                   CASE WHEN t.correcta_idx IS NULL OR NOT json_valid(t.opciones) THEN ''
+                        ELSE coalesce(json_extract(t.opciones, '$[' || t.correcta_idx || '].texto'), '') END,
+                   coalesce(t.evidencia, '')
+            FROM trivias t JOIN trivias_fts_ids m ON m.trivia_id = t.id""")
 
 
 def _migrar_tipo_disciplina(conn):
@@ -212,7 +314,7 @@ def borrar_origen(conn, origen):
         conn.execute("DELETE FROM trivias WHERE origen = ?", (origen,))
 
 
-def listar_trivias(conn, origen=None, estados=None):
+def listar_trivias(conn, origen=None, estados=None, lote_ids=None, tema_id=None):
     """Trivias como dicts (JSON ya decodificado), en orden de creación."""
     sql = "SELECT * FROM trivias"
     condiciones, params = [], []
@@ -223,10 +325,73 @@ def listar_trivias(conn, origen=None, estados=None):
         estados = list(estados)
         condiciones.append(f"estado IN ({', '.join('?' * len(estados))})")
         params.extend(estados)
+    if lote_ids is not None:
+        lote_ids = list(lote_ids)
+        if not lote_ids:
+            return []
+        condiciones.append(f"lote_id IN ({', '.join('?' * len(lote_ids))})")
+        params.extend(lote_ids)
+    if tema_id is not None:
+        condiciones.append("tema_id = ?")
+        params.append(tema_id)
     if condiciones:
         sql += " WHERE " + " AND ".join(condiciones)
     sql += " ORDER BY creado_en DESC, rowid DESC"
     return [_a_dict(f) for f in conn.execute(sql, params)]
+
+
+def _consulta_fts(texto, max_palabras=30):
+    """Arma una consulta FTS5 'a OR b OR ...' con las palabras útiles del texto."""
+    normal = unicodedata.normalize("NFKD", texto or "").encode("ascii", "ignore").decode().lower()
+    palabras = []
+    for palabra in re.findall(r"[a-z0-9]+", normal):
+        if len(palabra) < 3 or palabra in PALABRAS_VACIAS or palabra in palabras:
+            continue
+        palabras.append(palabra)
+    return " OR ".join(f'"{p}"' for p in palabras[:max_palabras])
+
+
+def buscar_parecidas(conn, texto, limite=10, excluir=(), estados=ESTADOS_QUE_CUENTAN, columna=None):
+    """Trivias más parecidas a `texto` según BM25 (FTS5), sin cargar toda la base.
+
+    `columna` limita la búsqueda a pregunta, correcta o evidencia. Solo trae
+    trivias en `estados` (las rechazadas no bloquean) y saltea los ids de `excluir`.
+    """
+    consulta = _consulta_fts(texto)
+    if not consulta:
+        return []
+    if columna:
+        consulta = f"{columna} : ({consulta})"
+    estados = list(estados)
+    excluir = list(excluir)
+    sql = f"""
+        SELECT t.*, bm25(trivias_fts) AS puntaje
+        FROM trivias_fts
+        JOIN trivias_fts_ids m ON m.n = trivias_fts.rowid
+        JOIN trivias t ON t.id = m.trivia_id
+        WHERE trivias_fts MATCH ?
+          AND t.estado IN ({', '.join('?' * len(estados))})
+          {f"AND t.id NOT IN ({', '.join('?' * len(excluir))})" if excluir else ''}
+        ORDER BY puntaje
+        LIMIT ?"""
+    filas = conn.execute(sql, [consulta, *estados, *excluir, limite])
+    return [_a_dict(f) for f in filas]
+
+
+def familia_versiones(conn, trivia_id):
+    """Ids de la misma cadena de versiones (ancestros y descendientes), por SQL."""
+    familia = {trivia_id}
+    frontera = {trivia_id}
+    while frontera:
+        marcas = ", ".join("?" * len(frontera))
+        filas = conn.execute(
+            f"SELECT id, version_de FROM trivias WHERE id IN ({marcas}) OR version_de IN ({marcas})",
+            [*frontera, *frontera],
+        ).fetchall()
+        nuevos = {f["id"] for f in filas} | {f["version_de"] for f in filas if f["version_de"]}
+        frontera = nuevos - familia
+        familia |= nuevos
+    return familia
 
 
 def obtener_trivia(conn, trivia_id):
@@ -323,6 +488,90 @@ def listar_temas(conn):
 def obtener_tema(conn, tema_id):
     fila = conn.execute("SELECT * FROM temas WHERE id = ?", (tema_id,)).fetchone()
     return dict(fila) if fila else None
+
+
+def temas_disponibles(conn):
+    """Temas activos con cuántas trivias válidas (no rechazadas) del agente tienen ya."""
+    filas = conn.execute("""
+        SELECT temas.*, count(t.id) AS n_trivias
+        FROM temas
+        LEFT JOIN trivias t ON t.tema_id = temas.id AND t.origen = 'agente' AND t.estado <> 'rechazada'
+        WHERE temas.estado = 'activo'
+        GROUP BY temas.id
+        ORDER BY temas.id""")
+    return [dict(f) for f in filas]
+
+
+def marcar_tema_agotado(conn, tema_id, motivo):
+    """Saca un tema de la rotación. Devuelve True si estaba activo."""
+    with conn:
+        cursor = conn.execute(
+            "UPDATE temas SET estado = 'agotado', motivo_agotado = ? WHERE id = ? AND estado = 'activo'",
+            (motivo, tema_id),
+        )
+    return cursor.rowcount > 0
+
+
+def registrar_temas_lote(conn, lote_id, tema_ids):
+    with conn:
+        conn.executemany(
+            "INSERT OR IGNORE INTO lote_temas (lote_id, tema_id) VALUES (?, ?)",
+            [(lote_id, tema_id) for tema_id in tema_ids],
+        )
+
+
+def cerrar_lote(conn, lote_id):
+    """Marca agotados los temas del lote que no dieron ninguna trivia válida.
+
+    Solo si el lote guardó al menos una trivia: un lote vacío suele ser una
+    falla del proveedor, no un artículo agotado. Devuelve los temas marcados.
+    """
+    total = conn.execute("SELECT count(*) FROM trivias WHERE lote_id = ?", (lote_id,)).fetchone()[0]
+    if not total:
+        return []
+    filas = conn.execute("""
+        SELECT temas.id, temas.tema
+        FROM lote_temas lt JOIN temas ON temas.id = lt.tema_id
+        WHERE lt.lote_id = ? AND temas.estado = 'activo'
+          AND NOT EXISTS (
+              SELECT 1 FROM trivias t
+              WHERE t.lote_id = lt.lote_id AND t.tema_id = lt.tema_id AND t.estado <> 'rechazada')
+        ORDER BY temas.id""", (lote_id,)).fetchall()
+    marcados = []
+    for fila in filas:
+        if marcar_tema_agotado(conn, fila["id"], f"el lote {lote_id} no logró trivias nuevas"):
+            marcados.append(fila["tema"])
+    return marcados
+
+
+def hechos_de_tema(conn, tema_id, limite=20):
+    """Lo ya preguntado de un tema (pregunta y respuesta correcta), lo más nuevo primero."""
+    filas = conn.execute("""
+        SELECT pregunta,
+               CASE WHEN correcta_idx IS NULL OR NOT json_valid(opciones) THEN NULL
+                    ELSE json_extract(opciones, '$[' || correcta_idx || '].texto') END AS correcta
+        FROM trivias
+        WHERE tema_id = ? AND estado IN ('pendiente', 'aprobada', 'a_revision') AND pregunta IS NOT NULL
+        ORDER BY creado_en DESC, rowid DESC
+        LIMIT ?""", (tema_id, limite))
+    return [dict(f) for f in filas]
+
+
+def rechazadas_recientes(conn, limite=8):
+    """Trivias del agente rechazadas hace poco, con su motivo (para calibrar al agente)."""
+    filas = conn.execute("""
+        SELECT pregunta, motivo
+        FROM (
+            SELECT pregunta, creado_en, rowid AS orden,
+                   coalesce(motivo_rechazo,
+                            CASE WHEN json_valid(veredicto_revisor)
+                                 THEN json_extract(veredicto_revisor, '$.motivo') END) AS motivo
+            FROM trivias
+            WHERE origen = 'agente' AND estado = 'rechazada' AND pregunta IS NOT NULL)
+        WHERE motivo IS NOT NULL
+        ORDER BY creado_en DESC, orden DESC
+        LIMIT ?""", (limite,))
+    return [dict(f) for f in filas]
 
 
 # ----------------------------------------------------------------- export

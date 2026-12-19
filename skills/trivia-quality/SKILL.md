@@ -1,6 +1,6 @@
 ---
 name: trivia-quality
-description: Reglas y validadores para generar y controlar trivias de opción múltiple a partir de artículos de Wikipedia en español. Usar al generar una trivia, antes de guardarla, o al revisar si una trivia cumple las reglas (4 opciones, 1 correcta, evidencia textual del artículo, sin duplicados).
+description: Reglas y validadores para generar y controlar trivias de opción múltiple a partir de artículos de Wikipedia en español. Usar al generar una trivia, antes de guardarla, o al revisar si una trivia cumple las reglas (4 opciones, 1 correcta, evidencia textual del artículo, sin duplicados ni hechos repetidos).
 ---
 
 # trivia-quality
@@ -15,6 +15,7 @@ description: Reglas y validadores para generar y controlar trivias de opción m�
 2. Validar por código, nunca "a ojo":
    - `scripts/validar.py` → `validar_trivia(trivia, texto_articulo)`: estructura y evidencia.
    - `scripts/duplicados.py` → `buscar_duplicado(pregunta, preguntas_guardadas)`.
+   - `scripts/duplicados.py` → `buscar_mismo_hecho(trivia, candidatas)`: misma respuesta correcta y misma evidencia o pregunta equivalente, aunque cambie la redacción. Las candidatas las trae la base (búsqueda FTS5), no hace falta compararla contra todas.
 3. Si algún filtro falla, la trivia se guarda como **rechazada** con el motivo (no se descarta en silencio).
 4. Si pasa, mezclar con `scripts/mezclar.py` → `mezclar_trivia(trivia)`. La posición de la correcta la decide el código, no el modelo; guardar la `semilla` y el `correcta_idx`.
 5. Recién después pasa al revisor y a la aprobación humana.

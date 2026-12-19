@@ -297,7 +297,7 @@ class Handler(BaseHTTPRequestHandler):
             from agente.revisor import revisar_trivia_con_metadatos
             with LOCK:
                 conn = db.conectar()
-                pendientes = [t for t in db.listar_trivias(conn) if t.get("estado") == "pendiente"]
+                pendientes = db.listar_trivias(conn, estados=["pendiente"])
                 conn.close()
             if not pendientes:
                 respuesta_json(self, {"ok": True, "revisadas": 0, "detalle": {}})

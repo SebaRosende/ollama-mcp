@@ -1,8 +1,11 @@
 """Tools locales del agente: validar y registrar trivias en la base.
 
 `registrar_trivia` es el único punto de escritura del agente. Aplica la skill
-trivia-quality por código (estructura, evidencia, duplicados), mezcla las
-opciones si pasa y guarda SIEMPRE, también las rechazadas con su motivo.
+trivia-quality por código (estructura, evidencia, duplicados y "mismo hecho"),
+mezcla las opciones si pasa y guarda SIEMPRE, también las rechazadas con su motivo.
+
+Los duplicados se buscan solo entre candidatas que trae el índice FTS5 de la
+base (las más parecidas por BM25), no contra todas las trivias: escala.
 """
 
 import hashlib
@@ -13,7 +16,7 @@ from langchain_core.tools import tool
 
 from agente import config
 from almacen import db
-from duplicados import UMBRAL_DEFECTO, buscar_duplicado, preguntas_de
+from duplicados import UMBRAL_DEFECTO, buscar_duplicado, buscar_mismo_hecho, respuesta_correcta
 from mezclar import mezclar_trivia
 from validar import validar_trivia
 from agente import revisor
@@ -34,27 +37,20 @@ def leer_articulo(archivo):
     return json.loads(ruta.read_text(encoding="utf-8"))
 
 
-def _familia_versiones(conn, trivia_id):
-    """Ids de la misma cadena de versiones para no detectar un autorrepetido."""
-    relaciones = {
-        registro["id"]: registro.get("version_de")
-        for registro in db.listar_trivias(conn)
-    }
-    familia = {trivia_id}
-    while True:
-        nuevas = {
-            id_
-            for id_, padre_id in relaciones.items()
-            if id_ in familia or padre_id in familia
-        }
-        nuevas.update(
-            padre_id
-            for id_, padre_id in relaciones.items()
-            if id_ in familia and padre_id
-        )
-        if nuevas <= familia:
-            return familia
-        familia.update(nuevas)
+CANDIDATAS = 10  # cuántas parecidas trae el índice FTS5 por búsqueda
+
+
+def candidatas_parecidas(conn, trivia, excluir=()):
+    """Trivias guardadas más parecidas a `trivia` (por pregunta y por el hecho completo)."""
+    pregunta = trivia.get("pregunta") or ""
+    hecho = " ".join(filter(None, [pregunta, respuesta_correcta(trivia), trivia.get("evidencia")]))
+    vistas, candidatas = set(), []
+    for texto, columna in ((pregunta, "pregunta"), (hecho, None)):
+        for fila in db.buscar_parecidas(conn, texto, CANDIDATAS, excluir=excluir, columna=columna):
+            if fila["id"] not in vistas:
+                vistas.add(fila["id"])
+                candidatas.append(fila)
+    return candidatas
 
 
 def _id_trivia(lote_id, archivo, pregunta):
@@ -62,12 +58,14 @@ def _id_trivia(lote_id, archivo, pregunta):
     return "agente-" + hashlib.sha1(clave.encode("utf-8")).hexdigest()[:12]
 
 
-def _motivo(veredicto, duplicado):
+def _motivo(veredicto, duplicado, hecho=None):
     motivos = list(veredicto["errores_estructura"])
     if not veredicto["evidencia"]:
         motivos.append("la evidencia no aparece textual en el artículo")
     if duplicado["duplicada"]:
         motivos.append(f"duplicada ({duplicado['similitud']:.0%}) de: {duplicado['contra']}")
+    elif hecho:
+        motivos.append(f"mismo hecho ({hecho['motivo']}) que: {hecho['contra']}")
     return "; ".join(motivos) or None
 
 
@@ -81,18 +79,22 @@ def evaluar_y_guardar(
         raise ValueError("La trivia tiene que ser un objeto JSON")
 
     veredicto = validar_trivia(trivia, articulo["texto"])
-    registros = db.listar_trivias(conn)
-    familia = _familia_versiones(conn, version_de) if version_de else set()
-    existentes = preguntas_de(r for r in registros if r["id"] not in familia)
+    familia = db.familia_versiones(conn, version_de) if version_de else set()
     pregunta = trivia.get("pregunta") or ""
+    candidatas = candidatas_parecidas(conn, trivia, excluir=familia) if pregunta else []
     duplicado = (
-        buscar_duplicado(pregunta, existentes, UMBRAL_DEFECTO) if pregunta
+        buscar_duplicado(pregunta, [c["pregunta"] for c in candidatas], UMBRAL_DEFECTO) if pregunta
         else {"duplicada": False, "similitud": 0.0, "contra": None}
     )
+    hecho = buscar_mismo_hecho(trivia, candidatas) if pregunta else None
     veredicto["duplicado"] = not duplicado["duplicada"]
     veredicto["similitud_max"] = duplicado["similitud"]
+    veredicto["hecho_nuevo"] = hecho is None
 
-    pasa = veredicto["estructura"] and veredicto["evidencia"] and veredicto["duplicado"]
+    pasa = (
+        veredicto["estructura"] and veredicto["evidencia"]
+        and veredicto["duplicado"] and veredicto["hecho_nuevo"]
+    )
     if pasa:
         trivia = mezclar_trivia(trivia)  # la posición la decide el código
     correctas = [i for i, o in enumerate(trivia.get("opciones") or [])
@@ -125,7 +127,7 @@ def evaluar_y_guardar(
         "veredicto_codigo": veredicto,
         # "pendiente" = pasó el código y espera revisor + decisión humana.
         "estado": "pendiente" if pasa else "rechazada",
-        "motivo_rechazo": None if pasa else _motivo(veredicto, duplicado),
+        "motivo_rechazo": None if pasa else _motivo(veredicto, duplicado, hecho),
         "dificultad_llm": trivia.get("dificultad"),
         "semilla": trivia.get("semilla") if pasa else None,
         "version_de": version_de,
@@ -200,4 +202,24 @@ def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None, version_de=None)
         finally:
             conn.close()
 
-    return [registrar_trivia, revisar_trivia]
+    @tool
+    def informar_tema_agotado(tema_id: int, motivo: str) -> str:
+        """Avisá que el artículo de un tema ya no tiene hechos nuevos para preguntar.
+
+        Usalo cuando el pedido lista lo ya preguntado de ese tema y el artículo
+        no tiene otro hecho distinto y verificable. El tema sale de la rotación.
+
+        Args:
+            tema_id: el id del tema asignado.
+            motivo: una frase breve (por ejemplo, "el artículo es corto y ya se usaron sus datos").
+        """
+        conn = db.conectar(ruta_db)
+        try:
+            if db.obtener_tema(conn, tema_id) is None:
+                return json.dumps({"error": f"no existe el tema {tema_id}"}, ensure_ascii=False)
+            db.marcar_tema_agotado(conn, tema_id, f"agente: {motivo}"[:300])
+        finally:
+            conn.close()
+        return json.dumps({"tema_id": tema_id, "estado": "agotado"}, ensure_ascii=False)
+
+    return [registrar_trivia, revisar_trivia, informar_tema_agotado]

@@ -2,13 +2,16 @@
 
     python -m agente.lotes --cantidad 50 [--tam 10] [--horas 5]
 
-Cada lote elige `tam` temas (balanceados por deporte, sin repetir los usados),
+Cada lote elige `tam` temas activos (balanceados por deporte; los menos usados primero),
 corre el agente y aprueba las pausas HITL **solo para guardar** las trivias:
 quedan `pendiente`/`a_revision`/`rechazada` y la decisión de publicar sigue
 siendo humana en la UI.
 
 Ante errores del proveedor (429/503/504, etc.) espera con retroceso exponencial
 y vuelve a intentar; el proceso no termina por un error de LLM.
+
+Al cerrar cada lote completo, los temas que no dieron ninguna trivia válida
+quedan `agotados` y salen de la rotación (db.cerrar_lote).
 
 Para cuando:
 - llega a `--cantidad` trivias guardadas en esta corrida;
@@ -75,9 +78,18 @@ def nuevo_lote_id():
 
 def trivias_de(lote_ids, ruta_db=None):
     conn = db.conectar(ruta_db)
-    filas = [t for t in db.listar_trivias(conn) if t["lote_id"] in lote_ids]
+    filas = db.listar_trivias(conn, lote_ids=lote_ids)
     conn.close()
     return filas
+
+
+def cerrar_lote(lote_id, ruta_db=None):
+    """Marca agotados los temas del lote que no dieron trivias válidas."""
+    conn = db.conectar(ruta_db)
+    try:
+        return db.cerrar_lote(conn, lote_id)
+    finally:
+        conn.close()
 
 
 def describir(trivia):
@@ -140,6 +152,7 @@ async def orquestar(
     reloj=time.monotonic,
     archivo_parar=ARCHIVO_PARAR,
     lote_id_fn=nuevo_lote_id,
+    cerrar_fn=cerrar_lote,
 ):
     """Corre lotes hasta la meta. Devuelve la lista de trivias guardadas."""
     inicio = reloj()
@@ -189,6 +202,7 @@ async def orquestar(
         log(f"=== {lote_id} · {tam} temas · semilla {semilla} · llevo {len(filas)}/{cantidad} ===")
 
         antes = len(filas)
+        completo = True
         try:
             await generar_fn(tam, semilla, ruta_db, lote_id)
         except SystemExit as error:
@@ -197,6 +211,7 @@ async def orquestar(
             log(f"{error}: paro.")
             break
         except Exception as error:
+            completo = False
             log(f"⚠ generación falló: {type(error).__name__}")
 
         vueltas = 0
@@ -206,6 +221,7 @@ async def orquestar(
             try:
                 pausas = await pausas_fn(lote_id, ruta_db)
             except Exception as error:
+                completo = False
                 log(f"⚠ no pude leer el estado del lote: {type(error).__name__}")
                 break
             if not pausas:
@@ -217,11 +233,23 @@ async def orquestar(
             except Exception as error:
                 fallos_reanudar += 1
                 if fallos_reanudar >= 5:
+                    completo = False
                     log(f"⚠ reanudar falló 5 veces seguidas ({type(error).__name__}); dejo el lote.")
                     break
                 espera = min(ESPERA_BASE * 2 ** (fallos_reanudar - 1), ESPERA_MAX)
                 await esperar(espera, f"reanudar falló ({type(error).__name__})")
         mostrar_nuevas()
+
+        if vueltas >= MAX_VUELTAS_REANUDAR or archivo_parar.exists():
+            completo = False
+        if completo:
+            try:
+                agotados = cerrar_fn(lote_id, ruta_db)
+            except Exception as error:
+                agotados = []
+                log(f"⚠ no pude cerrar el lote: {type(error).__name__}")
+            if agotados:
+                log(f"Temas agotados en este lote: {', '.join(agotados)}")
 
         filas = guardadas()
         nuevas = [t for t in filas if t["lote_id"] == lote_id]
