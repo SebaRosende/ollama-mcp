@@ -386,5 +386,5 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 ## Regla de agotado nueva (2026-12-20)
 - Decisiones del usuario: 1) aplicar b + a y reactivar; 2) revisar las 75 sin revisor más adelante (no ahora); 3) no sumar Gemini ni proveedor pago al revisor.
 - `db.cerrar_lote`: un tema se agota recién con **2 fallos seguidos** (`LOTES_PARA_AGOTAR`). No cuentan los lotes vacíos ni los temas que tuvieron un rechazo solo por "evidencia no textual" (neutros); un lote con trivia válida corta la racha. Lo que marca el agente con `informar_tema_agotado` no cambia.
-- `db.reevaluar_agotados`: aplicado a la base real (backup previo en el scratchpad): 78 reactivados, 1 sigue agotado (José María López), 15 siguen agotados por el agente. Temas: 383 activos, 16 agotados. 4 tests nuevos, 136 pasan.
+- `db.reevaluar_agotados`: aplicado a la base real (backup previo en el scratchpad): 78 reactivados, 1 sigue agotado (José María López), 15 siguen agotados por el agente. Temas: 382 activos, 16 agotados. 4 tests nuevos, 136 pasan.
 - Observado: en lotes cortados a mitad por cuota (2–4 trivias), los temas que el agente nunca llegó a intentar contaban como fallo; con la regla de 2 seguidos esto se atenúa pero no se elimina.
