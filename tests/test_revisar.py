@@ -86,3 +86,10 @@ def test_respeta_limite_y_margen(base):
     conn.close()
     conteo, _ = correr(base, [OK])
     assert sum(conteo.values()) == 0  # t2 es "reciente": la deja para agente.lotes
+
+
+def test_ids_vuelve_a_revisar_aunque_ya_tengan_veredicto(base):
+    correr(base, [OK, OK, OK])
+    conteo, _ = correr(base, [MAL], ids=["t1", "no-existe"])
+    assert conteo == {"a_revision": 0, "rechazada": 1}
+    assert estados(base) == {"t0": "a_revision", "t1": "rechazada", "t2": "a_revision"}

@@ -47,8 +47,11 @@ def revisar_trivia(trivia, articulo):
     return veredicto
 
 
-def revisar_trivia_con_metadatos(trivia, articulo):
-    """Revisa con fallback y devuelve veredicto, proveedor y modelo usados."""
+def revisar_trivia_con_metadatos(trivia, articulo, proveedores=None):
+    """Revisa con fallback y devuelve veredicto, proveedor y modelo usados.
+
+    `proveedores` limita a cuáles probar, en orden (por defecto el configurado y Groq).
+    """
     mensaje = PROMPT_REVISOR.format(
         articulo=articulo.get("texto", ""),
         pregunta=trivia.get("pregunta", ""),
@@ -57,7 +60,7 @@ def revisar_trivia_con_metadatos(trivia, articulo):
         evidencia=trivia.get("evidencia", ""),
         explicacion=trivia.get("explicacion", ""),
     )
-    proveedores = tuple(dict.fromkeys((config.PROVEEDOR_REV, "groq")))
+    proveedores = tuple(proveedores or dict.fromkeys((config.PROVEEDOR_REV, "groq")))
     ultimo_error = None
     fallas = []
     for proveedor in proveedores:

@@ -1,0 +1,410 @@
+[
+ {
+  "id": "agente-0140eef8f7b6",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica explícitamente que el atleta obtuvo la medalla de oro en los Juegos Olímpicos de la Juventud, coincidiendo con la opción marcada como correcta y no existen otras opciones correctas.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-02be379acee2",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia menciona explícitamente a Jacques-Yves Cousteau y Émile Gagnan como los inventores, coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-0a785bc8446c",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia menciona explícitamente a Jackson Haines como el fundador del patinaje artístico moderno, coincidiendo con la opción marcada como correcta y no hay ambigüedad ni otras opciones correctas.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-0f00b2c9e3ca",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que los equipos de críquet están formados por once jugadores, por lo que la opción \\\"Once jugadores\\\" es la correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-1bdf12facdf1",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que las dominadas son un ejercicio básico para desarrollar la espalda y los bíceps, por lo que la opción marcada como correcta está respaldada por el texto y solo hay una opción correcta en la lista.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-1cb8346511f6",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica claramente que la portería mide 2 m de alto por 3 m de ancho, coincidiendo con la opción marcada como correcta, y solo esa opción está señalada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-1eeb11cdd888",
+  "estado": "rechazada",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": false, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"El artículo menciona que Boca ganó la Copa Intercontinental en 2000 pero no indica contra qué equipo, por lo que la evidencia no sustenta que el rival fuera el Real Madrid.\"}",
+  "motivo_rechazo": "El artículo menciona que Boca ganó la Copa Intercontinental en 2000 pero no indica contra qué equipo, por lo que la evidencia no sustenta que el rival fuera el Real Madrid."
+ },
+ {
+  "id": "agente-20d6a71fa6e7",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que la petición de repetición de punto se llama \\\"let\\\", coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-21cc7786212b",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que Argentina participó desde la primera edición de los Juegos Paralímpicos de verano en Roma 1960, lo que coincide con la opción marcada como correcta; además solo esa opción está marcada como correcta, por lo que la respuesta está sustentada y es única.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-24c25a8d433c",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que el partido se juega en dos tiempos de veinte minutos, totalizando 40 minutos, lo que coincide con la opción marcada como correcta; además solo una opción está marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-2e8017c24068",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que el judo fue creado en 1882, coincidiendo con la opción marcada como correcta; no hay ambigüedad y solo una opción es correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-32d92876233c",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que la Copa Libertadores Femenina de 2012 fue ganada por Colo‑Colo y menciona que Banini formó parte de ese plantel; la opción marcada corresponde a ese equipo, por lo que la evidencia sustenta la respuesta y solo hay una opción correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-36c5757692b2",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que Scaloni nació en Pujato, coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-38bf4851f6f9",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que a partir de la quinta falta de equipo en cada tiempo se debe ejecutar un tiro libre sin barrera llamado doble penalti, lo que coincide con la opción marcada como correcta; además solo esa opción es correcta en el conjunto dado.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-44e15c05d3e9",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica claramente que la medida de la cancha oficial es 2,50 metros de ancho por 12 metros de largo, coincidiendo con la opción marcada como correcta, y ninguna otra opción corresponde a esa medida.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-46f3c0969837",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que el Campeonato de Fútbol Femenino se juega oficialmente desde 1991, por lo que la opción marcada (1991) está sustentada y solo hay una opción correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-52a12eb145b1",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que Luciano De Cecco juega de armador, que coincide con la opción marcada como correcta; no hay otra opción correcta en la lista.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-54db941dbbd9",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica claramente que el área es de 12 por 12 metros, coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-5a37b19011af",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica explícitamente que la WAKO fue reconocida por el Comité Olímpico Internacional como el organismo rector mundial del kickboxing, coincidiendo con la opción marcada como correcta y no hay otras opciones correctas.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-67f42af1e0df",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que la duración reglamentaria es de 90 minutos, coincidiendo con la opción marcada como correcta, y solo esa opción está señalada como correcta en la lista.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-6c508724cdf1",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia textual menciona explícitamente que la primera ronda se llama precompetición o semifinales, coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-74d952e09637",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica claramente que la selección argentina ganó su primer campeonato mundial en 1978, coincidiendo con la opción marcada como correcta; no hay ambigüedad y solo una opción está marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-7d727366a3e7",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que la distancia era de 300 m, coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-7e9845175857",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica claramente que la River Plate Rugby Union Championship, antecesora de la UAR, se fundó el 10 de abril de 1899, coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-7f309aac3999",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia menciona explícitamente a la Unesco como el organismo que declaró la Roda de capoeira Patrimonio Cultural Inmaterial de la Humanidad en 2014, coincidiendo con la opción marcada como correcta y no hay otras opciones correctas.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-7f857557cf11",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que el campeón del Mundial de la ISA más joven tuvo 18 años, coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-808f75949a2f",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que Emiliano Grillo disputa el PGA Tour, por lo que la opción marcada (PGA Tour) está respaldada por el texto y es la única opción correcta entre las propuestas.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-80f18f2c5a0a",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica explícitamente que la superficie predominante es lenta, de polvo de ladrillo, que coincide con la opción marcada como correcta; además solo una opción está señalada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-87509d2f0b10",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que el ranking individual más alto de Schwartzman es el puesto N.º 8, que coincide con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-8bedf77808f7",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica explícitamente que Belén Casetta está especializada en los 3000 metros con obstáculos, que coincide con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-8e6a6f32f8bb",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia textual indica que un juego reglamentario consta de siete entradas, lo cual coincide con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-97e2eb40785c",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que el uso activo de las piernas está prohibido en la lucha grecorromana, por lo que la opción \\\"Las piernas\\\" es la correcta y no hay ambigüedad en las demás opciones.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-aa0a1bced2c4",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que Noemí Simonetto obtuvo una medalla de plata en salto en largo, coincidiendo con la opción marcada como correcta; no hay otra opción respaldada por el texto, por lo que la respuesta está sustentada y es única.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-ae5a9eb5576b",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que el nombre se adoptó en 2002, antes de la final del Campeonato Mundial de ese año, lo que coincide con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-b574a5ee69ae",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia describe el truco básico que consiste en saltar con la tabla sin tomarla con las manos, lo que corresponde al Ollie, que es la opción marcada como correcta; además solo una opción está marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-b97b40516a14",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia textual indica que la sanción es un tiro libre indirecto, coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-bcf1d4caad58",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica explícitamente que el término oficial es Breaking, coincidiendo con la opción marcada como correcta y no hay otras opciones correctas.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-bf594c84264d",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica claramente que la altura reglamentaria de la red en su parte central es 0,914 m, coincidiendo con la opción marcada como correcta; además solo una opción está señalada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-c1731062a846",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que el aikidō fue desarrollado por Morihei Ueshiba, que corresponde a la opción marcada como correcta, y solo esa opción está señalada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-c9d57e452a19",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que la selección nacional venció a EE.UU., coincidiendo con la opción marcada como correcta; no hay ambigüedad y solo una opción es correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-d17de47707cd",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica claramente que las medidas reglamentarias son 24 metros de largo y 4 metros de ancho, lo cual coincide con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-d5704f2b06e2",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica claramente que Juan Manuel Fangio es el mayor ganador del Gran Premio de Argentina con cuatro triunfos, por lo que la opción marcada como correcta coincide con el texto y no hay ambigüedad.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-d8e933debff1",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que el arco mide 7,32 m de ancho y 2,44 m de alto, lo cual coincide exactamente con la opción 0 marcada como correcta; ninguna de las demás opciones coincide, por lo que la respuesta está sustentada y es única.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-d9cd1f5278f3",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia textual menciona explícitamente que el club se consagró campeón del mundo en 1968 al derrotar al Manchester United, lo que coincide con la opción marcada como correcta y no hay otra opción verdadera.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-e23d4442d787",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia muestra que la selección masculina mayor de waterpolo de Argentina obtuvo medalla de oro en los Juegos Panamericanos de 1951, coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-e3f6eb220378",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica claramente que la selección masculina de sóftbol de Argentina conquistó el título mundial a nivel absoluto en 2019, coincidiendo con la opción marcada como correcta; por tanto la respuesta está sustentada y solo hay una opción correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-e67c60d658e6",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que la primera federación mundial, la World Pole Dance Federation, nació en Ámsterdam (Países Bajos) en 2003, coincidiendo con la opción marcada como correcta; además solo una opción está marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-eadeeb2e0dcb",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que el tiempo reglamentario es de cuatro cuartos de quince minutos, coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-f3698df4c28f",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia indica que la AFA se fundó en 1893, coincidiendo con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-f657f16723ec",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia menciona explícitamente que la International Game Fish Association (IGFA) o la Asociación Internacional de Pesca Deportiva es la autoridad mundial que regula la pesca con caña y los récords, lo que coincide con la opción marcada como correcta.\"}",
+  "motivo_rechazo": null
+ },
+ {
+  "id": "agente-fa33256d90f5",
+  "estado": "a_revision",
+  "proveedor_rev": "groq",
+  "modelo_rev": "openai/gpt-oss-120b",
+  "veredicto_revisor": "{\"sustenta_respuesta\": true, \"unica_correcta\": true, \"ambiguedad\": null, \"dificultad_sugerida\": \"facil\", \"motivo\": \"La evidencia coincide textualmente con la opción marcada, indicando que las dos modalidades son arrancada y dos tiempos o envión; además solo una opción está marcada como correcta.\"}",
+  "motivo_rechazo": null
+ }
+]

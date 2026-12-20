@@ -206,3 +206,45 @@ def test_regeneracion_separa_estado_del_trabajo_y_estado_de_la_trivia(monkeypatc
     assert revisar_trivias.GENERACIONES[job_id]["trivia_id"] == "version-1"
     assert revisar_trivias.GENERACIONES[job_id]["advertencia"] == "RateLimitError"
     assert revisar_trivias.GENERACION_ACTIVA["job_id"] is None
+
+
+def test_api_revisar_le_pasa_al_revisor_el_articulo_completo(tmp_path, monkeypatch):
+    import json
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    from agente import revisor, tools
+
+    monkeypatch.setattr(db, "RUTA_DB", tmp_path / "t.db")
+    monkeypatch.setattr(db, "RUTA_JSONL", tmp_path / "t.jsonl")
+    conn = db.conectar()
+    base = {"origen": "agente", "estado": "pendiente", "opciones": [{"texto": "a", "correcta": True}]}
+    db.guardar_trivia(conn, dict(base, id="con", pregunta="¿1?", archivo="Messi__rev1.json", evidencia="ev"))
+    db.guardar_trivia(conn, dict(base, id="sin", pregunta="¿2?", evidencia="ev"))
+    conn.close()
+    def leer(archivo):
+        if not archivo:
+            raise ValueError("sin archivo")
+        return {"texto": "ARTÍCULO COMPLETO"}
+
+    monkeypatch.setattr(tools, "leer_articulo", leer)
+    vistos = []
+
+    def falso(trivia, articulo, proveedores=None):
+        vistos.append(articulo["texto"])
+        return ({"sustenta_respuesta": True, "unica_correcta": True,
+                 "dificultad_sugerida": "media", "motivo": "ok"}, "openrouter", "m")
+
+    monkeypatch.setattr(revisor, "revisar_trivia_con_metadatos", falso)
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), revisar_trivias.Handler)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    try:
+        pedido = urllib.request.Request(f"http://127.0.0.1:{servidor.server_port}/api/revisar",
+                                        data=b"{}", method="POST")
+        respuesta = json.loads(urllib.request.urlopen(pedido).read())
+    finally:
+        servidor.shutdown()
+    assert vistos == ["ARTÍCULO COMPLETO"]
+    assert respuesta["revisadas"] == 1 and respuesta["detalle"]["sin_articulo"] == 1

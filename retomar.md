@@ -394,3 +394,11 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - Nuevo `python -m agente.revisar [--limite N] [--horas H] [--seguir] [--margen 15]`: revisa las `pendiente` del agente (más viejas primero) con el artículo local (`archivo`). Si se agota la cuota de todos los proveedores **espera y sigue** (1 h si el límite es diario; si no, 1→30 min). Si falla una trivia puntual la saltea tras 2 intentos. No toca trivias de menos de 15 min (para no chocar con `agente.lotes`). Exporta el jsonl cada 10. Se para con `datos/PARAR_REVISION`, Ctrl+C, `--limite` o `--horas`. Log en `datos/logs/revisar-*.log`.
 - 5 tests nuevos (141 pasan). Probado en real con `--limite 2`: 2 revisadas (a_revision), quedan 296 pendientes.
 - Bug visto en la UI (`/api/revisar` en `scripts/revisar_trivias.py`): busca el artículo con `fuente_titulo`/`fuente_revid`, campos que las trivias del agente no tienen → le pasa al revisor solo la evidencia en lugar del artículo. Sin corregir; consultar al usuario.
+
+## Botón de la UI arreglado y re-revisión de las revisadas por la UI (2026-12-20)
+- Usuario: "1-ok arreglalo. 2-ok, pero no usar Groq aún".
+- `/api/revisar` ahora lee el artículo con `agente.tools.leer_articulo(archivo)`; si la trivia no tiene artículo la saltea (`detalle.sin_articulo`). Test de punta a punta con servidor HTTP real.
+- `revisor.revisar_trivia_con_metadatos(..., proveedores=None)`; `agente.revisar` suma `--sin-groq` (solo OpenRouter) e `--ids archivo.json` (vuelve a revisar aunque tengan veredicto; la etiqueta humana no se toca). 143 tests pasan.
+- Identificadas por historial de git de `trivias.jsonl` (estaban `pendiente` sin revisor en algún export y hoy tienen veredicto): **51 trivias**, todas Groq, de los lotes del 19/12 01:06–05:19; 50 con etiqueta humana (47 publicar, 3 no). Lista: `datos/rerevisar_ui_ids.json`; veredictos viejos: `datos/rerevisar_ui_veredictos_previos.json`.
+- Probado con 1: OpenRouter sin cupo diario hasta 21:00 (Argentina); el script esperó. Falta correr: `python -m agente.revisar --ids datos/rerevisar_ui_ids.json --sin-groq`.
+- Para el informe: al comparar revisor vs humano, estas 51 tenían un veredicto hecho solo con la evidencia.

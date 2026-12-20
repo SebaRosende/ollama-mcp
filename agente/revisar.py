@@ -1,6 +1,7 @@
 """Revisa con el LLM las trivias `pendiente` sin tener que apretar el botón de la UI.
 
-    python -m agente.revisar [--limite 200] [--horas 12] [--seguir]
+    python -m agente.revisar [--limite 200] [--horas 12] [--seguir] [--sin-groq]
+    python -m agente.revisar --ids lista.json [--sin-groq]   # volver a revisar esas trivias
 
 Toma las trivias `pendiente` del agente (las más viejas primero), lee su copia
 local del artículo (`archivo`) y les pasa el revisor (OpenRouter con fallback,
@@ -9,6 +10,10 @@ con motivo si no. La decisión de publicar sigue siendo humana en la UI.
 
 Cuando se acaba la cuota de todos los proveedores **no termina**: espera y
 vuelve a probar (1 h si el límite es diario, si no retroceso de 1 a 30 min).
+
+Con `--ids` (un JSON con una lista de ids) vuelve a revisar esas trivias aunque
+ya tengan veredicto; la etiqueta humana no se toca (va en otra tabla).
+`--sin-groq` usa solo OpenRouter.
 
 No toca trivias creadas hace menos de `--margen` minutos (por defecto 15), para
 no revisar dos veces lo que `agente.lotes` está revisando en ese momento.
@@ -24,8 +29,10 @@ El log queda en `datos/logs/revisar-AAAAMMDD-HHMMSS.log`. Nunca se imprimen clav
 """
 
 import argparse
+import json
 import sys
 import time
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 from agente import config
@@ -64,10 +71,13 @@ def pendientes(conn, margen_min, excluir=()):
     return [f["id"] for f in filas if f["id"] not in excluir]
 
 
-def revisar_una(conn, trivia_id, revisar_fn, leer_fn):
-    """Revisa y guarda una trivia. Devuelve el estado nuevo, o None si ya no estaba pendiente."""
+def revisar_una(conn, trivia_id, revisar_fn, leer_fn, forzar=False):
+    """Revisa y guarda una trivia. Devuelve el estado nuevo, o None si no correspondía.
+
+    Sin `forzar` solo revisa las `pendiente`; con `forzar`, cualquiera con artículo.
+    """
     trivia = db.obtener_trivia(conn, trivia_id)
-    if not trivia or trivia["estado"] != "pendiente":
+    if not trivia or not trivia.get("archivo") or (trivia["estado"] != "pendiente" and not forzar):
         return None
     veredicto, proveedor, modelo = revisar_fn(trivia, leer_fn(trivia["archivo"]))
     db.guardar_veredicto_revisor(conn, trivia_id, veredicto, modelo, proveedor)
@@ -75,15 +85,22 @@ def revisar_una(conn, trivia_id, revisar_fn, leer_fn):
 
 
 def correr(limite=None, horas=None, seguir=False, margen=15, ruta_db=None,
-           revisar_fn=None, leer_fn=None, dormir=time.sleep, log=print, reloj=time.monotonic):
-    """Bucle principal. Devuelve el conteo por estado de esta corrida."""
+           revisar_fn=None, leer_fn=None, dormir=time.sleep, log=print, reloj=time.monotonic,
+           ids=None, proveedores=None):
+    """Bucle principal. Devuelve el conteo por estado de esta corrida.
+
+    Con `ids` revisa esa lista (aunque ya tengan veredicto) en vez de las pendientes.
+    """
     if revisar_fn is None:
-        from agente.revisor import revisar_trivia_con_metadatos as revisar_fn
+        from agente.revisor import revisar_trivia_con_metadatos
+
+        def revisar_fn(trivia, articulo):
+            return revisar_trivia_con_metadatos(trivia, articulo, proveedores)
     if leer_fn is None:
         from agente.tools import leer_articulo as leer_fn
     inicio = reloj()
     conteo = {"a_revision": 0, "rechazada": 0}
-    intentos, saltear = {}, set()
+    intentos, saltear, hechas_ids = {}, set(), set()
     fallos_cuota = 0
     sin_exportar = 0
     conn = db.conectar(ruta_db)
@@ -113,11 +130,14 @@ def correr(limite=None, horas=None, seguir=False, margen=15, ruta_db=None,
 
     try:
         while not (motivo := motivo_para_parar()):
-            cola = pendientes(conn, margen, excluir=saltear)
+            if ids is not None:
+                cola = [i for i in ids if i not in saltear and i not in hechas_ids]
+            else:
+                cola = pendientes(conn, margen, excluir=saltear)
             if not cola:
                 exportar()
                 if not seguir:
-                    motivo = "no quedan pendientes"
+                    motivo = "no quedan pendientes" if ids is None else "terminé la lista"
                     break
                 log(f"Sin pendientes; vuelvo a mirar en {ESPERA_SIN_PENDIENTES // 60} min.")
                 esperar(ESPERA_SIN_PENDIENTES)
@@ -127,7 +147,7 @@ def correr(limite=None, horas=None, seguir=False, margen=15, ruta_db=None,
                 if (motivo := motivo_para_parar()):
                     break
                 try:
-                    estado = revisar_una(conn, trivia_id, revisar_fn, leer_fn)
+                    estado = revisar_una(conn, trivia_id, revisar_fn, leer_fn, forzar=ids is not None)
                 except Exception as error:
                     if es_cuota(error):
                         exportar()
@@ -145,6 +165,7 @@ def correr(limite=None, horas=None, seguir=False, margen=15, ruta_db=None,
                         log(f"  la salteo en esta corrida (queda pendiente).")
                     continue
                 fallos_cuota = 0
+                hechas_ids.add(trivia_id)
                 if estado is None:
                     continue
                 conteo[estado] = conteo.get(estado, 0) + 1
@@ -176,10 +197,16 @@ def main(argv=None):
     parser.add_argument("--seguir", action="store_true", help="no terminar si no hay pendientes")
     parser.add_argument("--margen", type=int, default=15,
                         help="minutos de antigüedad mínima (evita chocar con agente.lotes)")
+    parser.add_argument("--ids", help="JSON con la lista de ids a volver a revisar")
+    parser.add_argument("--sin-groq", action="store_true", help="usar solo OpenRouter")
     args = parser.parse_args(argv)
+    ids = json.loads(Path(args.ids).read_text(encoding="utf-8")) if args.ids else None
+    proveedores = ("openrouter",) if args.sin_groq else None
     log = Registro(CARPETA_LOGS / datetime.now().strftime("revisar-%Y%m%d-%H%M%S.log"))
     try:
-        correr(args.limite, args.horas, args.seguir, args.margen, log=log)
+        log(f"Proveedores: {', '.join(proveedores) if proveedores else 'por defecto (OpenRouter → Groq)'}"
+            + (f"; lista de {len(ids)} ids" if ids is not None else ""))
+        correr(args.limite, args.horas, args.seguir, args.margen, log=log, ids=ids, proveedores=proveedores)
     finally:
         log.cerrar()
 

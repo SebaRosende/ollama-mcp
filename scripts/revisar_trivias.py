@@ -302,17 +302,16 @@ class Handler(BaseHTTPRequestHandler):
             if not pendientes:
                 respuesta_json(self, {"ok": True, "revisadas": 0, "detalle": {}})
                 return
-            art_dir = ROOT / "datos" / "articulos"
+            from agente.tools import leer_articulo
             conteo = {"aprobada": 0, "rechazada": 0, "a_revision": 0}
-            mapa_estado = {"aprobar": "aprobada", "aprobada": "aprobada", "rechazar": "rechazada", "rechazada": "rechazada"}
             for t in pendientes:
-                titulo = (t.get("fuente_titulo") or "").replace(" ", "_")
-                revid = t.get("fuente_revid")
-                art_path = art_dir / f"{titulo}__rev{revid}.json" if titulo and revid else None
-                if art_path and art_path.exists():
-                    articulo = json.loads(art_path.read_text(encoding="utf-8"))
-                else:
-                    articulo = {"texto": t.get("evidencia", "")}
+                # El revisor necesita el artículo completo (la copia local del MCP):
+                # sin él no puede saber si la evidencia sustenta la respuesta.
+                try:
+                    articulo = leer_articulo(t.get("archivo") or "")
+                except ValueError:
+                    conteo["sin_articulo"] = conteo.get("sin_articulo", 0) + 1
+                    continue
                 try:
                     veredicto, proveedor_rev, modelo_rev = revisar_trivia_con_metadatos(t, articulo)
                     pasa = veredicto.get("sustenta_respuesta") and veredicto.get("unica_correcta")
@@ -323,7 +322,7 @@ class Handler(BaseHTTPRequestHandler):
                         conn.close()
                     conteo[nuevo] = conteo.get(nuevo, 0) + 1
                 except Exception as exc:
-                    hechas = sum(conteo.values())
+                    hechas = sum(v for k, v in conteo.items() if k != "sin_articulo")
                     if hechas:
                         with LOCK:
                             conn = db.conectar()
@@ -343,7 +342,8 @@ class Handler(BaseHTTPRequestHandler):
                 conn = db.conectar()
                 db.exportar_jsonl(conn)
                 conn.close()
-            respuesta_json(self, {"ok": True, "revisadas": len(pendientes), "detalle": conteo})
+            revisadas = sum(v for k, v in conteo.items() if k != "sin_articulo")
+            respuesta_json(self, {"ok": True, "revisadas": revisadas, "detalle": conteo})
             return
         prefijo_trivia = "/api/trivias/"
         if self.path.startswith(prefijo_trivia) and self.path.endswith("/regenerar"):
