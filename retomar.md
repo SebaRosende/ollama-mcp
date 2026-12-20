@@ -388,3 +388,9 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 - `db.cerrar_lote`: un tema se agota recién con **2 fallos seguidos** (`LOTES_PARA_AGOTAR`). No cuentan los lotes vacíos ni los temas que tuvieron un rechazo solo por "evidencia no textual" (neutros); un lote con trivia válida corta la racha. Lo que marca el agente con `informar_tema_agotado` no cambia.
 - `db.reevaluar_agotados`: aplicado a la base real (backup previo en el scratchpad): 78 reactivados, 1 sigue agotado (José María López), 15 siguen agotados por el agente. Temas: 382 activos, 16 agotados. 4 tests nuevos, 136 pasan.
 - Observado: en lotes cortados a mitad por cuota (2–4 trivias), los temas que el agente nunca llegó a intentar contaban como fallo; con la regla de 2 seguidos esto se atenúa pero no se elimina.
+
+## Script de revisión automática (2026-12-20)
+- Pedido del usuario: revisar sin tener que apretar el botón de la UI cada vez que se corta.
+- Nuevo `python -m agente.revisar [--limite N] [--horas H] [--seguir] [--margen 15]`: revisa las `pendiente` del agente (más viejas primero) con el artículo local (`archivo`). Si se agota la cuota de todos los proveedores **espera y sigue** (1 h si el límite es diario; si no, 1→30 min). Si falla una trivia puntual la saltea tras 2 intentos. No toca trivias de menos de 15 min (para no chocar con `agente.lotes`). Exporta el jsonl cada 10. Se para con `datos/PARAR_REVISION`, Ctrl+C, `--limite` o `--horas`. Log en `datos/logs/revisar-*.log`.
+- 5 tests nuevos (141 pasan). Probado en real con `--limite 2`: 2 revisadas (a_revision), quedan 296 pendientes.
+- Bug visto en la UI (`/api/revisar` en `scripts/revisar_trivias.py`): busca el artículo con `fuente_titulo`/`fuente_revid`, campos que las trivias del agente no tienen → le pasa al revisor solo la evidencia en lugar del artículo. Sin corregir; consultar al usuario.
