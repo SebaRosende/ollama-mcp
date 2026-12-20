@@ -375,3 +375,10 @@ Implementar el fallback automático a Groq para la Fase 3, probar un lote de 5 y
 3. Etiquetar en la UI las 255 pendientes (incluye los 8 pares duplicados viejos que detectó la regla).
 4. Pendientes abiertos: ¿Gemini como 3er proveedor del revisor?; `/api/trivias` a SQL (con el front); pendientes del front (catálogo de deportes, deporte del baseline, `tipo_pregunta`, "Ver fuente"); SPEC T0, T1, T2, T3, T5, T6 (preregistro antes del 21) y T7 (informe con "Escalabilidad y próximos pasos").
 5. Push: los commits desde `cc4bd34` no están subidos; solo con autorización.
+
+## Corrida del 2026-12-20
+- `agente.lotes` (meta 200): 22 lotes con trivias entre 14:08 y 16:58 UTC, **191 trivias nuevas** (115 `a_revision`, 43 `pendiente`, 33 `rechazada`). El log marcó 179/200 al final.
+- Después se cortó por cuota: el revisor (OpenRouter → Groq) se agotó primero (los últimos 3 lotes quedaron sin revisar: 75 trivias sin `proveedor_rev`) y luego también la generación (`RuntimeError`). 6 lotes seguidos vacíos; el script espera 1800 s entre intentos.
+- Rechazos: 19/33 por "evidencia no textual"; la regla de mismo hecho y el dedup textual siguen atajando repeticiones.
+- **Temas agotados: 94** (304 activos). De esos, 18 con 0 trivias válidas, 70 con 1–2, 6 con 3+. Confirma que la regla de agotado es muy agresiva → decidir opciones a/b/c.
+- Totales en la base: 298 pendiente, 221 a_revision, 77 aprobada, 86 rechazada.
