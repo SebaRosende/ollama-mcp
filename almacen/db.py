@@ -520,28 +520,98 @@ def registrar_temas_lote(conn, lote_id, tema_ids):
         )
 
 
-def cerrar_lote(conn, lote_id):
-    """Marca agotados los temas del lote que no dieron ninguna trivia válida.
+MOTIVO_EVIDENCIA = "la evidencia no aparece textual"
+MOTIVO_AGOTADO_LOTE = "lotes seguidos sin trivias nuevas"
+LOTES_PARA_AGOTAR = 2
 
-    Solo si el lote guardó al menos una trivia: un lote vacío suele ser una
-    falla del proveedor, no un artículo agotado. Devuelve los temas marcados.
+
+def _resultado_tema_en_lote(conn, lote_id, tema_id):
+    """'ok', 'fallo' o 'neutro' (no cuenta) para un tema en un lote.
+
+    Neutro si el lote no guardó nada (falla del proveedor) o si el tema tuvo
+    algún rechazo solo por evidencia no textual (error del modelo, no falta de
+    hechos). Fallo si no dio ninguna trivia válida en un lote que sí guardó.
     """
-    total = conn.execute("SELECT count(*) FROM trivias WHERE lote_id = ?", (lote_id,)).fetchone()[0]
-    if not total:
-        return []
+    if not conn.execute("SELECT 1 FROM trivias WHERE lote_id = ? LIMIT 1", (lote_id,)).fetchone():
+        return "neutro"
+    filas = conn.execute(
+        "SELECT estado, motivo_rechazo FROM trivias WHERE lote_id = ? AND tema_id = ?",
+        (lote_id, tema_id)).fetchall()
+    if any(f["estado"] != "rechazada" for f in filas):
+        return "ok"
+    for f in filas:
+        motivo = f["motivo_rechazo"] or ""
+        if MOTIVO_EVIDENCIA in motivo and "duplicada" not in motivo and "mismo hecho" not in motivo:
+            return "neutro"
+    return "fallo"
+
+
+def _debe_agotarse(conn, tema_id, hasta_lote=None):
+    """True si las últimas LOTES_PARA_AGOTAR participaciones que cuentan fueron fallos.
+
+    Los lotes neutros se saltean; un lote 'ok' corta la racha.
+    """
+    consulta = "SELECT lote_id FROM lote_temas WHERE tema_id = ?"
+    params = [tema_id]
+    if hasta_lote is not None:
+        consulta += " AND lote_id <= ?"
+        params.append(hasta_lote)
+    lotes = [f["lote_id"] for f in conn.execute(consulta + " ORDER BY lote_id DESC", params)]
+    racha = 0
+    for lote in lotes:
+        resultado = _resultado_tema_en_lote(conn, lote, tema_id)
+        if resultado == "ok":
+            return False
+        if resultado == "fallo":
+            racha += 1
+            if racha >= LOTES_PARA_AGOTAR:
+                return True
+    return False
+
+
+def cerrar_lote(conn, lote_id):
+    """Marca agotados los temas del lote que llevan LOTES_PARA_AGOTAR fallos seguidos.
+
+    Un lote vacío no cuenta (suele ser falla del proveedor), ni un tema cuyo
+    rechazo fue solo por evidencia no textual. Devuelve los temas marcados.
+    """
     filas = conn.execute("""
         SELECT temas.id, temas.tema
         FROM lote_temas lt JOIN temas ON temas.id = lt.tema_id
         WHERE lt.lote_id = ? AND temas.estado = 'activo'
-          AND NOT EXISTS (
-              SELECT 1 FROM trivias t
-              WHERE t.lote_id = lt.lote_id AND t.tema_id = lt.tema_id AND t.estado <> 'rechazada')
         ORDER BY temas.id""", (lote_id,)).fetchall()
     marcados = []
     for fila in filas:
-        if marcar_tema_agotado(conn, fila["id"], f"el lote {lote_id} no logró trivias nuevas"):
+        if _resultado_tema_en_lote(conn, lote_id, fila["id"]) != "fallo":
+            continue
+        if not _debe_agotarse(conn, fila["id"], hasta_lote=lote_id):
+            continue
+        motivo = f"{LOTES_PARA_AGOTAR} {MOTIVO_AGOTADO_LOTE} (último: {lote_id})"
+        if marcar_tema_agotado(conn, fila["id"], motivo):
             marcados.append(fila["tema"])
     return marcados
+
+
+def reevaluar_agotados(conn):
+    """Vuelve a mirar los temas agotados por lotes con la regla actual.
+
+    Reactiva los que ya no cumplen la regla; no toca los que marcó el agente
+    (informar_tema_agotado). Devuelve (reactivados, siguen_agotados).
+    """
+    filas = conn.execute("""
+        SELECT id, tema FROM temas
+        WHERE estado = 'agotado' AND coalesce(motivo_agotado, '') NOT LIKE 'agente:%'
+        ORDER BY id""").fetchall()
+    reactivados, siguen = [], []
+    for fila in filas:
+        if _debe_agotarse(conn, fila["id"]):
+            siguen.append(fila["tema"])
+            continue
+        with conn:
+            conn.execute(
+                "UPDATE temas SET estado = 'activo', motivo_agotado = NULL WHERE id = ?", (fila["id"],))
+        reactivados.append(fila["tema"])
+    return reactivados, siguen
 
 
 def hechos_de_tema(conn, tema_id, limite=20):

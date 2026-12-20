@@ -253,14 +253,52 @@ def importar(conn, tmp_path, *temas):
     return {t["tema"]: t["id"] for t in db.listar_temas(conn)}
 
 
-def test_cerrar_lote_agota_temas_sin_trivias_validas(conn, tmp_path):
+def test_cerrar_lote_agota_recien_al_segundo_fallo_seguido(conn, tmp_path):
     ids = importar(conn, tmp_path, "A", "B", "C")
     db.registrar_temas_lote(conn, "L1", ids.values())
     db.guardar_trivia(conn, trivia("a1", tema_id=ids["A"], lote_id="L1"))
-    db.guardar_trivia(conn, trivia("b1", tema_id=ids["B"], lote_id="L1", estado="rechazada"))
-    assert db.cerrar_lote(conn, "L1") == ["B", "C"]
+    db.guardar_trivia(conn, trivia("b1", tema_id=ids["B"], lote_id="L1", estado="rechazada",
+                                   motivo_rechazo="duplicada (95%) de: ¿x?"))
+    assert db.cerrar_lote(conn, "L1") == []  # primer fallo: todavía no
+    db.registrar_temas_lote(conn, "L2", ids.values())
+    db.guardar_trivia(conn, trivia("a2", tema_id=ids["A"], lote_id="L2"))
+    assert db.cerrar_lote(conn, "L2") == ["B", "C"]
     assert [t["tema"] for t in db.temas_disponibles(conn)] == ["A"]
-    assert db.temas_disponibles(conn)[0]["n_trivias"] == 1
+    assert db.temas_disponibles(conn)[0]["n_trivias"] == 2
+
+
+def test_rechazo_por_evidencia_no_cuenta_como_fallo(conn, tmp_path):
+    ids = importar(conn, tmp_path, "A", "B")
+    for lote in ("L1", "L2"):
+        db.registrar_temas_lote(conn, lote, ids.values())
+        db.guardar_trivia(conn, trivia(f"b-{lote}", tema_id=ids["B"], lote_id=lote, estado="rechazada",
+                                       motivo_rechazo="la evidencia no aparece textual en el artículo"))
+    assert db.cerrar_lote(conn, "L1") == []
+    assert db.cerrar_lote(conn, "L2") == ["A"]
+
+
+def test_un_lote_ok_corta_la_racha(conn, tmp_path):
+    ids = importar(conn, tmp_path, "A", "Z")
+    for lote, ok in (("L1", False), ("L2", True), ("L3", False)):
+        db.registrar_temas_lote(conn, lote, ids.values())
+        db.guardar_trivia(conn, trivia(f"z-{lote}", tema_id=ids["Z"], lote_id=lote))
+        if ok:
+            db.guardar_trivia(conn, trivia(f"a-{lote}", tema_id=ids["A"], lote_id=lote))
+        db.cerrar_lote(conn, lote)
+    assert {t["tema"] for t in db.temas_disponibles(conn)} == {"A", "Z"}
+
+
+def test_reevaluar_agotados_reactiva_y_respeta_al_agente(conn, tmp_path):
+    ids = importar(conn, tmp_path, "A", "B", "C", "Z")
+    for lote in ("L1", "L2"):
+        db.registrar_temas_lote(conn, lote, [ids["B"], ids["Z"]])
+        db.guardar_trivia(conn, trivia(f"z-{lote}", tema_id=ids["Z"], lote_id=lote))
+    db.registrar_temas_lote(conn, "L1", [ids["A"]])
+    db.marcar_tema_agotado(conn, ids["A"], "el lote L1 no logró trivias nuevas")  # regla vieja
+    db.marcar_tema_agotado(conn, ids["B"], "el lote L2 no logró trivias nuevas")
+    db.marcar_tema_agotado(conn, ids["C"], "agente: artículo corto")
+    assert db.reevaluar_agotados(conn) == (["A"], ["B"])
+    assert {t["tema"] for t in db.temas_disponibles(conn)} == {"A", "Z"}
 
 
 def test_cerrar_lote_vacio_no_agota_nada(conn, tmp_path):
