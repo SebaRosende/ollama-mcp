@@ -3,6 +3,12 @@
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
 ## Estado al 2026-12-22
+- **T6 (Clasificador "¿publicable?") — revisión y ajustes sin ejecutar el modelo:**
+  - `docs/preregistro.md` (T6.1) ya commiteado en `c223ac0`.
+  - `clasificador/features.py` y `tests/test_features.py`: rasgos de longitud correcta vs distractores, `tipo_respuesta`, opción `incluir_revisor` y exclusión explícita de `estado` y `origen`.
+  - `clasificador/entrenar.py`: corregida la agregación en `evaluar_variante` para promediar las predicciones *out-of-fold* por trivia única antes del bootstrap (evita inflar `n` × `repeticiones`), se informa `revisor_con_veredicto`, se limpiaron imports sin usar (`ColumnTransformer`, `Pipeline`) y comentario borrador, y se aclaró en el reporte la codificación `No publicar = 1`.
+  - Agregado `tests/test_entrenar.py` con base sintética pequeña (usa `pytest.importorskip` para `numpy`/`sklearn`).
+  - Pendiente: instalar/fijar `scikit-learn` y `numpy` en `requirements.txt` si se decide correr T6, definir si `revisor_llm` se evalúa solo sobre `revisor_presente == 1`, y ejecutar el entrenamiento real cuando el usuario lo autorice.
 - **T5 (Evaluación del brazo agente) completada:**
   - `evaluacion/evaluar.py`: soporta `python -m evaluacion.evaluar`, suma tasa y motivos de rechazo (código vs revisor IA), publicables humanos con IC Wilson, matriz de confusión revisor–humano y κ de Cohen, y genera `reportes/tabla_filtros.md` y `reportes/resumen_agente.md`.
   - Verificado con `pytest -q`: **156 passed** (incluyendo tests de κ y reportes sobre base de juguete) y corrida real `python -m evaluacion.evaluar`.
