@@ -2,6 +2,13 @@
 
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
+## Estado al 2026-12-22
+- Se completó una corrida de lotes (`agente/lotes.py`) que alcanzó `102/100` trivias (`75 a_revision`, `7 pendiente`, `20 rechazada`).
+- Verificación de duplicados sobre las `892` trivias en `datos/trivias.db` (`770` no rechazadas): `0` preguntas exactas repetidas entre no rechazadas y `1` solo par con similitud `>= 0.90` (`0.9041`, país vs. año). Se detectaron y acomodaron en `etiquetas` 2 pares repetidos de hecho (LNB creadores y Ferro campeón 1985) y 1 pregunta obvia de Generación Dorada (`agente-26639b0f042a`).
+- El usuario completó toda la cola `a_revision` (`0` pendientes de etiquetar en esa vista).
+- Contadores en `datos/trivias.db`: `892` trivias (`378 a_revision`, `77 aprobada`, `315 pendiente`, `122 rechazada`); **466 etiquetas humanas** en `principal` (`421` Publicar / `45` No publicar: `24 poco_interesante`, `8 redaccion`, `6 otro`, `6 fuera_de_alcance`, `1 obvia`).
+- Pendiente: pasar las `315` trivias `pendiente` por el revisor IA (`python -m agente.revisar --margen 0`), evaluar si hace falta llegar a `80` "No publicar" (faltan `35`), entrenar el clasificador ML + ronda de consistencia (40 al azar), `docs/informe.md` y `README.md`.
+
 ## Estado al 2026-12-14
 
 ## Botón «Generar otra versión» (2026-12-16)
