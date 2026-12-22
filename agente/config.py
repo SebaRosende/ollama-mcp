@@ -40,6 +40,15 @@ MODELOS_OPENROUTER = tuple(
 PROVEEDOR_REV = os.getenv("PROVEEDOR_REV", "openrouter")
 MODELO_REV = os.getenv("MODELO_REV", MODELO_OPENROUTER)
 MODELO_REV_RESPALDO = os.getenv("MODELO_REV_RESPALDO", MODELO_RESPALDO)
+REVISION_MODO = os.getenv("REVISION_MODO", "tool")  # tool | rubrica
+RUBRICA_MAX_ITERACIONES = int(os.getenv("RUBRICA_MAX_ITERACIONES", "2"))
+
+
+def proveedor_evaluador_distinto(proveedor_gen):
+    """Elige un proveedor de revisión distinto al generador."""
+    if PROVEEDOR_REV and PROVEEDOR_REV != proveedor_gen:
+        return PROVEEDOR_REV
+    return "groq" if proveedor_gen != "groq" else "openrouter"
 REINTENTOS_GEN = int(os.getenv("REINTENTOS_GEN", "2"))
 TIMEOUT_GEN = float(os.getenv("TIMEOUT_GEN", "90"))
 REINTENTOS_REV = int(os.getenv("REINTENTOS_REV", "2"))

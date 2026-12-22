@@ -19,6 +19,7 @@ import time
 from datetime import datetime, timezone
 
 from agente import config
+from agente.rubrica import RUBRICA_TRIVIAS
 from almacen import db
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -34,8 +35,11 @@ async def ejecutar_con_progreso(agente, pedido, recursion_limit, inicio, thread_
     """Ejecuta el agente y muestra solo nombres/tipos de eventos, no contenido."""
     estado_final = None
     mensajes_vistos = 0
+    entrada = {"messages": [{"role": "user", "content": pedido}]}
+    if config.REVISION_MODO == "rubrica":
+        entrada["rubric"] = RUBRICA_TRIVIAS
     async for estado in agente.astream(
-        {"messages": [{"role": "user", "content": pedido}]},
+        entrada,
         config={
             "recursion_limit": recursion_limit,
             "max_concurrency": config.MAX_CONCURRENCIA,

@@ -3,6 +3,11 @@
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
 ## Estado al 2026-12-22
+- **T3 (Middleware de reflexión `RubricMiddleware`, spike controlado) completada:**
+  - `agente/config.py`: se agregaron `REVISION_MODO` (`tool` por defecto | `rubrica`), `RUBRICA_MAX_ITERACIONES=2` y `proveedor_evaluador_distinto()`.
+  - `agente/rubrica.py`, `agente/agente.py` y `agente/generar.py`: se conectó `RubricMiddleware` (de `deepagents==0.7.50`) con rúbrica de 2 criterios (evidencia respalda la respuesta + única opción correcta) usando un proveedor distinto al generador, más `veredicto_desde_evaluacion` y `persistir_evaluacion` (con respaldo en `revisor.py` ante `grader_error`).
+  - **Nota del spike (qué funcionó y qué no):** `RubricMiddleware` funciona y permite el bucle `needs_revision` hasta `max_iterations`, pero corre en `after_agent` sobre la salida global del agente (después de pausar/reanudar `interrupt_on`), no por cada `trivia_id` individual en lotes múltiples. Por eso se mantiene `REVISION_MODO=tool` por defecto para producción y se documenta el hallazgo.
+  - Verificado con `pytest -q`: **154 passed** (incluyendo `tests/test_t3_rubrica.py`, sin llamada real a LLM).
 - **T2 (Procedencia real del modelo y `mismo_proveedor`) completada:**
   - `agente/revisor.py`: `crear_revisor` usa `include_raw=True` y `revisar_trivia_con_metadatos` extrae el modelo real de `response_metadata` (o `"desconocido"` si falta).
   - `agente/reanudar.py`, `agente/agente.py` y `agente/tools.py`: `procedencia_desde_estado` lee el `AIMessage` que llamó a `registrar_trivia`, reanuda con el mismo proveedor que pausó y guarda el `modelo_gen` real (o `"desconocido"`).

@@ -16,6 +16,7 @@ from deepagents.backends import CompositeBackend, FilesystemBackend, StateBacken
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
 from agente import config
+from agente.rubrica import crear_middleware_rubrica
 from agente.tools import crear_tools
 
 SYSTEM_PROMPT = f"""Sos un agente que genera trivias deportivas verificables a partir de
@@ -44,6 +45,7 @@ def _backend():
 async def crear_agente(
     ruta_db=None, lote_id=None, checkpointer=None, proveedor=None,
     system_prompt=None, tools_adicionales=None, version_de=None, modelo_gen=None,
+    revision_modo=None,
 ):
     """Devuelve (agente, cliente_mcp). El cliente mantiene vivo el servidor."""
     proveedor_actual = proveedor or config.PROVEEDOR_GEN
@@ -55,6 +57,11 @@ async def crear_agente(
         }
     })
     tools_mcp = await cliente.get_tools()
+    modo_rev = revision_modo or config.REVISION_MODO
+    middleware = []
+    if modo_rev == "rubrica":
+        mw, _, _ = crear_middleware_rubrica(proveedor_gen=proveedor_actual)
+        middleware.append(mw)
     agente = create_deep_agent(
         model=config.modelo_generador(proveedor_actual),
         tools=[
@@ -65,6 +72,7 @@ async def crear_agente(
         system_prompt=system_prompt or SYSTEM_PROMPT,
         skills=["/skills/"],
         backend=_backend(),
+        middleware=middleware,
         # La skill es de solo lectura para el agente.
         permissions=[FilesystemPermission(operations=["write"], paths=["/skills/**"], mode="deny")],
         interrupt_on={
