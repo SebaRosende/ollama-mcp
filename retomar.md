@@ -3,6 +3,11 @@
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
 ## Estado al 2026-12-22
+- **T2 (Procedencia real del modelo y `mismo_proveedor`) completada:**
+  - `agente/revisor.py`: `crear_revisor` usa `include_raw=True` y `revisar_trivia_con_metadatos` extrae el modelo real de `response_metadata` (o `"desconocido"` si falta).
+  - `agente/reanudar.py`, `agente/agente.py` y `agente/tools.py`: `procedencia_desde_estado` lee el `AIMessage` que llamó a `registrar_trivia`, reanuda con el mismo proveedor que pausó y guarda el `modelo_gen` real (o `"desconocido"`).
+  - `almacen/db.py` y `evaluacion/evaluar.py`: columna y migración idempotente `mismo_proveedor` (`proveedor_gen == proveedor_rev`), calculada al guardar/revisar y reportada en `evaluar.py`.
+  - Verificado con `pytest -q`: **150 passed** (incluyendo `tests/test_t2_procedencia.py`, sin llamada real a LLM).
 - **T1 (Skill conectada al MCP) completada:** se creó `skills/trivia-quality/references/uso_mcp.md`, se agregó la referencia condicional en `skills/trivia-quality/SKILL.md`, se acortó `SYSTEM_PROMPT` en `agente/agente.py` delegando el flujo MCP a la skill, y se sumó `tests/test_skill_mcp.py`. Verificado con `pytest -q`: **145 passed** (sin llamada real a LLM).
 - Se completó una corrida de lotes (`agente/lotes.py`) que alcanzó `102/100` trivias (`75 a_revision`, `7 pendiente`, `20 rechazada`).
 - Verificación de duplicados sobre las `892` trivias en `datos/trivias.db` (`770` no rechazadas): `0` preguntas exactas repetidas entre no rechazadas y `1` solo par con similitud `>= 0.90` (`0.9041`, país vs. año). Se detectaron y acomodaron en `etiquetas` 2 pares repetidos de hecho (LNB creadores y Ferro campeón 1985) y 1 pregunta obvia de Generación Dorada (`agente-26639b0f042a`).

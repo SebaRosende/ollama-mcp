@@ -34,10 +34,24 @@ Explicación: {explicacion}
 """
 
 
+def modelo_desde_metadatos(mensaje):
+    """Extrae el nombre real del modelo desde response_metadata o additional_kwargs."""
+    if mensaje is None:
+        return None
+    meta = getattr(mensaje, "response_metadata", None) or {}
+    modelo = meta.get("model_name") or meta.get("model")
+    if not modelo:
+        extras = getattr(mensaje, "additional_kwargs", None) or {}
+        modelo = extras.get("model_name") or extras.get("model")
+    if isinstance(modelo, str):
+        modelo = modelo.strip()
+    return modelo or None
+
+
 def crear_revisor(proveedor=None):
     """Crea el revisor configurado usando explícitamente su clave."""
     return config.modelo_revisor(proveedor).with_structured_output(
-        VeredictoRevisor, method="json_schema"
+        VeredictoRevisor, method="json_schema", include_raw=True
     )
 
 
@@ -66,12 +80,15 @@ def revisar_trivia_con_metadatos(trivia, articulo, proveedores=None):
     for proveedor in proveedores:
         try:
             resultado = crear_revisor(proveedor).invoke(mensaje)
-            modelo = (
-                config.MODELO_REV
-                if proveedor == "openrouter"
-                else config.MODELO_REV_RESPALDO
-            )
-            return resultado.model_dump(), proveedor, modelo
+            if isinstance(resultado, dict) and "parsed" in resultado:
+                if resultado.get("parsing_error") or resultado.get("parsed") is None:
+                    raise resultado.get("parsing_error") or ValueError("respuesta sin estructura")
+                veredicto = resultado["parsed"].model_dump()
+                modelo = modelo_desde_metadatos(resultado.get("raw")) or "desconocido"
+            else:
+                veredicto = resultado.model_dump()
+                modelo = modelo_desde_metadatos(resultado) or "desconocido"
+            return veredicto, proveedor, modelo
         except Exception as error:
             ultimo_error = error
             fallas.append(f"{NOMBRES.get(proveedor, proveedor)}: {describir_error(proveedor, error)}")

@@ -71,7 +71,7 @@ def _motivo(veredicto, duplicado, hecho=None):
 
 def evaluar_y_guardar(
     conn, trivia, archivo, tema_id=None, lote_id=None, origen="agente",
-    proveedor_gen=None, version_de=None,
+    proveedor_gen=None, modelo_gen=None, version_de=None,
 ):
     """Lógica de registrar_trivia, sin LLM (testeable). Devuelve un resumen."""
     articulo = leer_articulo(archivo)
@@ -120,10 +120,7 @@ def evaluar_y_guardar(
         "evidencia": trivia.get("evidencia"),
         "explicacion": trivia.get("explicacion"),
         "proveedor_gen": proveedor_gen or config.PROVEEDOR_GEN,
-        "modelo_gen": {
-            "groq": config.MODELO_RESPALDO,
-            "openrouter": config.MODELO_OPENROUTER,
-        }.get(proveedor_gen or config.PROVEEDOR_GEN, config.MODELO_GEN),
+        "modelo_gen": modelo_gen or "desconocido",
         "veredicto_codigo": veredicto,
         # "pendiente" = pasó el código y espera revisor + decisión humana.
         "estado": "pendiente" if pasa else "rechazada",
@@ -141,7 +138,7 @@ def evaluar_y_guardar(
     }
 
 
-def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None, version_de=None):
+def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None, version_de=None, modelo_gen=None):
     """Tools ligadas a una base y a un lote."""
 
     @tool
@@ -168,6 +165,7 @@ def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None, version_de=None)
             resultado = evaluar_y_guardar(
                 conn, trivia, archivo, tema_id, lote_id,
                 proveedor_gen=proveedor_gen,
+                modelo_gen=modelo_gen,
                 version_de=version_de,
             )
         except ValueError as e:

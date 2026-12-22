@@ -43,7 +43,7 @@ def _backend():
 
 async def crear_agente(
     ruta_db=None, lote_id=None, checkpointer=None, proveedor=None,
-    system_prompt=None, tools_adicionales=None, version_de=None,
+    system_prompt=None, tools_adicionales=None, version_de=None, modelo_gen=None,
 ):
     """Devuelve (agente, cliente_mcp). El cliente mantiene vivo el servidor."""
     proveedor_actual = proveedor or config.PROVEEDOR_GEN
@@ -59,7 +59,7 @@ async def crear_agente(
         model=config.modelo_generador(proveedor_actual),
         tools=[
             *tools_mcp,
-            *crear_tools(ruta_db, lote_id, proveedor_actual, version_de),
+            *crear_tools(ruta_db, lote_id, proveedor_actual, version_de, modelo_gen=modelo_gen),
             *(tools_adicionales or []),
         ],
         system_prompt=system_prompt or SYSTEM_PROMPT,

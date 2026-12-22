@@ -45,7 +45,7 @@ COLUMNAS = (
     "id", "origen", "lote_id", "archivo", "titulo", "url", "revision_id",
     "tema_id", "categoria", "tema", "subtema", "deporte",
     "pregunta", "opciones", "correcta_idx", "evidencia", "explicacion",
-    "proveedor_gen", "modelo_gen", "proveedor_rev", "modelo_rev",
+    "proveedor_gen", "modelo_gen", "proveedor_rev", "modelo_rev", "mismo_proveedor",
     "veredicto_codigo", "veredicto_revisor",
     "estado", "estado_original", "motivo_rechazo",
     "dificultad_llm", "dificultad_revisor", "semilla",
@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS trivias (
     modelo_gen         TEXT,
     proveedor_rev      TEXT,
     modelo_rev         TEXT,
+    mismo_proveedor    INTEGER,
     veredicto_codigo   TEXT,
     veredicto_revisor  TEXT,
     estado             TEXT NOT NULL CHECK (estado IN ('pendiente', 'aprobada', 'rechazada', 'a_revision')),
@@ -206,6 +207,7 @@ def conectar(ruta=None):
             "REFERENCES trivias (id) ON DELETE SET NULL"
         )
     _migrar_estado_temas(conn)
+    _migrar_mismo_proveedor(conn)
     conn.executescript(ESQUEMA_BUSQUEDA)
     _sincronizar_busqueda(conn)
     return conn
@@ -222,6 +224,21 @@ def _migrar_estado_temas(conn):
             )
         if "motivo_agotado" not in columnas:
             conn.execute("ALTER TABLE temas ADD COLUMN motivo_agotado TEXT")
+
+
+def _migrar_mismo_proveedor(conn):
+    """Bases anteriores a T2: agrega mismo_proveedor y lo calcula si faltaba. Idempotente."""
+    columnas = {fila["name"] for fila in conn.execute("PRAGMA table_info(trivias)")}
+    with conn:
+        if "mismo_proveedor" not in columnas:
+            conn.execute("ALTER TABLE trivias ADD COLUMN mismo_proveedor INTEGER")
+        conn.execute(
+            """UPDATE trivias
+               SET mismo_proveedor = CASE WHEN proveedor_gen = proveedor_rev THEN 1 ELSE 0 END
+               WHERE mismo_proveedor IS NULL
+                 AND proveedor_gen IS NOT NULL
+                 AND proveedor_rev IS NOT NULL"""
+        )
 
 
 def _sincronizar_busqueda(conn):
@@ -279,6 +296,12 @@ def _a_fila(registro):
         if col in COLUMNAS_JSON and valor is not None:
             valor = json.dumps(valor, ensure_ascii=False)
         fila[col] = valor
+    if fila.get("mismo_proveedor") is None:
+        pg, pr = fila.get("proveedor_gen"), fila.get("proveedor_rev")
+        if pg is not None and pr is not None:
+            fila["mismo_proveedor"] = int(pg == pr)
+    else:
+        fila["mismo_proveedor"] = int(bool(fila["mismo_proveedor"]))
     fila["creado_en"] = fila["creado_en"] or ahora()
     return fila
 
@@ -288,6 +311,8 @@ def _a_dict(fila):
     for col in COLUMNAS_JSON:
         if registro.get(col) is not None:
             registro[col] = json.loads(registro[col])
+    if registro.get("mismo_proveedor") is not None:
+        registro["mismo_proveedor"] = bool(registro["mismo_proveedor"])
     return registro
 
 
@@ -408,10 +433,15 @@ def guardar_veredicto_revisor(conn, trivia_id, veredicto, modelo, proveedor="ope
         conn.execute(
             """UPDATE trivias
                SET proveedor_rev = ?, modelo_rev = ?, veredicto_revisor = ?,
-                   estado = ?, motivo_rechazo = ?, dificultad_revisor = ?
+                   estado = ?, motivo_rechazo = ?, dificultad_revisor = ?,
+                   mismo_proveedor = CASE
+                       WHEN proveedor_gen IS NULL THEN NULL
+                       WHEN proveedor_gen = ? THEN 1
+                       ELSE 0
+                   END
                WHERE id = ?""",
             (proveedor, modelo, json.dumps(veredicto, ensure_ascii=False),
-             estado, motivo, veredicto.get("dificultad_sugerida"), trivia_id),
+             estado, motivo, veredicto.get("dificultad_sugerida"), proveedor, trivia_id),
         )
 
 

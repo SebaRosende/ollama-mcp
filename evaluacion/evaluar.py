@@ -87,6 +87,7 @@ def tabla_brazo(registros):
     posiciones = Counter(r["correcta_idx"] for r in con_trivia if r.get("correcta_idx") is not None)
     conteos = [posiciones.get(i, 0) for i in range(4)]
     x, p = chi2_uniforme(conteos)
+    mismo_vals = [r["mismo_proveedor"] for r in con_trivia if r.get("mismo_proveedor") is not None]
 
     return {
         "n_registros": len(registros),
@@ -97,6 +98,7 @@ def tabla_brazo(registros):
         "chi2": x,
         "p": p,
         "estados": Counter(r.get("estado") for r in registros),
+        "mismo_proveedor": pct(sum(1 for v in mismo_vals if v), len(mismo_vals)) if mismo_vals else "n/a",
     }
 
 
@@ -127,6 +129,7 @@ def a_markdown(resultados):
             + f" | {r['chi2']:.1f} | {r['p']:.2g} |",
             "",
             "**Estados:** " + ", ".join(f"{k}: {v}" for k, v in sorted(r["estados"].items())),
+            f"**Mismo proveedor (gen == rev):** {r['mismo_proveedor']}",
             "",
         ]
     return "\n".join(lineas)
