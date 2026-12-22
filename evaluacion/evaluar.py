@@ -3,13 +3,16 @@
 Agrupa por brazo (campo "origen": baseline, agente, ...) y escribe
 reportes/tabla_filtros.md.
 
-    python evaluacion/evaluar.py
+    python -m evaluacion.evaluar
 """
 
 import math
 from collections import Counter, defaultdict
 
-from comun import REPORTES, ROOT, TRIVIAS_DB  # primero: arma el sys.path
+try:
+    from evaluacion.comun import REPORTES, ROOT, TRIVIAS_DB  # primero: arma el sys.path
+except ImportError:
+    from comun import REPORTES, ROOT, TRIVIAS_DB
 from almacen import db  # noqa: E402
 
 FILTROS = [
@@ -61,10 +64,49 @@ def pasa(registro, filtro):
     return registro["veredicto_codigo"].get(filtro)
 
 
+def cohen_kappa(tp, fn, fp, tn):
+    """Calcula κ de Cohen para una matriz 2x2 [[tp, fn], [fp, tn]]."""
+    n = tp + fn + fp + tn
+    if n == 0:
+        return float("nan")
+    po = (tp + tn) / n
+    pe = ((tp + fn) * (tp + fp) + (fp + tn) * (fn + tn)) / (n * n)
+    if abs(1.0 - pe) < 1e-12:
+        return float("nan")
+    return (po - pe) / (1.0 - pe)
+
+
+def clasificar_motivo_rechazo(registro):
+    """Clasifica el motivo de una trivia rechazada (código vs revisor IA)."""
+    if registro.get("estado") != "rechazada":
+        return None
+    rev = registro.get("veredicto_revisor")
+    if rev and not (rev.get("sustenta_respuesta") and rev.get("unica_correcta")):
+        return "revisor_ia"
+    cod = registro.get("veredicto_codigo") or {}
+    if cod.get("estructura") is False:
+        return "codigo:estructura"
+    if cod.get("evidencia") is False:
+        return "codigo:evidencia_no_textual"
+    if cod.get("duplicado") is False:
+        return "codigo:duplicada"
+    if cod.get("hecho_nuevo") is False:
+        return "codigo:mismo_hecho"
+    return "otro"
+
+
 def cargar():
     conn = db.conectar(TRIVIAS_DB)
     try:
         return db.listar_trivias(conn)
+    finally:
+        conn.close()
+
+
+def cargar_con_etiquetas(ruta_db=None):
+    conn = db.conectar(ruta_db or TRIVIAS_DB)
+    try:
+        return db.listar_trivias(conn), db.etiquetas(conn, "principal")
     finally:
         conn.close()
 
@@ -135,18 +177,124 @@ def a_markdown(resultados):
     return "\n".join(lineas)
 
 
+def resumen_humano_y_acuerdo(registros, etiquetas):
+    """Calcula rechazos, publicables humanos y acuerdo revisor–humano (matriz + κ)."""
+    etiquetadas = [(r, etiquetas[r["id"]]) for r in registros if r["id"] in etiquetas]
+    n_etiq = len(etiquetadas)
+    publicables = sum(1 for _, e in etiquetadas if e["publicable"])
+    motivos_no = Counter(
+        (e.get("motivo") or "sin_motivo") for _, e in etiquetadas if not e["publicable"]
+    )
+    rechazos = Counter(
+        m for r in registros if (m := clasificar_motivo_rechazo(r)) is not None
+    )
+
+    tp = fn = fp = tn = 0
+    for r, e in etiquetadas:
+        rev_ok = pasa(r, "revisor")
+        if rev_ok is None:
+            continue
+        hum_ok = bool(e["publicable"])
+        if rev_ok and hum_ok:
+            tp += 1
+        elif rev_ok and not hum_ok:
+            fn += 1
+        elif not rev_ok and hum_ok:
+            fp += 1
+        else:
+            tn += 1
+
+    return {
+        "n_etiquetadas": n_etiq,
+        "publicables": publicables,
+        "tasa_publicable": pct(publicables, n_etiq),
+        "motivos_no_publicar": motivos_no,
+        "rechazos": rechazos,
+        "matriz": {"tp": tp, "fn": fn, "fp": fp, "tn": tn},
+        "n_acuerdo": tp + fn + fp + tn,
+        "kappa": cohen_kappa(tp, fn, fp, tn),
+    }
+
+
+def a_markdown_resumen(resultados, extras):
+    """Genera reportes/resumen_agente.md con comparación, rechazos y acuerdo humano."""
+    lineas = [
+        "# Resumen de evaluación del agente",
+        "",
+        "Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.db`. No editar a mano.",
+        "",
+        "## Comparación por brazo",
+        "",
+        "| Brazo | Registros | Rechazadas | Publicables (humano) | Mismo proveedor | χ² posición (p) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for brazo, r in resultados.items():
+        ex = extras.get(brazo, {})
+        n_reg = r["n_registros"]
+        n_rech = r["estados"].get("rechazada", 0)
+        tasa_rech = pct(n_rech, n_reg)
+        lineas.append(
+            f"| {brazo} | {n_reg} | {tasa_rech} | {ex.get('tasa_publicable', 'n/a')} "
+            f"| {r['mismo_proveedor']} | {r['chi2']:.1f} (p={r['p']:.2g}) |"
+        )
+
+    for brazo, ex in extras.items():
+        lineas += ["", f"## Detalle: {brazo}", ""]
+        lineas.append("### Motivos de rechazo automático (código y revisor IA)")
+        if ex["rechazos"]:
+            lineas += ["", "| Motivo | Cantidad |", "|---|---|"]
+            for m, c in ex["rechazos"].most_common():
+                lineas.append(f"| {m} | {c} |")
+        else:
+            lineas.append("- Sin rechazos automáticos.")
+
+        lineas += ["", "### Motivos humanos de 'No publicar'"]
+        if ex["motivos_no_publicar"]:
+            lineas += ["", "| Motivo | Cantidad |", "|---|---|"]
+            for m, c in ex["motivos_no_publicar"].most_common():
+                lineas.append(f"| {m} | {c} |")
+        else:
+            lineas.append("- Sin etiquetas 'No publicar'.")
+
+        lineas += ["", "### Acuerdo revisor LLM vs. humano"]
+        m = ex["matriz"]
+        if ex["n_acuerdo"] > 0:
+            k_str = "n/a" if math.isnan(ex["kappa"]) else f"{ex['kappa']:.3f}"
+            lineas += [
+                "",
+                f"Evaluadas por ambos: **{ex['n_acuerdo']}** · **κ de Cohen = {k_str}**",
+                "",
+                "| Revisor \\ Humano | Publicar | No publicar |",
+                "|---|---|---|",
+                f"| Aprueba (`a_revision`) | {m['tp']} | {m['fn']} |",
+                f"| Rechaza | {m['fp']} | {m['tn']} |",
+            ]
+        else:
+            lineas.append("- Sin pares evaluados por ambos.")
+
+    lineas.append("")
+    return "\n".join(lineas)
+
+
 def main():
+    registros, etiquetas = cargar_con_etiquetas()
     por_brazo = defaultdict(list)
-    for registro in cargar():
+    for registro in registros:
         por_brazo[registro.get("origen", "desconocido")].append(registro)
     resultados = {brazo: tabla_brazo(regs) for brazo, regs in sorted(por_brazo.items())}
+    extras = {brazo: resumen_humano_y_acuerdo(regs, etiquetas) for brazo, regs in sorted(por_brazo.items())}
 
     REPORTES.mkdir(exist_ok=True)
     salida = REPORTES / "tabla_filtros.md"
     texto = a_markdown(resultados)
     salida.write_text(texto, encoding="utf-8", newline="\n")
+
+    salida_resumen = REPORTES / "resumen_agente.md"
+    texto_resumen = a_markdown_resumen(resultados, extras)
+    salida_resumen.write_text(texto_resumen, encoding="utf-8", newline="\n")
+
     print(texto)
-    print(f"\nEscrito en {salida.relative_to(ROOT)}")
+    print(f"\nEscrito en {salida.relative_to(ROOT)} y {salida_resumen.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

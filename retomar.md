@@ -3,6 +3,9 @@
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
 ## Estado al 2026-12-22
+- **T5 (Evaluación del brazo agente) completada:**
+  - `evaluacion/evaluar.py`: soporta `python -m evaluacion.evaluar`, suma tasa y motivos de rechazo (código vs revisor IA), publicables humanos con IC Wilson, matriz de confusión revisor–humano y κ de Cohen, y genera `reportes/tabla_filtros.md` y `reportes/resumen_agente.md`.
+  - Verificado con `pytest -q`: **156 passed** (incluyendo tests de κ y reportes sobre base de juguete) y corrida real `python -m evaluacion.evaluar`.
 - **T3 (Middleware de reflexión `RubricMiddleware`, spike controlado) completada:**
   - `agente/config.py`: se agregaron `REVISION_MODO` (`tool` por defecto | `rubrica`), `RUBRICA_MAX_ITERACIONES=2` y `proveedor_evaluador_distinto()`.
   - `agente/rubrica.py`, `agente/agente.py` y `agente/generar.py`: se conectó `RubricMiddleware` (de `deepagents==0.7.50`) con rúbrica de 2 criterios (evidencia respalda la respuesta + única opción correcta) usando un proveedor distinto al generador, más `veredicto_desde_evaluacion` y `persistir_evaluacion` (con respaldo en `revisor.py` ante `grader_error`).

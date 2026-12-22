@@ -138,3 +138,62 @@ def test_tabla_brazo(entorno):
     filas = dict(tabla["filas"])
     assert filas["Revisor LLM"] == "n/a (sin datos)"
     assert filas["Pasa todos los filtros de código"].startswith("1/3")
+
+
+def test_cohen_kappa():
+    assert evaluar.cohen_kappa(20, 5, 10, 15) == pytest.approx(0.4, abs=1e-3)
+    assert evaluar.cohen_kappa(10, 0, 0, 10) == pytest.approx(1.0)
+
+
+def test_resumen_humano_acuerdo_y_reportes(tmp_path, monkeypatch):
+    ruta_db = tmp_path / "juguete.db"
+    conn = db.conectar(ruta_db)
+    regs = [
+        {
+            "id": "a1", "origen": "agente", "estado": "a_revision", "pregunta": "p1",
+            "correcta_idx": 0, "proveedor_gen": "gemini", "proveedor_rev": "openrouter",
+            "veredicto_codigo": {"estructura": True, "evidencia": True, "duplicado": True},
+            "veredicto_revisor": {"sustenta_respuesta": True, "unica_correcta": True},
+        },
+        {
+            "id": "a2", "origen": "agente", "estado": "a_revision", "pregunta": "p2",
+            "correcta_idx": 1, "proveedor_gen": "gemini", "proveedor_rev": "openrouter",
+            "veredicto_codigo": {"estructura": True, "evidencia": True, "duplicado": True},
+            "veredicto_revisor": {"sustenta_respuesta": True, "unica_correcta": True},
+        },
+        {
+            "id": "a3", "origen": "agente", "estado": "rechazada", "pregunta": "p3",
+            "correcta_idx": 2, "proveedor_gen": "groq", "proveedor_rev": "groq",
+            "veredicto_codigo": {"estructura": True, "evidencia": True, "duplicado": True},
+            "veredicto_revisor": {"sustenta_respuesta": False, "unica_correcta": True},
+        },
+        {
+            "id": "a4", "origen": "agente", "estado": "rechazada", "pregunta": "p4",
+            "correcta_idx": 3, "proveedor_gen": "gemini",
+            "veredicto_codigo": {"estructura": True, "evidencia": False, "duplicado": True},
+        },
+    ]
+    for r in regs:
+        db.guardar_trivia(conn, r)
+    db.guardar_etiqueta(conn, "a1", True)
+    db.guardar_etiqueta(conn, "a2", False, motivo="poco_interesante")
+    db.guardar_etiqueta(conn, "a3", False, motivo="redaccion")
+    conn.close()
+
+    reportes = tmp_path / "reportes"
+    monkeypatch.setattr(evaluar, "TRIVIAS_DB", ruta_db)
+    monkeypatch.setattr(evaluar, "REPORTES", reportes)
+    monkeypatch.setattr(evaluar, "ROOT", tmp_path)
+
+    evaluar.main()
+    tabla_md = (reportes / "tabla_filtros.md").read_text(encoding="utf-8")
+    resumen_md = (reportes / "resumen_agente.md").read_text(encoding="utf-8")
+
+    assert "Mismo proveedor (gen == rev)" in tabla_md
+    assert "1/3 = 33%" in tabla_md
+    assert "κ de Cohen" in resumen_md
+    assert "revisor_ia | 1" in resumen_md
+    assert "codigo:evidencia_no_textual | 1" in resumen_md
+    assert "poco_interesante | 1" in resumen_md
+    assert "1/3 = 33%" in resumen_md
+
