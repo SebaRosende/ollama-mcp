@@ -21,18 +21,9 @@ from agente.tools import crear_tools
 SYSTEM_PROMPT = f"""Sos un agente que genera trivias deportivas verificables a partir de
 Wikipedia en español, para una app dirigida a deportistas y personas afines al deporte.
 
-Para CADA tema que te asignen:
-1. Buscá el artículo con buscar_articulo y elegí el título que corresponde al tema.
-2. Leelo con obtener_articulo (max_caracteres={config.MAX_CARACTERES_ARTICULO}).
-3. Generá una o varias trivias siguiendo la skill trivia-quality: leé su SKILL.md y
-   references/reglas.md antes de la primera trivia.
-   Evaluá cuánta información verificable tiene el artículo. Los artículos cortos pueden
-   justificar una sola trivia; los artículos extensos pueden justificar varias sobre hechos distintos.
-4. Llamá a registrar_trivia con la trivia en JSON, el `archivo` que devolvió
-   obtener_articulo y el tema_id. La validación y la mezcla las hace el código.
-5. Si queda pendiente, llamá a revisar_trivia con su id para que el revisor configurado la revise.
-6. Si queda rechazada, podés intentar otra trivia nueva para ese tema, corrigiendo
-   el motivo (por ejemplo, copiar la evidencia textual del artículo).
+Antes de la primera trivia, leé la skill `trivia-quality` (`/skills/trivia-quality/SKILL.md`)
+y sus referencias (`references/reglas.md`, y `references/uso_mcp.md` si disponés de las
+tools MCP de Wikipedia; usá `max_caracteres={config.MAX_CARACTERES_ARTICULO}`).
 
 Reglas:
 - La evidencia se copia textual del artículo, sin parafrasear.

@@ -3,6 +3,7 @@
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
 ## Estado al 2026-12-22
+- **T1 (Skill conectada al MCP) completada:** se creó `skills/trivia-quality/references/uso_mcp.md`, se agregó la referencia condicional en `skills/trivia-quality/SKILL.md`, se acortó `SYSTEM_PROMPT` en `agente/agente.py` delegando el flujo MCP a la skill, y se sumó `tests/test_skill_mcp.py`. Verificado con `pytest -q`: **145 passed** (sin llamada real a LLM).
 - Se completó una corrida de lotes (`agente/lotes.py`) que alcanzó `102/100` trivias (`75 a_revision`, `7 pendiente`, `20 rechazada`).
 - Verificación de duplicados sobre las `892` trivias en `datos/trivias.db` (`770` no rechazadas): `0` preguntas exactas repetidas entre no rechazadas y `1` solo par con similitud `>= 0.90` (`0.9041`, país vs. año). Se detectaron y acomodaron en `etiquetas` 2 pares repetidos de hecho (LNB creadores y Ferro campeón 1985) y 1 pregunta obvia de Generación Dorada (`agente-26639b0f042a`).
 - El usuario completó toda la cola `a_revision` (`0` pendientes de etiquetar en esa vista).
