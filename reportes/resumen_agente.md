@@ -4,10 +4,13 @@ Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.db`. No editar a
 
 ## Comparación por brazo
 
-| Brazo | Registros | Rechazadas | Publicables (humano) | Mismo proveedor | χ² posición (p) |
+| Brazo | Registros | Rechazo automático | Publicables (humano) | Mismo proveedor | χ² posición (p) |
 |---|---|---|---|---|---|
-| agente | 825 | 112/825 = 14% [11%–16%] | 365/399 = 91% [88%–94%] | 0/382 = 0% [0%–1%] | 29.1 (p=2.1e-06) |
-| baseline | 67 | 10/67 = 15% [8%–25%] | 56/67 = 84% [73%–91%] | n/a | 106.6 (p=6.1e-23) |
+| agente | 825 | 117/825 = 14% [12%–17%] | 365/399 = 91% [88%–94%] | 0/382 = 0% [0%–1%] | 1.7 (p=0.63) |
+| baseline | 67 | 2/67 = 3% [1%–10%] | 56/67 = 84% [73%–91%] | n/a | 106.6 (p=6.1e-23) |
+
+- **Rechazo automático:** falló un validador de código o el revisor IA, según el veredicto guardado. No incluye decisiones humanas.
+- **Mismo proveedor:** poco confiable en trivias anteriores al 2026-12-22 (se guardaba el proveedor que reanudó el lote, no el que generó).
 
 ## Detalle: agente
 
@@ -15,11 +18,11 @@ Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.db`. No editar a
 
 | Motivo | Cantidad |
 |---|---|
-| codigo:evidencia_no_textual | 66 |
+| codigo:evidencia_no_textual | 67 |
 | codigo:duplicada | 20 |
 | codigo:mismo_hecho | 19 |
-| codigo:estructura | 5 |
-| revisor_ia | 2 |
+| codigo:estructura | 7 |
+| revisor_ia | 4 |
 
 ### Motivos humanos de 'No publicar'
 
@@ -45,7 +48,7 @@ Evaluadas por ambos: **380** · **κ de Cohen = -0.010**
 
 | Motivo | Cantidad |
 |---|---|
-| otro | 10 |
+| codigo:estructura | 2 |
 
 ### Motivos humanos de 'No publicar'
 

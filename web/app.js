@@ -120,7 +120,7 @@ function render() {
 
 function card(t) {
   const opciones = (t.opciones || []).map(o => {
-    const esCorrecta = Boolean(o.es_correcta);
+    const esCorrecta = o.correcta === true;
     return `<li class="option${esCorrecta ? " correct" : ""}">${escapeHtml(o.texto)}${esCorrecta ? "<b>Correcta</b>" : ""}</li>`;
   }).join("");
   const decidido = Boolean(t.etiqueta_humana);

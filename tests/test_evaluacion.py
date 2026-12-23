@@ -197,3 +197,41 @@ def test_resumen_humano_acuerdo_y_reportes(tmp_path, monkeypatch):
     assert "poco_interesante | 1" in resumen_md
     assert "1/3 = 33%" in resumen_md
 
+
+
+OK = {"estructura": True, "evidencia": True, "duplicado": True, "hecho_nuevo": True}
+
+
+def test_posicion_solo_cuenta_las_mezcladas():
+    registros = [
+        {"pregunta": f"p{i}", "correcta_idx": i % 4, "semilla": i, "estado": "pendiente",
+         "veredicto_codigo": OK} for i in range(8)
+    ] + [
+        {"pregunta": f"r{i}", "correcta_idx": 0, "semilla": None, "estado": "rechazada",
+         "veredicto_codigo": dict(OK, evidencia=False)} for i in range(5)
+    ]
+    tabla = evaluar.tabla_brazo(registros)
+    assert tabla["posiciones"] == [2, 2, 2, 2]
+    assert tabla["p"] == pytest.approx(1.0)
+    assert tabla["posiciones_sin_mezclar"] == [5, 0, 0, 0]
+
+
+def test_rechazo_automatico_no_depende_del_estado():
+    # "No publicar" humano que pisó el estado: ningún filtro la rechazó.
+    humana = {"pregunta": "p", "estado": "rechazada", "veredicto_codigo": OK}
+    assert evaluar.clasificar_motivo_rechazo(humana) is None
+    # Rechazada por código y reabierta después: sigue siendo un rechazo automático.
+    reabierta = {"pregunta": "p", "estado": "a_revision", "veredicto_codigo": dict(OK, evidencia=False)}
+    assert evaluar.clasificar_motivo_rechazo(reabierta) == "codigo:evidencia_no_textual"
+    assert evaluar.clasificar_motivo_rechazo({"pregunta": None, "estado": "rechazada"}) == "error_generacion"
+
+
+def test_pasa_todos_incluye_hecho_nuevo():
+    registros = [
+        {"pregunta": "a", "estado": "rechazada", "veredicto_codigo": dict(OK, hecho_nuevo=False)},
+        {"pregunta": "b", "estado": "pendiente", "veredicto_codigo": OK},
+        {"pregunta": "c", "estado": "pendiente",  # anterior a la regla de mismo hecho
+         "veredicto_codigo": {"estructura": True, "evidencia": True, "duplicado": True}},
+    ]
+    filas = dict(evaluar.tabla_brazo(registros)["filas"])
+    assert filas["Pasa todos los filtros de código"].startswith("2/3")

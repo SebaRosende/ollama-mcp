@@ -20,6 +20,7 @@ FILTROS = [
     ("evidencia_exacta", "Evidencia literal (regla del baseline)"),
     ("evidencia", "Evidencia normalizada (espacios/comillas/guiones)"),
     ("duplicado", "No duplicada (similitud < 0,90)"),
+    ("hecho_nuevo", "Hecho nuevo (no repite otra trivia)"),
     ("revisor", "Revisor LLM"),
 ]
 
@@ -77,9 +78,13 @@ def cohen_kappa(tp, fn, fp, tn):
 
 
 def clasificar_motivo_rechazo(registro):
-    """Clasifica el motivo de una trivia rechazada (código vs revisor IA)."""
-    if registro.get("estado") != "rechazada":
-        return None
+    """Motivo del rechazo automático (código o revisor IA), o None si pasó.
+
+    Se decide por los veredictos guardados y no por `estado`: una decisión
+    humana pudo cambiarlo (pasó con el baseline y al reabrir revisiones).
+    """
+    if registro.get("estado_original") == "error" or not registro.get("pregunta"):
+        return "error_generacion"
     rev = registro.get("veredicto_revisor")
     if rev and not (rev.get("sustenta_respuesta") and rev.get("unica_correcta")):
         return "revisor_ia"
@@ -92,7 +97,7 @@ def clasificar_motivo_rechazo(registro):
         return "codigo:duplicada"
     if cod.get("hecho_nuevo") is False:
         return "codigo:mismo_hecho"
-    return "otro"
+    return None
 
 
 def cargar():
@@ -111,6 +116,12 @@ def cargar_con_etiquetas(ruta_db=None):
         conn.close()
 
 
+def contar_posiciones(registros):
+    """Cuántas veces la correcta quedó en cada una de las 4 posiciones."""
+    posiciones = Counter(r["correcta_idx"] for r in registros if r.get("correcta_idx") is not None)
+    return [posiciones.get(i, 0) for i in range(4)]
+
+
 def tabla_brazo(registros):
     # Se evalúan las trivias que llegaron a tener pregunta: los errores del
     # generador (sin pregunta) se informan aparte.
@@ -122,12 +133,18 @@ def tabla_brazo(registros):
         evaluados = [v for v in valores if v is not None]
         filas.append((nombre, pct(sum(evaluados), len(evaluados)) if evaluados else "n/a (sin datos)"))
     todos = sum(
-        all(pasa(r, f) for f in ("estructura", "evidencia", "duplicado")) for r in con_trivia
+        all(pasa(r, f) for f in ("estructura", "evidencia", "duplicado"))
+        and pasa(r, "hecho_nuevo") is not False  # None: anterior a esa regla
+        for r in con_trivia
     )
     filas.append(("Pasa todos los filtros de código", pct(todos, n)))
 
-    posiciones = Counter(r["correcta_idx"] for r in con_trivia if r.get("correcta_idx") is not None)
-    conteos = [posiciones.get(i, 0) for i in range(4)]
+    # H1 se mide sobre las opciones que decidió mezclar.py (tienen semilla). Las
+    # rechazadas no se mezclan: conservan el orden del modelo y van aparte.
+    # El baseline nunca mezcló, así que se mide tal como se generó.
+    mezcladas = [r for r in con_trivia if r.get("semilla") is not None]
+    sin_mezclar = [r for r in con_trivia if r.get("semilla") is None] if mezcladas else []
+    conteos = contar_posiciones(mezcladas or con_trivia)
     x, p = chi2_uniforme(conteos)
     mismo_vals = [r["mismo_proveedor"] for r in con_trivia if r.get("mismo_proveedor") is not None]
 
@@ -137,6 +154,8 @@ def tabla_brazo(registros):
         "errores_generacion": len(registros) - n,
         "filas": filas,
         "posiciones": conteos,
+        "posiciones_mezcladas": bool(mezcladas),
+        "posiciones_sin_mezclar": contar_posiciones(sin_mezclar),
         "chi2": x,
         "p": p,
         "estados": Counter(r.get("estado") for r in registros),
@@ -163,13 +182,20 @@ def a_markdown(resultados):
             "|---|---|",
             *[f"| {nombre} | {valor} |" for nombre, valor in r["filas"]],
             "",
-            "**Posición de la respuesta correcta**",
+            "**Posición de la respuesta correcta** "
+            + (f"(solo las {sum(r['posiciones'])} mezcladas por código)" if r["posiciones_mezcladas"]
+               else "(orden original del modelo: este brazo no mezcla)"),
             "",
             "| 1.ª | 2.ª | 3.ª | 4.ª | χ² (gl=3) | p |",
             "|---|---|---|---|---|---|",
             "| " + " | ".join(str(c) for c in r["posiciones"])
             + f" | {r['chi2']:.1f} | {r['p']:.2g} |",
             "",
+            *(
+                ["Sin mezclar (rechazadas por código, orden del modelo): "
+                 + " · ".join(str(c) for c in r["posiciones_sin_mezclar"]) + ".", ""]
+                if sum(r["posiciones_sin_mezclar"]) else []
+            ),
             "**Estados:** " + ", ".join(f"{k}: {v}" for k, v in sorted(r["estados"].items())),
             f"**Mismo proveedor (gen == rev):** {r['mismo_proveedor']}",
             "",
@@ -225,18 +251,26 @@ def a_markdown_resumen(resultados, extras):
         "",
         "## Comparación por brazo",
         "",
-        "| Brazo | Registros | Rechazadas | Publicables (humano) | Mismo proveedor | χ² posición (p) |",
+        "| Brazo | Registros | Rechazo automático | Publicables (humano) | Mismo proveedor | χ² posición (p) |",
         "|---|---|---|---|---|---|",
     ]
     for brazo, r in resultados.items():
         ex = extras.get(brazo, {})
         n_reg = r["n_registros"]
-        n_rech = r["estados"].get("rechazada", 0)
+        n_rech = sum(ex.get("rechazos", {}).values())
         tasa_rech = pct(n_rech, n_reg)
         lineas.append(
             f"| {brazo} | {n_reg} | {tasa_rech} | {ex.get('tasa_publicable', 'n/a')} "
             f"| {r['mismo_proveedor']} | {r['chi2']:.1f} (p={r['p']:.2g}) |"
         )
+
+    lineas += [
+        "",
+        "- **Rechazo automático:** falló un validador de código o el revisor IA, según el veredicto guardado. "
+        "No incluye decisiones humanas.",
+        "- **Mismo proveedor:** poco confiable en trivias anteriores al 2026-12-22 (se guardaba el proveedor "
+        "que reanudó el lote, no el que generó).",
+    ]
 
     for brazo, ex in extras.items():
         lineas += ["", f"## Detalle: {brazo}", ""]
