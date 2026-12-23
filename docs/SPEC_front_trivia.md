@@ -1,184 +1,94 @@
-# SPEC: juego de trivia deportiva (front nuevo)
+# SPEC: juego de trivia deportiva «¿Cuánto sabés de deporte?»
 
-> Estado: **aprobada para probar; primera versión en `juego/`** (`python -m juego`). Fecha: 2026-12-22. Falta el visto bueno del diseño.
-> Es un front aparte: el panel de revisión (`web/`) no cambia. El SPEC del TP (§8)
-> ya la incluye como excepción.
+> Fecha: 2026-12-22. Estado: **versión jugable en `juego/`** (`python -m juego`, puerto 8010), sin servidor ni usuarios.
+> El **ranking (§6) es una propuesta**: no está construido y espera decisiones del usuario (§9).
+> Es un front aparte del panel de revisión (`web/`). El SPEC del TP (§8) lo incluye como excepción.
 
 ## 1. Objetivo
-Jugar con las trivias que el usuario marcó «Publicar», como si fuera la app final: responder 10 preguntas de deportes distintos, ver por qué
-era esa la respuesta y poder comprobarlo en la fuente.
+Jugar con las trivias que el usuario marcó «Publicar», con el estilo de su app (QuieroMoverme) y para llevarlo ahí más adelante.
+Público: deportistas y personas afines al deporte. Celular primero. Lo que lo distingue: cada respuesta se puede comprobar en la
+fuente.
 
-- **Para quién:** deportistas y personas afines al deporte, no hinchas. Celular primero.
-- **Qué lo distingue de otra trivia:** cada respuesta se puede verificar. La fuente es parte del juego, no una nota al pie.
+## 2. Reglas del juego
+- **Desafío del día:** 10 preguntas de 10 deportes distintos, las mismas para todos, un intento por día. Sale de la fecha de
+  Argentina y prefiere las preguntas menos usadas (con 378 publicadas, 30 días sin repetir).
+- **Partida libre:** 10 preguntas que la persona todavía no respondió. No usa las del desafío de hoy.
+- **Reloj:** lo que lleva leer la pregunta y las opciones (17 caracteres por segundo) más 10 segundos. Da entre 15 y 38 s, con
+  mediana 21. Un tiempo fijo de 20 s no alcanzaba para leer las más largas. Recargar o salir no lo detiene. Se puede apagar.
+- **Puntos:** 100 por acierto, más hasta 50 por rapidez. El bono baja solo en los últimos 10 segundos: leer no descuenta. Un error
+  o quedarse sin tiempo suma 0; nunca se resta.
+- **Racha:** días seguidos con el desafío hecho. Si se corta, vuelve a cero, sin avisos ni reproches.
+- **Insignias (8):** Debut, Buen ritmo (3 días), Constancia (7 días), Partida perfecta, Reflejos, Polideportivo (25 deportes), Cien
+  aciertos y Voy a la fuente. Premian variedad, aciertos y revisar la fuente, no la cantidad de partidas.
+- **Frase final** según los aciertos, y **compartir** el resultado del día sin revelar las respuestas.
 
-## 2. Contenido disponible (medido en la base el 2026-12-22)
+## 3. Qué se tomó de otras apps
 
-| Dato | Valor | Qué implica |
+| App | Qué hace | Qué se tomó |
 |---|---|---|
-| Publicables del agente | 365 | Alcanza para unas 36 partidas de 10 sin repetir |
-| Publicables del baseline | 56, sin versión del artículo | Quedan fuera de la primera versión |
-| Deportes distintos | 85; solo 9 con 12 o más | Elegir por deporte no rinde: una sola trivia multideporte (§3) |
-| Dificultad | 333 de 365 son «media» | No se muestra ni se filtra |
-| Largo de la pregunta | mediana 113, máximo 187 caracteres | Entra en un celular sin desplazarse |
-| Largo de una opción | mediana 13, máximo 97 caracteres | Opciones en una columna, con alto variable |
-| Largo de la evidencia | mediana 146, máximo 526 caracteres | Se muestra después de responder; si es larga, se pliega |
+| [Kahoot](https://support.kahoot.com/hc/articles/115002303908) | Más puntos cuanto antes se acierta | El bono por rapidez, pero sin descontar la lectura |
+| [Immaculate Grid](https://en.wikipedia.org/wiki/Immaculate_Grid) | Un juego deportivo por día, igual para todos | El desafío del día |
+| [Duolingo](https://blog.duolingo.com/how-duolingo-streak-builds-habit) | Racha diaria; ligas semanales según análisis de terceros | La racha y, para el ranking, la idea semanal |
+| [Trivia Crack](https://apps.apple.com/us/app/preguntados/id651510680) | Duelos, colección y ranking | Coleccionar insignias. Los duelos, más adelante |
 
-## 3. Reglas del juego
-- **Partida:** 10 preguntas, sin reloj. Se responde una vez y se pasa a la siguiente cuando el jugador quiere.
-- **Puntaje:** aciertos sobre 10. Sin puntos por velocidad, porque premiaría leer mal.
-- **Una sola trivia:** no se elige deporte. La entrada invita con «¿Cuánto sabes de deporte?».
-- **Sin repetir:** no vuelve a salir una pregunta ya jugada hasta responderlas todas. Se recuerda en el navegador.
-- **Cada partida trae 10 deportes distintos**, salvo que no alcancen.
+Advertencia: un [estudio sobre Duolingo](https://arxiv.org/pdf/2203.16175.pdf) describe usos indeseados de puntos y tablas de posiciones. Por eso la
+partida libre no va a sumar al ranking.
 
-## 4. Pantallas
+## 4. Pantallas y contenido
+- **Inicio:** invitación, «Empezá el desafío del día», partida libre, puntos, racha e insignias con su avance.
+- **Pregunta:** deporte, avance, puntos y reloj siempre a la vista. **El tema y la fuente quedan ocultos hasta responder.**
+- **Respuesta:** la correcta, la explicación, la cita textual y el enlace a la versión exacta del artículo (`oldid`).
+- **Final:** frase, puntos, insignias ganadas y repaso con las falladas primero.
+- La dificultad no se muestra: casi todas son «media».
 
-**Inicio.** «¿Cuánto sabes de deporte?», qué se va a encontrar y un botón «Jugar».
+## 5. Estilo y datos
+- **Estilo:** tomado de `depo-app` (solo lectura): colores `qm-*`, Inter, degradé y dibujo de la portada, botones píldora, tarjetas
+  redondeadas y voseo. Las insignias usan el aro de la portada, que se completa con el avance.
+- **Datos:** `juego/exportar.py` genera `juego/datos/preguntas.json` desde la base, en solo lectura. Entra lo que tiene etiqueta principal
+  «Publicar», origen agente, una sola correcta, evidencia y `revision_id`. No salen etiquetas, veredictos, modelos ni lotes.
+- **Avance de la persona:** se guarda en el navegador. Se pierde si se borran los datos o se cambia de aparato.
 
-**Pregunta** (390 px):
-```
-+--------------------------------+
-| Básquet               4 de 10  |  deporte y avance
-|~~~~~~~~~~ superficie ~~~~~~~~~~|  líneas reales de esa cancha
-|                                |
-|  ¿A qué altura sobre la pista  |
-|  se encuentra el aro?          |
-|                                |
-| [ 2,90 metros                ] |
-| [ 3,05 metros                ] |
-| [ 3,15 metros                ] |
-| [ 3,30 metros                ] |
-|                                |
-|  Reglamento                    |  tipo de tema
-+--------------------------------+
-```
+## 6. Ranking (propuesta)
+**Por qué necesita un servidor.** Hoy las respuestas correctas viajan al navegador y el puntaje se calcula ahí: cualquiera podría
+inventarse uno. Para competir en serio, el servidor tiene que guardar las respuestas, medir el tiempo y calcular los puntos.
 
-**Respuesta**, en la misma pantalla y sin cambiar de lugar las opciones:
-```
-| [ 2,90 metros     tu respuesta ] |
-| [ 3,05 metros         correcta ] |
-|                                  |
-|  El aro está a 3,05 metros del   |  explicación
-|  suelo.                          |
-|                                  |
-|  Lo dice Wikipedia:              |
-|  «...cita textual...»            |  evidencia
-|  Baloncesto (artículo)           |  tema
-|  Ver la fuente                   |  enlace a esa versión
-|                                  |
-|  Avisar de un error  [Siguiente] |
-```
+**Dónde.** En la app del usuario, que ya tiene ingreso con cuenta y un backend propio (`quieromoverme-club-api`). Hacer otro login acá
+sería trabajo repetido.
 
-**Final.** Aciertos, repaso de las 10 con la respuesta y su fuente, «Jugar otra vez» y «Volver al inicio».
+**Reglas propuestas**
+- Cuenta solo el desafío del día, con reloj y un solo intento.
+- **Tabla del día** y **tabla de la semana** (lunes a domingo, suma de los días). La semanal vuelve a cero, así quien llega nuevo
+  puede competir.
+- Empates: gana quien tuvo más aciertos; si siguen iguales, comparten el puesto.
+- Se ve el propio puesto aunque no esté entre los primeros.
+- Se muestra un **apodo elegido**, nunca el nombre real ni el email, y aparecer es opcional. Los menores requieren una regla propia.
+- Sin premios con valor económico. Los puntos no se mezclan con los KM del club, que se ganan al canjear beneficios.
 
-### Qué se muestra y cuándo
+**Qué haría falta**
 
-| Dato | Antes de responder | Después |
-|---|---|---|
-| Deporte | Sí | Sí |
-| Tipo de tema (deportista, club, torneo, selección, reglamento) | Sí | Sí |
-| Tema (título del artículo) | **No: puede regalar la respuesta** | Sí |
-| Explicación y cita textual | No | Sí |
-| Enlace a la fuente | No, por lo mismo | Sí |
+| Pedido | Qué hace |
+|---|---|
+| Empezar el desafío | Crea el intento y devuelve la primera pregunta **sin la correcta** |
+| Responder | Mide el tiempo, guarda, calcula y devuelve la correcta, la fuente y la pregunta siguiente |
+| Ver la tabla | Primeros puestos y el propio, del día o de la semana |
 
-El enlace apunta a la versión exacta que leyó el agente:
-`https://es.wikipedia.org/w/index.php?oldid=<revision_id>`. Así la cita coincide aunque el artículo cambie.
+Tablas: preguntas publicadas, desafío por fecha, intento (uno por persona y día), respuestas y apodo.
 
-## 5. Qué agrego a lo pedido
-1. **Cita textual** junto al enlace: es lo que diferencia al proyecto y ya está guardada.
-2. **Avisar de un error:** el jugador elige un motivo. En la primera versión se guarda en el navegador y se puede copiar.
-3. **Repaso final** con las que falló primero.
-4. **Teclado:** 1 a 4 para responder, Enter para seguir.
-5. **Atribución** a Wikipedia (CC BY-SA) visible y completa en una página «Sobre las preguntas», que además aclara que las genera
-   una IA y las aprueba una persona.
+## 7. Verificación
+Probado en Chrome a 320, 390 y 1280 px: desafío completo con teclado, vencimiento del reloj, recarga a mitad de pregunta, puntajes, racha,
+insignias, un intento por día, mismo desafío en dos navegadores, sin preguntas nuevas y falla de carga. **No probado:** teléfono real,
+Safari, lector de pantalla y compartir desde el celular.
 
-**Afuera por ahora:** usuarios, ranking, reloj, sonido, compartir, modo de dos jugadores y publicación en internet.
+## 8. Riesgos
+- **Calidad:** hasta 388 etiquetas del agente se pusieron sin ver la correcta marcada (auditoría, AUD-01). En una competencia, una
+  respuesta mal marcada molesta más: conviene hacer antes la ronda de consistencia.
+- **Preguntas que envejecen:** se detectaron 4 posibles.
+- **Cantidad:** con 10 por día y 378 preguntas, empiezan a repetirse después del primer mes.
 
-## 6. Diseño
+## 9. Decisiones
+**Tomadas (2026-12-22):** una sola trivia multideporte; tema oculto hasta responder; sin dificultad; proyecto separado; estilo de su
+app; tiempo, puntos, desafío del día, insignias y frase final.
 
-**Idea: la cancha cambia con el deporte.** Cada pregunta se juega sobre la superficie de ese deporte vista desde arriba, con sus
-líneas reglamentarias: césped, polvo de ladrillo, parquet, agua, tatami, asfalto. Quien practica un deporte reconoce su
-cancha antes de leer el nombre. Es el único gesto fuerte; todo lo demás queda quieto.
-
-**Color**
-
-| Nombre | Hex | Uso |
-|---|---|---|
-| Línea | `#FFFFFF` | Líneas de la cancha y fondo de la zona de lectura |
-| Tinta | `#14213A` | Texto |
-| Césped | `#2F7D4A` | Fútbol, rugby, polo |
-| Agua | `#1B6FA8` | Pileta, vela y hockey sobre césped sintético azul |
-| Polvo de ladrillo | `#B4502D` | Tenis |
-| Parquet | `#C88A48` | Básquet, vóley, handball, futsal |
-
-Tatami (`#C9B458`) y asfalto (`#4B5663`) completan combate y motor. El verde y el rojo de acierto y error se usan **solo** en la
-respuesta, siempre con texto e ícono: sobre césped o ladrillo, el color solo no alcanza.
-
-**Tipografía:** una sola familia, **Archivo**, de Omnibus-Type, fundición de Buenos Aires. Su eje de ancho da los dos tonos:
-condensada y pesada para el avance y el resultado, normal para leer. Se aloja en el proyecto. Licencia y ejes se verifican al
-construir.
-
-**Composición:** alineada a la izquierda. La superficie ocupa la franja superior y asoma en los bordes; la pregunta y las opciones
-van siempre sobre blanco, para que la lectura no dependa del deporte. En pantallas anchas, la cancha pasa a un costado.
-
-**Movimiento:** uno solo. Al cambiar de deporte, las líneas se trazan como si se marcara la cancha (menos de medio segundo). Con
-«reducir movimiento», aparecen directamente.
-
-**Textos:** español neutro, sin voseo, como las preguntas. Botones con lo que hacen: «Jugar», «Siguiente», «Ver la fuente».
-
-### Revisión de la propuesta
-- **Descartado, tablero electrónico negro con números verdes:** es lo primero que sale para «trivia deportiva» y habla de mirar
-  un partido, no de jugarlo.
-- **Descartado, una tarjeta por opción con sombra y un color por categoría:** serviría igual para cualquier trivia.
-- **Corregido:** la cancha era el fondo completo. Con preguntas de hasta 187 caracteres, las líneas estorbaban la lectura.
-- **Riesgo:** dibujar bien cada cancha lleva trabajo. Se empieza con 7 superficies; el resto usa una pista neutra.
-
-## 7. Datos y arquitectura
-- Carpeta nueva **`juego/`**: HTML, CSS y JavaScript sin framework ni paso de compilación, como el panel actual.
-- **`juego/datos/preguntas.json`**, generado por un comando nuevo desde `datos/trivias.db`. El juego no toca la base, no llama a
-  ningún LLM y no gasta cuota.
-- **Entra solo:** `origen = agente`, última etiqueta principal «Publicar», una sola opción correcta, evidencia y `revision_id`.
-- **No se exporta:** etiquetas, motivos, veredictos, modelos ni lotes.
-
-```
-{ id, deporte, superficie, tipo_tema, pregunta,
-  opciones: [4 textos], correcta: 0-3, explicacion, evidencia,
-  fuente: { titulo, url_version, revision_id } }
-```
-
-- **Límite conocido:** la respuesta viaja al navegador y se podría espiar. No importa sin ranking; con ranking haría falta un
-  servidor que corrija.
-- **Para la app futura:** el mismo formato puede salir de una API sin cambiar las pantallas.
-
-## 8. Estados
-- **Cargando:** la estructura de la pantalla, sin saltos al llegar los datos.
-- **Sin preguntas nuevas:** «Ya respondiste todas» y dos salidas: volver a empezar o ir al inicio.
-- **No se pudieron cargar las preguntas:** qué pasó y «Reintentar».
-- **Partida a medias:** al volver, se ofrece seguirla.
-
-## 9. Accesibilidad y calidad
-WCAG 2.2 AA: contraste medido en cada superficie, foco visible, zonas de toque de 44 px, zoom al 200 %, resultado anunciado al
-lector de pantalla y orden de foco que lleva a la explicación. Todo el texto se escapa antes de mostrarse.
-
-## 10. Fases
-
-| Fase | Qué | Hecho cuando |
-|---|---|---|
-| 1. Datos | Exportador y superficies | Las pruebas confirman que no entra nada sin «Publicar» ni campos internos |
-| 2. Partida | Pregunta, respuesta, fuente y final, con estilo mínimo | Se juega una partida completa con teclado y en 390 px |
-| 3. Diseño | Superficies, tipografía y movimiento | Capturas aprobadas por el usuario en celular y compu |
-| 4. Extras | Sin repetir, seguir partida, avisar de un error | Cada estado de §8 probado |
-
-Cada fase termina con commit y con lo que se verificó. No se empieza la siguiente sin el visto bueno.
-
-## 11. Riesgos
-- **Calidad del contenido:** hasta 388 etiquetas del agente se pusieron sin ver la opción correcta marcada (auditoría, AUD-01). El
-  juego muestra el error si lo hay; conviene hacer antes la ronda de consistencia.
-- **Preguntas que envejecen** («distancia actual», «récord»): se detectaron 4 posibles entre las no rechazadas. Revisarlas antes.
-
-## 12. Decisiones del usuario (2026-12-22)
-1. La cancha que cambia con el deporte: se prueba.
-2. El tema queda oculto hasta responder.
-3. Proyecto separado, en `juego/`.
-4. La dificultad no se muestra.
-5. Una sola trivia multideporte, sin elegir deporte, con la invitación «¿Cuánto sabes de deporte?».
-6. El estilo se rehace según la app del usuario; falta recibir la información. §6 queda en suspenso.
+**Pendientes:**
+1. Ranking: ¿tabla del día y de la semana, como se propone?
+2. ¿Se construye dentro de la app con su login, o primero una prueba en esta computadora?

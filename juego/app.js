@@ -18,16 +18,22 @@ let guardado = leer();
 
 // --- Lo que se recuerda en este navegador ---
 function leer() {
-  const vacio = { jugadas: [], partida: null, avisos: [], mejor: 0 };
-  try {
-    const g = JSON.parse(localStorage.getItem(CLAVE)) || {};
-    return {
-      jugadas: Array.isArray(g.jugadas) ? g.jugadas : [],
-      partida: g.partida && Array.isArray(g.partida.ids) && Array.isArray(g.partida.puntos) ? g.partida : null,
-      avisos: Array.isArray(g.avisos) ? g.avisos : [],
-      mejor: Number(g.mejor) || 0,
-    };
-  } catch { return vacio; }
+  let g = {};
+  try { g = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch { /* dato roto o sin almacenamiento */ }
+  const lista = (v) => (Array.isArray(v) ? v : []);
+  const t = g.totales || {}, d = g.diario || {};
+  return {
+    jugadas: lista(g.jugadas),
+    partida: g.partida && g.partida.tipo && Array.isArray(g.partida.ids) && Array.isArray(g.partida.puntos) ? g.partida : null,
+    avisos: lista(g.avisos),
+    mejor: Number(g.mejor) || 0,
+    sinReloj: g.sinReloj === true,
+    totales: { puntos: Number(t.puntos) || 0, aciertos: Number(t.aciertos) || 0, rapidas: Number(t.rapidas) || 0,
+      deportes: lista(t.deportes), fuentes: lista(t.fuentes), perfectas: Number(t.perfectas) || 0 },
+    diario: { fecha: d.fecha || null, racha: Number(d.racha) || 0, mejorRacha: Number(d.mejorRacha) || 0,
+      hechos: Number(d.hechos) || 0, puntos: Number(d.puntos) || 0, marcas: lista(d.marcas) },
+    insignias: lista(g.insignias),
+  };
 }
 function guardar() {
   try { localStorage.setItem(CLAVE, JSON.stringify(guardado)); } catch { /* sin almacenamiento, se juega igual */ }
@@ -66,21 +72,57 @@ function mezclar(lista) {
   }
   return r;
 }
-function sortear() {
-  const jugadas = new Set(guardado.jugadas);
-  const libres = mezclar(datos.preguntas.filter((p) => !jugadas.has(p.id)));
+// Un deporte distinto por pregunta, salvo que no alcance.
+function deportesDistintos(lista) {
   const deportes = new Set();
-  const primero = [], resto = []; // un deporte distinto por pregunta, salvo que no alcance
-  for (const p of libres) {
+  const primero = [], resto = [];
+  for (const p of lista) {
     (deportes.has(p.deporte) ? resto : primero).push(p);
     deportes.add(p.deporte);
   }
   return [...primero, ...resto].slice(0, LARGO);
 }
-function empezar(conReloj = true) {
-  const elegidas = sortear();
+// El desafío sale solo de la fecha de Argentina: con las mismas preguntas publicadas, es igual para todos.
+const fechaHoy = (cuando = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(cuando);
+const correrDia = (fecha, n) => new Date(Date.parse(`${fecha}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+const diaAnterior = (fecha) => correrDia(fecha, -1);
+const diaSiguiente = (fecha) => correrDia(fecha, 1);
+function revuelto(texto) { // FNV-1a con mezcla final: un orden fijo por fecha
+  let h = 2166136261;
+  for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619);
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+// Repasa los días desde el primero para preferir siempre las preguntas menos usadas.
+const PRIMER_DIA = "2026-12-22";
+const desafios = new Map();
+function delDia(fecha) {
+  if (!desafios.size) {
+    const usos = new Map(datos.preguntas.map((p) => [p.id, 0]));
+    const ultimo = fecha > PRIMER_DIA ? fecha : PRIMER_DIA;
+    for (let dia = PRIMER_DIA; dia <= ultimo; dia = diaSiguiente(dia)) {
+      const orden = datos.preguntas.map((p) => ({ p, usos: usos.get(p.id), h: revuelto(`${dia} ${p.id}`) }))
+        .sort((a, b) => a.usos - b.usos || a.h - b.h || (a.p.id < b.p.id ? -1 : 1));
+      const elegidas = deportesDistintos(orden.map((o) => o.p));
+      elegidas.forEach((p) => usos.set(p.id, usos.get(p.id) + 1));
+      desafios.set(dia, elegidas);
+    }
+  }
+  if (!desafios.has(fecha)) { desafios.clear(); return delDia(fecha < PRIMER_DIA ? PRIMER_DIA : fecha); }
+  return desafios.get(fecha);
+}
+function sortear() {
+  const fuera = new Set([...guardado.jugadas, ...delDia(fechaHoy()).map((p) => p.id)]); // sin adelantar el desafío
+  return deportesDistintos(mezclar(datos.preguntas.filter((p) => !fuera.has(p.id))));
+}
+function empezar(tipo) {
+  const fecha = fechaHoy();
+  if (tipo === "diario" && guardado.diario.fecha === fecha) return verInicio();
+  const elegidas = tipo === "diario" ? delDia(fecha) : sortear();
   if (!elegidas.length) return verAgotado();
-  guardado.partida = { ids: elegidas.map((p) => p.id), respuestas: [], puntos: [], i: 0, conReloj, vence: null };
+  guardado.partida = { tipo, fecha, ids: elegidas.map((p) => p.id), respuestas: [], puntos: [], i: 0,
+    conReloj: !guardado.sinReloj, vence: null };
   guardar();
   verPregunta();
 }
@@ -103,6 +145,13 @@ function responder(n) {
   partida.respuestas[partida.i] = n;
   partida.puntos[partida.i] = puntosDe(n === p.correcta, partida.conReloj, segundos);
   if (!guardado.jugadas.includes(p.id)) guardado.jugadas.push(p.id);
+  const t = guardado.totales;
+  t.puntos += partida.puntos[partida.i];
+  if (n === p.correcta) {
+    t.aciertos += 1;
+    if (partida.puntos[partida.i] === PUNTOS_ACIERTO + PUNTOS_BONO) t.rapidas += 1;
+    if (!t.deportes.includes(p.deporte)) t.deportes.push(p.deporte);
+  }
   guardar();
   marcarRespuesta(p, n);
 }
@@ -132,19 +181,91 @@ function andarReloj() {
   pintar();
 }
 
+// --- Insignias: premian variedad, aciertos y revisar la fuente, no la cantidad de partidas ---
+const INSIGNIAS = [
+  { id: "debut", nombre: "Debut", como: "Completá un desafío del día", meta: 1, van: () => guardado.diario.hechos },
+  { id: "ritmo", nombre: "Buen ritmo", como: "Hacé el desafío 3 días seguidos", meta: 3, van: () => guardado.diario.mejorRacha },
+  { id: "constancia", nombre: "Constancia", como: "Hacé el desafío 7 días seguidos", meta: 7, van: () => guardado.diario.mejorRacha },
+  { id: "perfecta", nombre: "Partida perfecta", como: `Acertá las ${LARGO} de una partida`, meta: 1, van: () => guardado.totales.perfectas },
+  { id: "reflejos", nombre: "Reflejos", como: "Cobrá 20 bonos completos por rapidez", meta: 20, van: () => guardado.totales.rapidas },
+  { id: "polideportivo", nombre: "Polideportivo", como: "Acertá en 25 deportes distintos", meta: 25, van: () => guardado.totales.deportes.length },
+  { id: "cien", nombre: "Cien aciertos", como: "Llegá a 100 respuestas correctas", meta: 100, van: () => guardado.totales.aciertos },
+  { id: "fuente", nombre: "Voy a la fuente", como: "Abrí la fuente de 10 respuestas", meta: 10, van: () => guardado.totales.fuentes.length },
+];
+function otorgar() {
+  const nuevas = INSIGNIAS.filter((i) => !guardado.insignias.includes(i.id) && i.van() >= i.meta);
+  guardado.insignias.push(...nuevas.map((i) => i.id));
+  return nuevas;
+}
+// El aro de la marca: se completa con el avance.
+function aro(i) {
+  const ganada = guardado.insignias.includes(i.id);
+  const van = Math.min(i.van(), i.meta);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 64 64");
+  svg.setAttribute("aria-hidden", "true");
+  for (const clase of ["aro-fondo", "aro-avance"]) {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    for (const [k, v] of Object.entries({ class: clase, cx: 32, cy: 32, r: 27, pathLength: 100 })) c.setAttribute(k, v);
+    if (clase === "aro-avance") c.setAttribute("stroke-dasharray", `${ganada ? 100 : (100 * van) / i.meta} 100`);
+    if (clase === "aro-fondo" || ganada || van) svg.append(c);
+  }
+  return el("li", { class: `insignia${ganada ? " ganada" : ""}` },
+    el("span", { class: "aro" }, svg, el("span", { class: "aro-centro", "aria-hidden": "true" }, ganada ? "✓" : String(i.meta))),
+    el("span", {}, el("strong", {}, i.nombre), el("span", { class: "como" }, ganada ? "Ganada" : i.como),
+      !ganada && i.meta > 1 && el("span", { class: "como" }, `Vas ${van} de ${i.meta}`)));
+}
+
 // --- Pantallas ---
 const portada = (...hijos) => el("div", { class: "portada" }, el("header", { class: "centro" }, marcaQM()), el("main", { class: "centro" }, hijos));
 
+const rachaVigente = () => ([fechaHoy(), diaAnterior(fechaHoy())].includes(guardado.diario.fecha) ? guardado.diario.racha : 0);
+const cuantos = (n, uno, varios) => `${conMiles(n)} ${n === 1 ? uno : varios}`;
+
 function verInicio() {
-  const partida = guardado.partida;
+  const hoy = fechaHoy();
+  if (guardado.partida && guardado.partida.tipo === "diario" && guardado.partida.fecha !== hoy) { guardado.partida = null; guardar(); }
+  const { partida, diario, totales } = guardado;
+  const hecho = diario.fecha === hoy;
+  const enDiario = partida && partida.tipo === "diario";
+  const libre = partida && !enDiario
+    ? boton(`Seguir la partida libre, ${partida.i + 1} de ${partida.ids.length}`, verPregunta, "boton claro")
+    : boton("Jugar una partida libre", () => empezar("libre"), "boton claro");
+  const botones = enDiario ? [boton(`Seguir el desafío, ${partida.i + 1} de ${partida.ids.length}`, verPregunta)]
+    : hecho ? [libre, botonCompartir()]
+      : [boton("Empezá el desafío del día", () => empezar("diario")), libre];
+  const reloj = el("input", { type: "checkbox", id: "con-reloj", checked: !guardado.sinReloj });
+  reloj.addEventListener("change", () => { guardado.sinReloj = !reloj.checked; guardar(); });
+  const racha = rachaVigente();
+  const dato = (n, texto) => el("li", {}, el("strong", {}, conMiles(n)), el("span", {}, texto));
   mostrar(portada(
     el("h1", { tabindex: "-1" }, "¿Cuánto sabés de deporte?"),
-    el("p", { class: "bajada" }, `${LARGO} preguntas de deportes distintos, contra reloj. Cuanto antes acertás, más puntos sumás.`),
-    guardado.mejor > 0 && el("p", { class: "mejor" }, `Tu mejor partida: ${conMiles(guardado.mejor)} puntos`),
-    el("div", { class: "fila" }, partida
-      ? [boton(`Seguir en la pregunta ${partida.i + 1} de ${partida.ids.length}`, verPregunta), boton("Empezar otra", () => empezar(), "boton claro")]
-      : [boton("Jugar", () => empezar()), boton("Jugar sin reloj", () => empezar(false), "boton claro")]),
-    el("p", { class: "fila" }, boton("Sobre las preguntas", verSobre, "enlace"))));
+    el("p", { class: "bajada" }, hecho
+      ? `Ya hiciste el desafío de hoy: ${aciertosDe(diario.marcas)} de ${diario.marcas.length} y ${conMiles(diario.puntos)} puntos. Mañana hay otro.`
+      : `Cada día, un desafío de ${LARGO} preguntas de deportes distintos, las mismas para todos.`),
+    el("div", { class: "fila" }, botones),
+    !enDiario && el("label", { class: "con-reloj" }, reloj, el("span", {}, "Contra reloj: cuanto antes acertás, más puntos sumás")),
+    totales.puntos > 0 && el("ul", { class: "datos" },
+      dato(totales.puntos, "puntos en total"), dato(racha, racha === 1 ? "día seguido" : "días seguidos"),
+      dato(guardado.insignias.length, guardado.insignias.length === 1 ? "insignia" : "insignias"))),
+  el("section", { class: "centro vitrina", "aria-labelledby": "vitrina" },
+    el("h2", { class: "seccion", id: "vitrina" }, "Tus insignias"),
+    el("ul", { class: "insignias" }, INSIGNIAS.map(aro)),
+    el("p", {}, boton("Sobre las preguntas", verSobre, "enlace"))));
+}
+
+const aciertosDe = (marcas) => marcas.filter(Boolean).length;
+function botonCompartir() {
+  const b = boton("Compartir el resultado", async () => {
+    const { fecha, marcas, puntos } = guardado.diario;
+    const [, mes, dia] = fecha.split("-");
+    const text = `¿Cuánto sabés de deporte?\nDesafío del ${Number(dia)}/${Number(mes)}: ${aciertosDe(marcas)} de ${marcas.length}, ${conMiles(puntos)} puntos\n${marcas.map((m) => (m ? "🟦" : "⬜")).join("")}`;
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else { await navigator.clipboard.writeText(text); b.textContent = "Resultado copiado"; }
+    } catch (e) { if (e.name !== "AbortError") b.textContent = "El navegador no dejó compartir"; }
+  }, "boton claro");
+  return b;
 }
 
 function verPregunta() {
@@ -155,7 +276,7 @@ function verPregunta() {
     el("header", { class: "franja" }, el("div", { class: "centro" },
       el("div", { class: "franja-datos" },
         el("div", {}, el("p", { class: "deporte" }, p.deporte),
-          el("p", { class: "avance" }, `Pregunta ${partida.i + 1} de ${partida.ids.length}`)),
+          el("p", { class: "avance" }, `${partida.tipo === "diario" ? "Desafío del día, pregunta" : "Pregunta"} ${partida.i + 1} de ${partida.ids.length}`)),
         el("p", { class: "puntos", id: "puntos" }, `${conMiles(totalPuntos(partida))} puntos`)),
       partida.conReloj && el("div", { class: "reloj", role: "timer", "aria-label": "Tiempo para responder" },
         el("div", { class: "reloj-barra" }, el("span")), el("span", { class: "reloj-numero" })))),
@@ -172,12 +293,18 @@ function verPregunta() {
 }
 
 function enlaceFuente(p) {
-  return el("a", { href: p.fuente.url_version, target: "_blank", rel: "noopener noreferrer" },
+  const abrir = () => {
+    const vistas = guardado.totales.fuentes;
+    if (!vistas.includes(p.id)) { vistas.push(p.id); guardar(); }
+  };
+  return el("a", { href: p.fuente.url_version, target: "_blank", rel: "noopener noreferrer", clic: abrir },
     `Ver la fuente: ${p.fuente.titulo}`);
 }
 function marcarRespuesta(p, n) {
   const partida = guardado.partida;
   const ganados = partida.puntos[partida.i];
+  let seguidas = 0;
+  while (partida.puntos[partida.i - seguidas] > 0) seguidas += 1;
   const reloj = document.querySelector(".reloj");
   if (reloj) reloj.hidden = true;
   document.getElementById("puntos").textContent = `${conMiles(totalPuntos(partida))} puntos`;
@@ -189,7 +316,7 @@ function marcarRespuesta(p, n) {
   const cita = el("blockquote", {}, `«${p.evidencia}»`);
   const titulo = el("h2", { tabindex: "-1" }, 
     n === p.correcta ? "¡Correcto!" : n === SIN_RESPUESTA ? `Se acabó el tiempo. Era: ${p.opciones[p.correcta]}` : `Era: ${p.opciones[p.correcta]}`,
-    ganados > 0 && el("span", { class: "ganados" }, `+${ganados} puntos`));
+    ganados > 0 && el("span", { class: "ganados" }, `+${ganados} puntos${seguidas > 1 ? `, ${seguidas} seguidas` : ""}`));
   const resultado = el("section", { class: "resultado" }, titulo,
     p.explicacion && el("p", {}, p.explicacion),
     el("div", { class: "fuente" },
@@ -237,6 +364,16 @@ function verFinal() {
   const anterior = guardado.mejor;
   const esMarca = partida.conReloj && puntos > anterior;
   if (esMarca) guardado.mejor = puntos;
+  if (aciertos === LARGO) guardado.totales.perfectas += 1;
+  const esDiario = partida.tipo === "diario";
+  if (esDiario && guardado.diario.fecha !== partida.fecha) {
+    const d = guardado.diario;
+    d.racha = d.fecha === diaAnterior(partida.fecha) ? d.racha + 1 : 1;
+    d.mejorRacha = Math.max(d.mejorRacha, d.racha);
+    d.hechos += 1;
+    Object.assign(d, { fecha: partida.fecha, puntos, marcas: jugadas.map(({ p, n }) => n === p.correcta) });
+  }
+  const nuevas = otorgar();
   guardado.partida = null;
   guardar();
   const item = ({ p, n }) => el("li", {},
@@ -246,7 +383,8 @@ function verFinal() {
     enlaceFuente(p));
   const seccion = (titulo, lista) => lista.length
     ? [el("h2", { class: "seccion" }, titulo), el("ul", { class: "repaso" }, lista.map(item))] : [];
-  const nota = !partida.conReloj ? "Jugaste sin reloj: no cuenta para tu mejor partida."
+  const nota = esDiario ? `Desafío del día completo. Llevás ${cuantos(guardado.diario.racha, "día seguido", "días seguidos")}.`
+    : !partida.conReloj ? "Jugaste sin reloj: no cuenta para tu mejor partida."
     : esMarca ? (anterior ? `Es tu mejor partida. La anterior era de ${conMiles(anterior)}.` : "Es tu primera marca. Tratá de superarla.")
       : `Tu mejor partida: ${conMiles(anterior)} puntos.`;
   mostrar(el("div", { class: "final" },
@@ -255,7 +393,11 @@ function verFinal() {
       el("p", { class: "total" }, `${conMiles(puntos)} puntos, ${aciertos} de ${jugadas.length} correctas`),
       el("p", { class: "nota" }, nota))),
     el("main", { class: "centro" },
-      el("div", { class: "fila" }, boton("Jugar otra vez", () => empezar(partida.conReloj)), boton("Volver al inicio", verInicio, "boton claro")),
+      nuevas.length > 0 && el("section", { class: "premio" },
+        el("h2", {}, nuevas.length === 1 ? "Ganaste una insignia" : `Ganaste ${nuevas.length} insignias`),
+        el("ul", { class: "insignias" }, nuevas.map(aro))),
+      el("div", { class: "fila" }, esDiario ? [boton("Volver al inicio", verInicio), botonCompartir()]
+        : [boton("Jugar otra", () => empezar("libre")), boton("Volver al inicio", verInicio, "boton claro")]),
       seccion("Para repasar", jugadas.filter(({ p, n }) => n !== p.correcta)),
       seccion("Las que acertaste", jugadas.filter(({ p, n }) => n === p.correcta)))));
 }
@@ -265,7 +407,7 @@ function verAgotado() {
     el("h1", { tabindex: "-1" }, "Ya respondiste todas"),
     el("p", { class: "bajada" }, `Eran ${conMiles(datos.preguntas.length)}. Podés volver a jugarlas desde el principio.`),
     el("div", { class: "fila" },
-      boton("Volver a empezar", () => { guardado.jugadas = []; empezar(); }),
+      boton("Volver a empezar", () => { guardado.jugadas = []; empezar("libre"); }),
       boton("Volver al inicio", verInicio, "boton claro"))));
 }
 
