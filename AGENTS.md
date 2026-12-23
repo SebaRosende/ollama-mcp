@@ -5,7 +5,7 @@ Proyecto: agente de trivias desde Wikipedia (TP del seminario). **Leé `docs/SPE
 ## Reglas
 - Responder y comentar en español.
 - LLM: Gemini (generador), OpenRouter (revisor, con fallback de modelos) y Groq (respaldo), por API key. **No usar OpenAI directo, Ollama ni Bedrock.**
-- Excepción autorizada por el usuario (2026-12-22): Claude Code puede hacer de revisor de las trivias de la comparación H2, con los mismos criterios y el artículo a la vista. Se guarda como `proveedor_rev = anthropic` con su modelo real, nunca como OpenRouter o Groq. No etiqueta por el usuario.
+- Excepción autorizada por el usuario (2026-12-22): Claude Code puede hacer de revisor de las trivias de la comparación H2 y de las `pendiente` de lotes anteriores (ampliada el mismo día), con los mismos criterios y el artículo a la vista. Se guarda como `proveedor_rev = anthropic` con su modelo real, nunca como OpenRouter o Groq. No etiqueta por el usuario.
 - Wikipedia: solo vía servidor MCP. **No usar `requests` ni la API REST** en el agente.
 - Agente: DeepAgents (`create_deep_agent`) con subagentes y skills.
 - Claves solo en `.env` (ignorado por git). Nunca imprimirlas, loguearlas ni commitearlas.
@@ -17,7 +17,7 @@ Proyecto: agente de trivias desde Wikipedia (TP del seminario). **Leé `docs/SPE
 ## Comandos
 - Instalar: `pip install -r requirements.txt`
 - Panel de revisión: `python scripts/revisar_trivias.py` (puerto 8000)
-- Juego: `python -m juego` (puerto 8010; exporta las publicables y las sirve)
+- Juego: `python -m juego` (puerto 8010; juego con ranking local, base `datos/juego.db`)
 - Tests: `pytest`
 - Todo se ejecuta desde la raíz del proyecto.
 

@@ -35,7 +35,8 @@ async def correr(n, semilla, log=print, ruta_db=None):
 
     async def generar_fn(_tam, _semilla, ruta, lote_id):
         await generar.correr(len(temas), semilla, ruta_db=ruta, lote_id=lote_id,
-                             temas=temas, una_por_tema=True)
+                             temas=temas, una_por_tema=True,
+                             con_respaldo=False)  # H2 compara un solo generador
 
     # cantidad=1: para tras el primer lote que guarde algo. cerrar_fn vacía: estos temas
     # no participan de la regla de agotado.

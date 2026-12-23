@@ -31,6 +31,3 @@ docs/fuentes_datina.md
 
 # CSV de datos externos (no versionar)
 docs/cvs-datina/
-
-# Preguntas exportadas del juego (se regeneran con python -m juego)
-juego/datos/

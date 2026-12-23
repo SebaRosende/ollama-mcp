@@ -135,7 +135,12 @@ def armar_pedido(conn, temas, una_por_tema=False):
     return "\n".join(lineas)
 
 
-async def correr(n, semilla, ruta_db=None, lote_id=None, temas=None, una_por_tema=False):
+def cadena_proveedores(con_respaldo=True):
+    respaldos = (config.PROVEEDOR_RESPALDO, "openrouter") if con_respaldo else ()
+    return list(dict.fromkeys((config.PROVEEDOR_GEN, *respaldos)))
+
+
+async def correr(n, semilla, ruta_db=None, lote_id=None, temas=None, una_por_tema=False, con_respaldo=True):
     """Corre un lote. Con `temas` usa esos en vez de elegirlos de la rotación."""
     from agente.agente import crear_agente
 
@@ -165,10 +170,7 @@ async def correr(n, semilla, ruta_db=None, lote_id=None, temas=None, una_por_tem
 
     inicio = time.monotonic()
     async with abrir_checkpointer() as checkpointer:
-        proveedores = []
-        for proveedor in (config.PROVEEDOR_GEN, config.PROVEEDOR_RESPALDO, "openrouter"):
-            if proveedor not in proveedores:
-                proveedores.append(proveedor)
+        proveedores = cadena_proveedores(con_respaldo)
         resultado = None
         ultimo_error = None
         for proveedor in proveedores:

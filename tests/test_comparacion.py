@@ -1,5 +1,5 @@
 from agente import comparacion, config, tools
-from agente.generar import armar_pedido
+from agente.generar import armar_pedido, cadena_proveedores
 from almacen import db
 
 
@@ -29,3 +29,10 @@ def test_con_revision_externa_el_agente_no_tiene_la_tool_revisora(tmp_path, monk
     assert "revisar_trivia" in nombres()
     monkeypatch.setattr(config, "REVISION_MODO", "externa")
     assert "revisar_trivia" not in nombres()
+
+
+def test_la_comparacion_no_cambia_de_generador(monkeypatch):
+    monkeypatch.setattr(config, "PROVEEDOR_GEN", "gemini")
+    monkeypatch.setattr(config, "PROVEEDOR_RESPALDO", "groq")
+    assert cadena_proveedores() == ["gemini", "groq", "openrouter"]
+    assert cadena_proveedores(con_respaldo=False) == ["gemini"]

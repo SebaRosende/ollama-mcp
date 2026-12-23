@@ -1,9 +1,4 @@
-"""Exporta a juego/datos/preguntas.json las trivias que el usuario marcó «Publicar».
-
-    python -m juego.exportar
-
-Lee la base en solo lectura. No llama a ningún LLM (docs/SPEC_front_trivia.md, 7).
-"""
+"""Preguntas del juego: las trivias que el usuario marcó «Publicar». Solo lectura, sin LLM."""
 
 import json
 import sqlite3
@@ -11,7 +6,6 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 BASE = RAIZ / "datos" / "trivias.db"
-SALIDA = RAIZ / "juego" / "datos" / "preguntas.json"
 
 
 def convertir(fila):
@@ -29,15 +23,12 @@ def convertir(fila):
         "correcta": correctas[0],
         "explicacion": fila["explicacion"] or "",
         "evidencia": fila["evidencia"],
-        "fuente": {
-            "titulo": fila["titulo"],
-            "url_version": f"https://es.wikipedia.org/w/index.php?oldid={int(fila['revision_id'])}",
-            "revision_id": int(fila["revision_id"]),
-        },
+        "titulo": fila["titulo"],
+        "url": f"https://es.wikipedia.org/w/index.php?oldid={int(fila['revision_id'])}",
     }
 
 
-def exportar(base=BASE, salida=SALIDA):
+def publicadas(base=BASE):
     conn = sqlite3.connect(f"{Path(base).resolve().as_uri()}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     try:
@@ -48,14 +39,4 @@ def exportar(base=BASE, salida=SALIDA):
             ORDER BY t.id""").fetchall()
     finally:
         conn.close()
-    preguntas = [p for p in map(convertir, filas) if p]
-    salida = Path(salida)
-    salida.parent.mkdir(parents=True, exist_ok=True)
-    salida.write_text(json.dumps({"preguntas": preguntas}, ensure_ascii=False, indent=1),
-                      encoding="utf-8")
-    return preguntas, len(filas) - len(preguntas)
-
-
-if __name__ == "__main__":
-    preguntas, descartadas = exportar()
-    print(f"{len(preguntas)} preguntas exportadas, {descartadas} descartadas por datos incompletos.")
+    return [p for p in map(convertir, filas) if p]
