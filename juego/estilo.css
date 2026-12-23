@@ -1,0 +1,90 @@
+@font-face { font-family: Archivo; src: url(fuentes/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root { --tinta: #14213a; --suave: #4a566d; --raya: #c3cad6; --bien: #1c6b3a; --mal: #a8261d; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--tinta); font: 1.0625rem/1.5 Archivo, system-ui, sans-serif; }
+h1, h2, h3, p, ol, ul, blockquote { margin: 0; padding: 0; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #1b6fa8; outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+svg { display: block; width: 100%; height: 100%; }
+.lleno { fill: #fff; stroke: none; }
+
+main { padding: 1.5rem 1.25rem 2rem; }
+.titulo { font-size: clamp(2.5rem, 11vw, 4.5rem); font-stretch: 68%; font-weight: 800; line-height: .95; letter-spacing: -.01em; }
+.bajada { margin-top: .75rem; max-width: 34rem; color: var(--suave); }
+.boton { min-height: 48px; padding: .65rem 1.4rem; border: 2px solid var(--tinta); border-radius: 4px; background: var(--tinta); color: #fff; font-weight: 650; }
+.boton:hover { background: #26375a; }
+.boton.claro { background: #fff; color: var(--tinta); }
+.boton.claro:hover { background: #eef1f6; }
+.enlace { min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: .18em; }
+.fila { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+
+/* Inicio */
+.inicio main { max-width: 72rem; margin: 0 auto; }
+.inicio .cancha { display: none; }
+.seguir { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-top: 1.5rem; padding: 1rem 0; border-block: 2px solid var(--tinta); }
+.grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; margin-top: 1.75rem; list-style: none; }
+.grupos li:first-child { grid-column: 1 / -1; }
+.grupo { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.grupo .dibujo { display: flex; height: 6.5rem; overflow: hidden; }
+.dibujo svg { flex: 1; min-width: 0; }
+.grupos li:first-child .dibujo { height: 9rem; }
+.grupo strong { display: block; margin-top: .5rem; font-size: 1.45rem; font-stretch: 72%; font-weight: 750; line-height: 1.1; }
+.grupo:hover strong { text-decoration: underline; text-decoration-thickness: 2px; }
+.grupo .cuantas { color: var(--suave); font-size: .9375rem; }
+.pie { margin-top: 2.5rem; }
+
+/* Partida */
+.partida .cancha { height: clamp(6.5rem, 21vh, 11rem); overflow: hidden; }
+.encabezado { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.deporte { font-size: 1.9rem; font-stretch: 70%; font-weight: 800; line-height: 1.05; }
+.avance { white-space: nowrap; font-stretch: 85%; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tipo { color: var(--suave); }
+.pregunta { margin: 1rem 0 1.25rem; font-size: clamp(1.25rem, 5.2vw, 1.75rem); font-weight: 620; line-height: 1.28; text-wrap: pretty; }
+.opciones { display: grid; gap: .625rem; list-style: none; }
+.opcion { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 52px; padding: .65rem 1rem; border: 2px solid var(--tinta); border-radius: 4px; background: #fff; text-align: left; font-weight: 520; overflow-wrap: anywhere; }
+.opcion:not([aria-disabled]):hover { background: #eef1f6; }
+.opcion[aria-disabled] { cursor: default; border-color: var(--raya); color: var(--suave); }
+.opcion.bien { border-color: var(--bien); background: var(--bien); color: #fff; }
+.opcion.mal { border-color: var(--mal); color: var(--mal); }
+.marca { flex: none; font-size: .9375rem; font-weight: 700; }
+.resultado { margin-top: 1.5rem; scroll-margin-bottom: 6rem; }
+.resultado h2 { font-size: 1.6rem; font-stretch: 78%; font-weight: 780; line-height: 1.15; }
+.resultado > p { margin-top: .5rem; }
+.fuente { margin-top: 1.25rem; padding-top: 1rem; border-top: 2px solid var(--raya); }
+.fuente blockquote { margin: .35rem 0 .6rem; font-size: 1rem; color: var(--suave); }
+.fuente summary { min-height: 44px; padding-top: .6rem; cursor: pointer; }
+.fuente a { display: inline-block; padding: .55rem 0; font-weight: 650; }
+.barra { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.25rem -1.25rem -2rem; padding: .75rem 1.25rem; background: #fff; border-top: 1px solid var(--raya); }
+.aviso { margin-top: .75rem; }
+.aviso label { display: block; font-weight: 600; }
+.aviso select { width: 100%; min-height: 48px; margin: .4rem 0 .75rem; padding: 0 .75rem; border: 2px solid var(--tinta); border-radius: 4px; background: #fff; }
+
+/* Final */
+.repaso { margin-top: 1rem; list-style: none; }
+.repaso li { padding: 1rem 0; border-top: 1px solid var(--raya); }
+.repaso .enunciado { font-weight: 620; }
+.repaso .falla { color: var(--mal); }
+.repaso .acierto { color: var(--bien); font-weight: 620; }
+h2.seccion { margin-top: 2rem; font-size: 1.45rem; font-stretch: 78%; font-weight: 750; }
+.texto { max-width: 38rem; }
+.texto p { margin-top: 1rem; }
+
+@media (min-width: 40rem) { .grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 60rem) {
+  .grupos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .partida { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .partida .cancha { position: sticky; top: 0; height: 100vh; }
+  .partida main { width: 100%; max-width: 46rem; padding: 3rem 3.5rem 2rem; }
+  .barra { margin-inline: 0; padding-inline: 0; }
+}
+
+/* Un solo movimiento: al cambiar de deporte se marca la cancha. */
+@media (prefers-reduced-motion: no-preference) {
+  .marcar path:not(.cortada) { stroke-dasharray: 1; animation: marcar .45s ease-out both; }
+  .marcar .cortada, .marcar .lleno { animation: aparecer .2s .3s both; }
+  @keyframes marcar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes aparecer { from { opacity: 0; } }
+}

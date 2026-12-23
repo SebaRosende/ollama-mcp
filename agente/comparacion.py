@@ -50,6 +50,7 @@ def main():
     args = parser.parse_args()
     if not lotes.tomar_lock():
         raise SystemExit("Ya hay otra corrida activa (datos/GENERANDO.lock).")
+    config.REVISION_MODO = "externa"  # las revisa Claude Code (AGENTS.md), no OpenRouter
     lotes.silenciar_ruido()
     log = lotes.Registro(lotes.CARPETA_LOGS / f"comparacion-{datetime.now():%Y%m%d-%H%M%S}.log")
     try:

@@ -100,7 +100,8 @@ def armar_pedido(conn, temas, una_por_tema=False):
     lineas = [
         "Generá exactamente UNA trivia por tema. El tema es el título exacto del artículo: "
         "obtenelo con obtener_articulo y no uses otro artículo. La pregunta tiene que ser "
-        "deportiva. Si una trivia queda rechazada, probá una sola vez más con otro hecho:"
+        "deportiva. Si una trivia queda rechazada, probá una sola vez más con otro hecho. "
+        "No llames a revisar_trivia: la revisión se hace después, por fuera:"
         if una_por_tema else
         "Generá tantas trivias como hechos distintos y verificables tenga cada artículo. "
         "Empezá al menos con una trivia por tema:"

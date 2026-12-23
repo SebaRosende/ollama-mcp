@@ -16,6 +16,8 @@ Proyecto: agente de trivias desde Wikipedia (TP del seminario). **Leé `docs/SPE
 
 ## Comandos
 - Instalar: `pip install -r requirements.txt`
+- Panel de revisión: `python scripts/revisar_trivias.py` (puerto 8000)
+- Juego: `python -m juego` (puerto 8010; exporta las publicables y las sirve)
 - Tests: `pytest`
 - Todo se ejecuta desde la raíz del proyecto.
 

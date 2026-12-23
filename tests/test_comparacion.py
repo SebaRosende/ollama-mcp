@@ -1,4 +1,4 @@
-from agente import comparacion
+from agente import comparacion, config, tools
 from agente.generar import armar_pedido
 from almacen import db
 
@@ -22,3 +22,10 @@ def test_temas_reservados_no_entran_en_la_rotacion_y_se_cubren(tmp_path):
     assert "informar_tema_agotado" not in pedido
     assert "informar_tema_agotado" in armar_pedido(conn, temas)
     conn.close()
+
+
+def test_con_revision_externa_el_agente_no_tiene_la_tool_revisora(tmp_path, monkeypatch):
+    nombres = lambda: {t.name for t in tools.crear_tools(tmp_path / "t.db", "lote")}
+    assert "revisar_trivia" in nombres()
+    monkeypatch.setattr(config, "REVISION_MODO", "externa")
+    assert "revisar_trivia" not in nombres()

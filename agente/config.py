@@ -40,7 +40,7 @@ MODELOS_OPENROUTER = tuple(
 PROVEEDOR_REV = os.getenv("PROVEEDOR_REV", "openrouter")
 MODELO_REV = os.getenv("MODELO_REV", MODELO_OPENROUTER)
 MODELO_REV_RESPALDO = os.getenv("MODELO_REV_RESPALDO", MODELO_RESPALDO)
-REVISION_MODO = os.getenv("REVISION_MODO", "tool")  # tool | rubrica
+REVISION_MODO = os.getenv("REVISION_MODO", "tool")  # tool | rubrica | externa
 RUBRICA_MAX_ITERACIONES = int(os.getenv("RUBRICA_MAX_ITERACIONES", "2"))
 
 

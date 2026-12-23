@@ -1,8 +1,8 @@
 # SPEC: juego de trivia deportiva (front nuevo)
 
-> Estado: **propuesta, sin código**. Fecha: 2026-12-22. Espera la aprobación del usuario (§12).
-> Es un front aparte: el panel de revisión (`web/`) no cambia. El SPEC del TP deja las «UI nuevas» fuera de alcance (§8); al
-> aprobar este documento hay que actualizar esa línea.
+> Estado: **aprobada para probar; primera versión en `juego/`** (`python -m juego`). Fecha: 2026-12-22. Falta el visto bueno del diseño.
+> Es un front aparte: el panel de revisión (`web/`) no cambia. El SPEC del TP (§8)
+> ya la incluye como excepción.
 
 ## 1. Objetivo
 Jugar con las trivias que el usuario marcó «Publicar», como si fuera la app final: elegir un deporte, responder, ver por qué
@@ -178,7 +178,8 @@ Cada fase termina con commit y con lo que se verificó. No se empieza la siguien
 - **Preguntas que envejecen** («distancia actual», «récord»): se detectaron 4 posibles entre las no rechazadas. Revisarlas antes.
 - **Grupos chicos:** pueden repetir artículo o quedar sin partida propia.
 
-## 12. Decisiones pendientes
-1. ¿Va la idea de la cancha que cambia con el deporte?
-2. ¿Se oculta el tema hasta responder, como se propone, o se muestra siempre?
-3. ¿Proyecto separado en `juego/` o pensado para integrarse en una app que ya existe?
+## 12. Decisiones del usuario (2026-12-22)
+1. La cancha que cambia con el deporte: se prueba.
+2. El tema queda oculto hasta responder.
+3. Proyecto separado, en `juego/`.
+4. La dificultad no se muestra.

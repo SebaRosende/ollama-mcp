@@ -164,7 +164,7 @@ trivia-wikipedia/
 Si hay atraso, se recorta en este orden: primero AutoGluon y después la comparación sobre los artículos de Olavarría.
 
 ## 8. Fuera de alcance
-Ollama/modelos locales, UI nuevas aparte de la adaptación de `web/` (4.6), fine-tuning, uso de la API REST de Wikipedia desde el agente, despliegue.
+Ollama/modelos locales, UI nuevas aparte de la adaptación de `web/` (4.6) y del juego `juego/` (aprobado el 2026-12-22, `docs/SPEC_front_trivia.md`), fine-tuning, uso de la API REST de Wikipedia desde el agente, despliegue.
 
 ### Notas para la app (después del TP, no se implementan ahora)
 - **Objetivo de la app:** automatizar lo más posible (búsqueda de datos, pregunta, respuestas, dificultad), con una revisión humana final. El clasificador funcionaría como prefiltro antes de esa revisión. La dificultad se sigue guardando (`dificultad_llm`, `dificultad_revisor`) aunque el TP no la evalúe.
