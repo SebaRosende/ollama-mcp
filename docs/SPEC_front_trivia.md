@@ -9,7 +9,7 @@ Público: deportistas y personas afines al deporte. Celular primero. Lo que lo d
 fuente.
 
 ## 2. Reglas del juego
-- **Desafío del día:** 10 preguntas de 8 a 10 deportes distintos, las mismas para todos, un intento por día. Sale de la fecha de
+- **Desafío del día:** 10 preguntas de 7 a 10 deportes, **distintas para cada persona** para que no se junten a responder (pedido del usuario), un intento por día. Sale de la fecha de
   Argentina y no repite ninguna hasta haber usado todas (con 378 publicadas, 36 días en la simulación); después vuelven, con al menos 19 días de separación.
 - **Reloj:** lo que lleva leer la pregunta y las opciones (17 caracteres por segundo) más 10 segundos. Da entre 15 y 38 s, con
   mediana 21. Un tiempo fijo de 20 s no alcanzaba para leer las más largas. Recargar o salir no lo detiene: lo mide el servidor.
@@ -19,7 +19,7 @@ fuente.
 - **Insignias (8):** Debut, Buen ritmo (3 días), Constancia (7 días), Partida perfecta, Reflejos, Polideportivo (25 deportes), Cien
   aciertos y Voy a la fuente. Premian variedad, aciertos y revisar la fuente, no la cantidad de partidas.
 - **Un solo juego por día.** No hay partida libre ni sin puntaje (decisión del usuario): al terminar se ve cuánto falta para el próximo.
-- **Botón «Jugar de nuevo» (prueba, pedido del usuario):** borra el resultado propio de hoy y, si nadie más jugó, trae otras preguntas.
+- **Botón «Jugar de nuevo» (prueba, pedido del usuario):** borra el resultado propio de hoy y trae otras preguntas.
   Solo existe en esta computadora; con `--red` no.
 - **Frase final** según los aciertos, y **compartir** el resultado del día sin revelar las respuestas.
 

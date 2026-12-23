@@ -35,7 +35,7 @@ def jugar(conn, jugador, ahora, aciertos=10, demora=0):
     r = None
     for k in range(10):
         q = reglas.pregunta_actual(conn, jugador, banco(), ahora)
-        buena = reglas.desafio(conn, q["fecha"], banco())[q["i"]]["correcta"]
+        buena = reglas.desafio(conn, jugador, q["fecha"], banco())[q["i"]]["correcta"]
         r = reglas.responder(conn, jugador, q["fecha"], q["i"], buena if k < aciertos else (buena + 1) % 4, banco(), ahora + demora)
     return r
 
@@ -78,7 +78,7 @@ def test_la_pregunta_no_trae_la_correcta_y_hay_un_intento_por_dia(conn):
 def test_reloj_puntos_y_respuesta_unica(conn):
     ana = nuevo(conn, "Ana")
     q = reglas.pregunta_actual(conn, ana, banco(), MARTES)
-    buena = reglas.desafio(conn, q["fecha"], banco())[0]["correcta"]
+    buena = reglas.desafio(conn, ana, q["fecha"], banco())[0]["correcta"]
     # Volver a pedirla no regala tiempo.
     assert reglas.pregunta_actual(conn, ana, banco(), MARTES + 5)["restan"] == q["segundos"] - 5
     r = reglas.responder(conn, ana, q["fecha"], 0, buena, banco(), MARTES + q["segundos"] - 5)
@@ -87,24 +87,34 @@ def test_reloj_puntos_y_respuesta_unica(conn):
     with pytest.raises(reglas.Rechazo):
         reglas.responder(conn, ana, q["fecha"], 1, 0, banco(), MARTES)  # todavía no se entregó
     q = reglas.pregunta_actual(conn, ana, banco(), MARTES + 100)
-    buena = reglas.desafio(conn, q["fecha"], banco())[1]["correcta"]
+    buena = reglas.desafio(conn, ana, q["fecha"], banco())[1]["correcta"]
     r = reglas.responder(conn, ana, q["fecha"], 1, buena, banco(), MARTES + 100 + q["segundos"] + 3)
     assert r["opcion"] == reglas.SIN_RESPUESTA and r["puntos"] == 0
 
 
-def test_desafio_igual_para_todos_sin_repetir_y_con_deportes_distintos(conn):
-    dias = [[p["id"] for p in reglas.desafio(conn, reglas.correr("2026-12-22", d), banco())] for d in range(12)]
-    assert len({p["deporte"] for p in reglas.desafio(conn, "2026-12-22", banco())}) == 10
+def test_no_repite_hasta_usar_todas_y_varia_los_deportes(conn):
+    ana = nuevo(conn, "Ana")
+    lista = lambda d, fuente=banco(): reglas.desafio(conn, ana, reglas.correr("2026-12-22", d), fuente)
+    dias = [[p["id"] for p in lista(d)] for d in range(12)]
+    assert len({p["deporte"] for p in lista(0)}) == 10
     assert len({i for dia in dias[:6] for i in dia}) == 60  # las 60 antes de repetir una
     for d in range(6, 12):  # y después tardan en volver
         assert not set(dias[d]) & {i for dia in dias[d - 3:d] for i in dia}
+    assert [p["id"] for p in lista(0, lambda: [])] == dias[0]  # ya elegidas, no cambian
+
+
+def test_cada_persona_recibe_otras_preguntas(conn):
+    personas = [nuevo(conn, f"Persona {n}") for n in range(6)]
+    for d in range(3):
+        dia = [p["id"] for j in personas for p in reglas.desafio(conn, j, reglas.correr("2026-12-22", d), banco(200))]
+        assert len(set(dia)) == 60
 
 
 def test_el_mismo_hecho_con_otras_palabras_cuenta_como_repetido(conn):
+    ana = nuevo(conn, "Ana")
     gemelas = lambda: [{**p, "titulo": f"T{int(p['id'][1:]) % 30}", "correcta": 0} for p in banco()()]
-    hechos = [p["titulo"] for d in range(3) for p in reglas.desafio(conn, reglas.correr("2026-12-22", d), gemelas)]
+    hechos = [p["titulo"] for d in range(3) for p in reglas.desafio(conn, ana, reglas.correr("2026-12-22", d), gemelas)]
     assert len(set(hechos)) == 30
-    assert reglas.desafio(conn, "2026-12-22", lambda: []) == reglas.desafio(conn, "2026-12-22", banco())
 
 
 def test_racha_y_medianoche(conn):
@@ -177,21 +187,18 @@ def test_servidor_no_expone_codigo_ni_bases_y_exige_apodo(tmp_path):
         s.server_close()
 
 
-def test_reiniciar_el_dia_cambia_las_preguntas_solo_si_nadie_mas_jugo(conn):
+def test_reiniciar_el_dia_cambia_las_preguntas_y_no_toca_a_otros(conn):
     ana, beto = nuevo(conn, "Ana"), nuevo(conn, "Beto")
-    ids = lambda: {p["id"] for p in reglas.desafio(conn, "2026-12-22", banco())}
-    vistas = set()
+    ids = lambda j: {p["id"] for p in reglas.desafio(conn, j, "2026-12-22", banco())}
+    jugar(conn, beto, MARTES)
+    vistas, de_beto = set(), ids(beto)
     for _ in range(4):
         jugar(conn, ana, MARTES)
-        assert not vistas & ids()
-        vistas |= ids()
+        assert not vistas & ids(ana)
+        vistas |= ids(ana)
         reglas.reiniciar_dia(conn, ana, MARTES)
         assert reglas.avance(conn, ana, MARTES)["hechos"] == 0
-    jugar(conn, ana, MARTES)
-    jugar(conn, beto, MARTES)
-    antes = ids()
-    reglas.reiniciar_dia(conn, ana, MARTES)
-    assert ids() == antes and reglas.avance(conn, beto, MARTES)["hechos"] == 1
+    assert ids(beto) == de_beto and reglas.avance(conn, beto, MARTES)["hechos"] == 1
 
 
 @pytest.mark.parametrize("en_red, codigo", [(False, 200), (True, 404)])

@@ -136,7 +136,7 @@ async function verInicio() {
     el("h1", { tabindex: "-1" }, "¿Cuánto sabés de deporte?"),
     el("p", { class: "bajada" }, hecho
       ? `Hoy hiciste ${conMiles(hoy.puntos)} puntos, con ${hoy.aciertos} de ${e.largo}. `
-      : `Un desafío por día: ${e.largo} preguntas de varios deportes, las mismas para todos. Cuanto antes acertás, más puntos sumás.`),
+      : `Un desafío por día: ${e.largo} preguntas de varios deportes, distintas para cada persona. Cuanto antes acertás, más puntos sumás.`),
     hecho && el("p", { class: "falta" }, "El próximo desafío sale en ", falta),
     el("div", { class: "fila" }, hecho ? [boton("Ver mis respuestas", verFinal), botonCompartir(hoy)]
       : boton(empezado ? `Seguir el desafío, pregunta ${hoy.marcas.length + 1} de ${e.largo}` : "Empezá el desafío del día",

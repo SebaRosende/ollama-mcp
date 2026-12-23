@@ -23,7 +23,10 @@ CREATE TABLE IF NOT EXISTS jugadores (
     id INTEGER PRIMARY KEY, clave TEXT NOT NULL UNIQUE, apodo TEXT NOT NULL, apodo_norm TEXT NOT NULL UNIQUE,
     visible INTEGER NOT NULL DEFAULT 1, creado REAL NOT NULL);
 -- Copia de las preguntas del día: no cambia aunque después se despublique una.
-CREATE TABLE IF NOT EXISTS desafios (fecha TEXT PRIMARY KEY, preguntas TEXT NOT NULL);
+-- Cada persona tiene las suyas, para que no se junten a responder.
+CREATE TABLE IF NOT EXISTS desafios_jugador (
+    jugador INTEGER NOT NULL REFERENCES jugadores (id), fecha TEXT NOT NULL, preguntas TEXT NOT NULL,
+    PRIMARY KEY (jugador, fecha));
 CREATE TABLE IF NOT EXISTS intentos (
     jugador INTEGER NOT NULL REFERENCES jugadores (id), fecha TEXT NOT NULL, terminado REAL,
     puntos INTEGER NOT NULL DEFAULT 0, aciertos INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (jugador, fecha));
@@ -95,24 +98,28 @@ def _hecho(p):
     return p["titulo"], p["opciones"][p["correcta"]].casefold()
 
 
-def desafio(conn, fecha, preguntas):
-    """Las preguntas de esa fecha. La primera vez las elige.
+def desafio(conn, jugador, fecha, preguntas):
+    """Las preguntas de esa persona en esa fecha. La primera vez las elige.
 
-    No repite ninguna hasta haber usado todas; después vuelven las más viejas. Dentro de eso, los deportes más variados posible.
+    Evita las que ese día le tocaron a otra. No repite ninguna hasta haber usado todas; después vuelven las más viejas. Dentro de eso, los deportes más variados posible.
     """
-    fila = conn.execute("SELECT preguntas FROM desafios WHERE fecha = ?", (fecha,)).fetchone()
-    if fila:
+    guardadas = lambda: conn.execute("SELECT preguntas FROM desafios_jugador WHERE jugador = ? AND fecha = ?",
+                                     (jugador, fecha)).fetchone()
+    if fila := guardadas():
         return json.loads(fila["preguntas"])
     usos, ultimo, n = {}, {}, 0
-    for n, (texto,) in enumerate(conn.execute("SELECT preguntas FROM desafios ORDER BY rowid"), 1):
+    for n, (texto,) in enumerate(conn.execute(
+            "SELECT preguntas FROM desafios_jugador WHERE jugador = ? ORDER BY rowid", (jugador,)), 1):
         for p in json.loads(texto):
             usos[_hecho(p)] = usos.get(_hecho(p), 0) + 1
             ultimo[_hecho(p)] = n
-    azar = lambda texto: int.from_bytes(hashlib.sha256(f"{fecha} {texto}".encode()).digest()[:6]) / 2**48
+    ajenas = {_hecho(p) for (texto,) in conn.execute(
+        "SELECT preguntas FROM desafios_jugador WHERE fecha = ? AND jugador <> ?", (fecha, jugador)) for p in json.loads(texto)}
+    azar = lambda texto: int.from_bytes(hashlib.sha256(f"{fecha} {jugador} {texto}".encode()).digest()[:6]) / 2**48
     unicas = {_hecho(p): p for p in sorted(preguntas(), key=lambda p: azar(p["id"]))}
-    # Primero las menos usadas; al empezar otra vuelta, las recientes esperan.
+    # Primero las menos usadas que hoy no tenga otra persona; al empezar otra vuelta, las recientes esperan.
     reciente = n - len(unicas) // LARGO // 2
-    turno = {h: (usos.get(h, 0), h in ultimo and ultimo[h] > reciente) for h in unicas}
+    turno = {h: (usos.get(h, 0), h in ajenas, h in ultimo and ultimo[h] > reciente) for h in unicas}
     orden = sorted(unicas.values(), key=lambda p: turno[_hecho(p)])
     # Los deportes con más preguntas por usar salen más seguido: así no se juntan todas al final.
     quedan = Counter(p["deporte"] for p in orden if turno[_hecho(p)] == turno[_hecho(orden[0])])
@@ -126,8 +133,9 @@ def desafio(conn, fecha, preguntas):
     elegidas = sorted(primero + resto, key=lambda p: turno[_hecho(p)])[:LARGO]
     if len(elegidas) < LARGO:
         raise Rechazo("Todavía no hay preguntas suficientes para el desafío.")
-    conn.execute("INSERT OR IGNORE INTO desafios VALUES (?, ?)", (fecha, json.dumps(elegidas, ensure_ascii=False)))
-    return json.loads(conn.execute("SELECT preguntas FROM desafios WHERE fecha = ?", (fecha,)).fetchone()[0])
+    conn.execute("INSERT OR IGNORE INTO desafios_jugador VALUES (?, ?, ?)",
+                 (jugador, fecha, json.dumps(elegidas, ensure_ascii=False)))
+    return json.loads(guardadas()["preguntas"])
 
 
 def segundos_de(p):
@@ -151,7 +159,7 @@ def _intento_abierto(conn, jugador, ahora):
 def pregunta_actual(conn, jugador, preguntas, ahora):
     """Empieza o sigue el desafío. Devuelve la pregunta sin la correcta; el reloj arranca al entregarla."""
     fecha = _intento_abierto(conn, jugador, ahora)
-    lista = desafio(conn, fecha, preguntas)
+    lista = desafio(conn, jugador, fecha, preguntas)
     conn.execute("INSERT OR IGNORE INTO intentos (jugador, fecha) VALUES (?, ?)", (jugador, fecha))
     if conn.execute("SELECT terminado FROM intentos WHERE jugador = ? AND fecha = ?", (jugador, fecha)).fetchone()[0]:
         raise Rechazo("Ya hiciste el desafío de hoy.")
@@ -180,7 +188,7 @@ def responder(conn, jugador, fecha, i, opcion, preguntas, ahora):
     fila = conn.execute("SELECT * FROM respuestas WHERE jugador = ? AND fecha = ? AND i = ?", (jugador, fecha, i)).fetchone()
     if not fila:
         raise Rechazo("Esa pregunta no está en juego.")
-    p = desafio(conn, fecha, preguntas)[i]
+    p = desafio(conn, jugador, fecha, preguntas)[i]
     if fila["opcion"] is None:
         restan = fila["vence"] - ahora
         if restan < -TOLERANCIA:
@@ -204,15 +212,15 @@ def responder(conn, jugador, fecha, i, opcion, preguntas, ahora):
 
 
 def reiniciar_dia(conn, jugador, ahora):
-    """Para probar: borra el intento de hoy. Si nadie más jugó, el próximo pedido elige otras preguntas."""
+    """Para probar: borra el intento de hoy. El próximo pedido elige otras preguntas."""
     hoy = fecha_de(ahora)
     conn.execute("BEGIN IMMEDIATE")
     try:
         conn.execute("DELETE FROM respuestas WHERE jugador = ? AND fecha = ?", (jugador, hoy))
         conn.execute("DELETE FROM intentos WHERE jugador = ? AND fecha = ?", (jugador, hoy))
-        if not conn.execute("SELECT 1 FROM intentos WHERE fecha = ?", (hoy,)).fetchone():
-            # El descartado se guarda: así cuenta como usado y sus preguntas no vuelven enseguida.
-            conn.execute("UPDATE desafios SET fecha = ? WHERE fecha = ?", (f"descartado {ahora} {secrets.token_hex(4)}", hoy))
+        # El descartado se guarda: así cuenta como usado y sus preguntas no vuelven enseguida.
+        conn.execute("UPDATE desafios_jugador SET fecha = ? WHERE jugador = ? AND fecha = ?",
+                     (f"descartado {ahora} {secrets.token_hex(4)}", jugador, hoy))
         conn.execute("COMMIT")
     except BaseException:
         conn.execute("ROLLBACK")
@@ -295,7 +303,7 @@ def repaso(conn, jugador, preguntas, ahora):
                            (jugador,)).fetchone()
     if not intento:
         raise Rechazo("Todavía no completaste ningún desafío.")
-    lista = desafio(conn, intento["fecha"], preguntas)
+    lista = desafio(conn, jugador, intento["fecha"], preguntas)
     filas = conn.execute("SELECT * FROM respuestas WHERE jugador = ? AND fecha = ? ORDER BY i", (jugador, intento["fecha"]))
     return {"fecha": intento["fecha"], "puntos": intento["puntos"], "aciertos": intento["aciertos"],
             "avance": avance(conn, jugador, ahora),
