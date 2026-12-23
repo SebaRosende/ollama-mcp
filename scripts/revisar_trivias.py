@@ -1,5 +1,6 @@
 """Panel local para etiquetar trivias publicables desde SQLite."""
 
+import csv
 import json
 import asyncio
 import re
@@ -112,6 +113,18 @@ def es_no_publicable_por_usuario(trivia, etiquetas):
     return bool(etiqueta and not etiqueta["publicable"])
 
 
+def titulos_comparacion(ruta=ROOT / "datos" / "temas_comparacion.csv"):
+    """Artículos del baseline sobre los que se mide H2."""
+    with open(ruta, encoding="utf-8-sig", newline="") as f:
+        return {fila["tema"] for fila in csv.DictReader(f)}
+
+
+def es_de_comparacion(trivia, titulos):
+    """H2 compara un solo generador: no cuentan las que escribieron los modelos de respaldo."""
+    return (trivia.get("origen") == "agente" and trivia.get("proveedor_gen") == "gemini"
+            and trivia.get("titulo") in titulos)
+
+
 def filtrar_por_estado(trivias, estado, etiquetas):
     filas = [trivia for trivia in trivias if trivia.get("estado") == estado]
     if estado == "a_revision":
@@ -146,6 +159,7 @@ class Handler(BaseHTTPRequestHandler):
                     conn = db.conectar()
                     todas = db.listar_trivias(conn)
                     etiquetas = db.etiquetas(conn)
+                    titulos = titulos_comparacion()
                     if vista == "rechazadas_revisor":
                         filas = [f for f in todas if es_rechazada_por_revisor(f, etiquetas)]
                     elif vista == "no_publicables_humano":
@@ -162,6 +176,8 @@ class Handler(BaseHTTPRequestHandler):
                             f for f in todas
                             if f.get("estado") in {"a_revision", "aprobada"} and f["id"] not in etiquetas
                         ]
+                        if vista == "comparacion":
+                            filas = [f for f in filas if es_de_comparacion(f, titulos)]
                     if estado_filtro:
                         filas = filtrar_por_estado(filas, estado_filtro, etiquetas)
                     if lote_filtro:
@@ -174,6 +190,7 @@ class Handler(BaseHTTPRequestHandler):
                     deportes = set()
                     cola_pendiente = 0
                     a_revision_pendiente = 0
+                    comparacion_pendiente = 0
                     for f in todas:
                         est = f.get("estado") or "desconocido"
                         por_estado[est] = por_estado.get(est, 0) + 1
@@ -183,6 +200,7 @@ class Handler(BaseHTTPRequestHandler):
                             deportes.add(f["deporte"])
                         if est in {"a_revision", "aprobada"} and f["id"] not in etiquetas:
                             cola_pendiente += 1
+                            comparacion_pendiente += es_de_comparacion(f, titulos)
                         if est == "a_revision" and f["id"] not in etiquetas:
                             a_revision_pendiente += 1
 
@@ -195,6 +213,7 @@ class Handler(BaseHTTPRequestHandler):
                         "etiquetas_si": etiquetas_si,
                         "etiquetas_no": etiquetas_no,
                         "a_revision_pendiente": a_revision_pendiente,
+                        "comparacion_pendiente": comparacion_pendiente,
                         "por_estado": por_estado,
                         "lotes": sorted(lotes, reverse=True),
                         "deportes": sorted(deportes),
