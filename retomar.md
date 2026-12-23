@@ -3,6 +3,12 @@
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
 ## Estado al 2026-12-23: vuelta al TP
+- **Para retomar (cierre de la madrugada del 23/12):**
+  1. Cuando el usuario diga «dale con los 9»: `python -m agente.comparacion --n 5` y después otra tanda con el resto, solo con Gemini (el cupo se renueva cerca de las 4). Claude Code las revisa, el usuario las etiqueta en el panel («Comparación H2») y se corre `python -m evaluacion.evaluar`. Ese es el número definitivo de H2, dé lo que dé: no ajustar el agente para volver a medir sobre los mismos artículos.
+  2. Ronda de consistencia del usuario, desde el 24/12 a las 15:32. Después, entrenar el clasificador.
+  3. Informe y README: el usuario dijo que **todavía no**. Tampoco hay fecha de entrega.
+  4. El panel hay que reiniciarlo para ver los cambios de código. El juego quedó cerrado (el sistema lo detuvo por falta de memoria): `python -m juego`.
+  5. Quedan 304 trivias sin etiquetar fuera de la comparación; no son urgentes.
 - El juego queda como está (un desafío por día, preguntas distintas por persona, ranking local). Seguimos con el TP. **Push autorizado y hecho** en `feature/regenerar-trivia-motivo`.
 - **Medido hoy** (`python -m evaluacion.evaluar`): agente 892 registros, 412 etiquetados, 378 publicables (92 % [89–94]); baseline 56 de 67 (84 % [73–91]). H1: p = 0,52 en el agente. κ revisor–humano = -0,01: el revisor aprueba casi todo. No son los mismos artículos, así que esto **no** responde H2.
 - **Falta, en orden:** 1) ~~usuario: etiquetar las 41 de la comparación H2~~ **hecho el 23/12: agente 38/48 (79 %), baseline 39/42 (93 %) en 42 artículos comunes, diferencia -14 puntos, no concluyente y en contra (`reportes/comparacion_h2.md`)** (botón «Comparación H2» del panel; deja afuera 2 escritas por un modelo de respaldo); 2) Claude: los 9 artículos que faltan, cuando Gemini tenga cupo; 3) usuario: ronda de consistencia, desde el 24/12 15:32; 4) ~~tabla de H2 en `evaluar.py`~~ hecha: volver a correrla con los 9 artículos; 5) entrenar el clasificador (hoy 45 «No publicar», 34 del agente); 6) `docs/informe.md` y `README.md` nuevo (el actual es viejo).
