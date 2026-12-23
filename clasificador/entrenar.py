@@ -4,7 +4,7 @@
 
 Usa StratifiedGroupKFold agrupado por artículo, TF-IDF ajustado solo dentro
 de cada fold, y evalúa la clase positiva = "No publicar" (1) con F1 y PR-AUC
-e intervalos de confianza al 95 % por bootstrap.
+e intervalos de confianza al 95 % por bootstrap de artículos completos.
 
 Excluye explícitamente `estado` y `origen` como features.
 """
@@ -54,6 +54,12 @@ COLS_NUM_REVISOR = [
 ]
 COLS_CAT = ["deporte", "tipo_respuesta"]
 COL_TXT = "pregunta"
+
+# Rasgos que delatan de qué brazo es una trivia, aunque se excluya `origen`: en el
+# baseline el deporte es nulo, no hay copia del artículo ni veredicto del revisor, y la
+# correcta cae casi siempre en la 2.ª posición. No se usan al mezclar brazos.
+COLS_DELATAN_ORIGEN = {"deporte", "articulo_chars", "correcta_idx", *COLS_NUM_REVISOR}
+MIN_NEGATIVOS = 40
 
 
 def _xgboost_disponible():
@@ -109,19 +115,19 @@ def cargar_dataset(ruta_db=None, solo_agente=True, incluir_revisor=True, carpeta
     return filas, np.array(y, dtype=int), np.array(grupos, dtype=object)
 
 
-def _matriz_desde_filas(filas, cols_num):
+def _matriz_desde_filas(filas, cols_num, cols_cat=COLS_CAT):
     """Convierte una lista de dicts en arreglos numéricos, categóricos y de texto."""
     return {
         "num": np.array([[float(f.get(c, 0.0) or 0.0) for c in cols_num] for f in filas], dtype=float),
-        "cat": [[str(f.get(c) or "desconocido") for c in COLS_CAT] for f in filas],
+        "cat": [[str(f.get(c) or "desconocido") for c in cols_cat] for f in filas],
         "txt": [str(f.get(COL_TXT) or "") for f in filas],
     }
 
 
-def _crear_preprocesador_y_matriz(filas_train, filas_test, cols_num):
+def _crear_preprocesador_y_matriz(filas_train, filas_test, cols_num, cols_cat=COLS_CAT):
     """Ajusta scaler, one-hot y TF-IDF solo en train y transforma ambos."""
-    tr = _matriz_desde_filas(filas_train, cols_num)
-    te = _matriz_desde_filas(filas_test, cols_num)
+    tr = _matriz_desde_filas(filas_train, cols_num, cols_cat)
+    te = _matriz_desde_filas(filas_test, cols_num, cols_cat)
 
     scaler = StandardScaler()
     x_num_tr = scaler.fit_transform(tr["num"])
@@ -180,8 +186,12 @@ def _modelos(seed, ratio_pos_neg):
     return lista
 
 
-def _metricas_y_bootstrap(y_true, y_pred, y_score, n_bootstrap=500, seed=42):
-    """Calcula F1 y PR-AUC (clase 'No publicar' = 1) con IC 95 % por bootstrap."""
+def _metricas_y_bootstrap(y_true, y_pred, y_score, grupos, n_bootstrap=500, seed=42):
+    """Calcula F1 y PR-AUC (clase 'No publicar' = 1) con IC 95 % por bootstrap.
+
+    Remuestrea artículos enteros, no trivias sueltas: las del mismo artículo se
+    parecen, y tratarlas como independientes daría intervalos demasiado angostos.
+    """
     if len(y_true) == 0 or y_true.sum() == 0:
         return {"f1": float("nan"), "f1_ic": (float("nan"), float("nan")),
                 "pr_auc": float("nan"), "pr_auc_ic": (float("nan"), float("nan"))}
@@ -193,12 +203,13 @@ def _metricas_y_bootstrap(y_true, y_pred, y_score, n_bootstrap=500, seed=42):
         return {"f1": f1, "f1_ic": (f1, f1), "pr_auc": pr, "pr_auc_ic": (pr, pr)}
 
     rng = np.random.default_rng(seed)
-    n = len(y_true)
+    indices_por_grupo = [np.flatnonzero(grupos == g) for g in sorted(set(grupos))]
+    n_grupos = len(indices_por_grupo)
     f1s, prs = [], []
     for _ in range(n_bootstrap):
-        idx = rng.integers(0, n, size=n)
+        idx = np.concatenate([indices_por_grupo[g] for g in rng.integers(0, n_grupos, size=n_grupos)])
         yt = y_true[idx]
-        if yt.sum() == 0 or yt.sum() == n:
+        if yt.sum() == 0 or yt.sum() == len(yt):
             continue
         f1s.append(f1_score(yt, y_pred[idx], zero_division=0))
         prs.append(average_precision_score(yt, y_score[idx]))
@@ -216,15 +227,29 @@ def _metricas_y_bootstrap(y_true, y_pred, y_score, n_bootstrap=500, seed=42):
     }
 
 
-def evaluar_variante(filas, y, grupos, incluir_revisor=True, repeticiones=5, n_bootstrap=500, seed=42):
-    """Corre StratifiedGroupKFold repetido y devuelve métricas agregadas por modelo."""
+def columnas(incluir_revisor=True, mezcla_brazos=False):
+    """(numéricas, categóricas) de una variante; al mezclar brazos saca las que delatan el origen."""
+    num = COLS_NUM_BASE + (COLS_NUM_REVISOR if incluir_revisor else [])
+    excluidas = COLS_DELATAN_ORIGEN if mezcla_brazos else set()
+    return [c for c in num if c not in excluidas], [c for c in COLS_CAT if c not in excluidas]
+
+
+def evaluar_variante(filas, y, grupos, incluir_revisor=True, repeticiones=5, n_bootstrap=500, seed=42,
+                     mezcla_brazos=False, negativos_agente=None):
+    """Corre StratifiedGroupKFold repetido y devuelve métricas agregadas por modelo.
+
+    `negativos_agente` decide si es exploratorio (preregistro §7): en la variante
+    extendida los "No publicar" del baseline no cuentan para ese mínimo.
+    """
+    if mezcla_brazos and incluir_revisor:
+        raise ValueError("Con los dos brazos no se usa el revisor: el baseline no tiene veredictos")
     n_neg = int(y.sum())
     n_grupos = len(set(grupos))
     n_splits = min(5, n_neg, n_grupos)
     if n_splits < 2:
         raise ValueError(f"Muestra insuficiente para validación agrupada (negativos={n_neg}, grupos={n_grupos})")
 
-    cols_num = COLS_NUM_BASE + (COLS_NUM_REVISOR if incluir_revisor else [])
+    cols_num, cols_cat = columnas(incluir_revisor, mezcla_brazos)
     ratio_pos_neg = (len(y) - n_neg) / max(1, n_neg)
     nombres_modelos = list(_modelos(seed, ratio_pos_neg).keys())
     if incluir_revisor:
@@ -245,7 +270,7 @@ def evaluar_variante(filas, y, grupos, incluir_revisor=True, repeticiones=5, n_b
                 continue
             filas_tr = [filas[i] for i in train_idx]
             filas_te = [filas[i] for i in test_idx]
-            x_tr, x_te = _crear_preprocesador_y_matriz(filas_tr, filas_te, cols_num)
+            x_tr, x_te = _crear_preprocesador_y_matriz(filas_tr, filas_te, cols_num, cols_cat)
 
             for nombre, factory in modelos_rep.items():
                 modelo = factory()
@@ -278,7 +303,8 @@ def evaluar_variante(filas, y, grupos, incluir_revisor=True, repeticiones=5, n_b
         yt = y[indices_eval]
         ys = np.array([float(np.mean(datos["scores"][i])) for i in indices_eval], dtype=float)
         yp = np.array([int(np.mean(datos["preds"][i]) >= 0.5) for i in indices_eval], dtype=int)
-        resultados[nombre] = _metricas_y_bootstrap(yt, yp, ys, n_bootstrap=n_bootstrap, seed=seed)
+        resultados[nombre] = _metricas_y_bootstrap(
+            yt, yp, ys, grupos[indices_eval], n_bootstrap=n_bootstrap, seed=seed)
 
     revisor_con_veredicto = (
         sum(1 for f in filas if f.get("revisor_presente")) if incluir_revisor else None
@@ -290,7 +316,7 @@ def evaluar_variante(filas, y, grupos, incluir_revisor=True, repeticiones=5, n_b
         "n_splits": n_splits,
         "repeticiones": repeticiones,
         "revisor_con_veredicto": revisor_con_veredicto,
-        "exploratorio": n_neg < 40,
+        "exploratorio": (n_neg if negativos_agente is None else negativos_agente) < MIN_NEGATIVOS,
         "modelos": resultados,
     }
 
@@ -308,13 +334,13 @@ def a_markdown(reportes):
         "",
         "Generado por `clasificador/entrenar.py` siguiendo `docs/preregistro.md`. "
         "Internamente se codifica **No publicar = 1** y Publicar = 0 (equivalente a evaluar la clase `0` del preregistro). "
-        "Intervalos al 95 % por bootstrap sobre el promedio *out-of-fold* de cada trivia única.",
+        "Intervalos al 95 % por bootstrap de artículos completos sobre el promedio *out-of-fold* de cada trivia.",
         "",
         f"XGBoost instalado: **{'sí' if _xgboost_disponible() else 'no'}**.",
         "",
     ]
     for titulo, res in reportes:
-        nota_exp = " **(exploratorio: < 40 negativos)**" if res["exploratorio"] else ""
+        nota_exp = " **(exploratorio: < 40 negativos del agente)**" if res["exploratorio"] else ""
         lineas += [
             f"## {titulo}{nota_exp}",
             "",
@@ -341,6 +367,9 @@ def a_markdown(reportes):
         "## Limitaciones",
         "- Un solo etiquetador humano (sin acuerdo inter-anotador).",
         "- Cantidad reducida de ejemplos negativos ('No publicar'), lo que produce intervalos amplios.",
+        "- La variante agente + baseline no usa deporte, largo del artículo, posición de la correcta ni revisor, "
+        "porque delatan el brazo. Aun así, el resto de los rasgos permite adivinarlo (AUC 0,91 medido el 2026-12-22): "
+        "esa variante no sirve para sacar conclusiones, solo la del agente.",
         "- Se excluyen `estado` y `origen` de las features; TF-IDF y escalado se ajustan solo dentro de cada fold.",
         "",
     ]
@@ -359,18 +388,22 @@ def main():
         ("Brazo agente — sin revisor", True, False),
         ("Brazo agente — con revisor", True, True),
         ("Agente + baseline — sin revisor", False, False),
-        ("Agente + baseline — con revisor", False, True),
     ]
     reportes = []
+    negativos_agente = None  # la primera variante es solo del agente
     for titulo, solo_agente, incluir_revisor in combinaciones:
         filas, y, grupos = cargar_dataset(
             args.ruta_db, solo_agente=solo_agente, incluir_revisor=incluir_revisor
         )
+        if negativos_agente is None:
+            negativos_agente = int(y.sum())
         res = evaluar_variante(
             filas, y, grupos,
             incluir_revisor=incluir_revisor,
             repeticiones=args.repeticiones,
             n_bootstrap=args.bootstrap,
+            mezcla_brazos=not solo_agente,
+            negativos_agente=negativos_agente,
         )
         reportes.append((titulo, res))
 

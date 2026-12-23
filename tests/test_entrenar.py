@@ -78,9 +78,9 @@ def test_evaluar_variante_bootstrap_sobre_trivias_unicas(tmp_path, monkeypatch):
     tamanios_bootstrap = []
     original = entrenar._metricas_y_bootstrap
 
-    def _spy(y_true, y_pred, y_score, n_bootstrap=500, seed=42):
+    def _spy(y_true, y_pred, y_score, grupos, n_bootstrap=500, seed=42):
         tamanios_bootstrap.append(len(y_true))
-        return original(y_true, y_pred, y_score, n_bootstrap=n_bootstrap, seed=seed)
+        return original(y_true, y_pred, y_score, grupos, n_bootstrap=n_bootstrap, seed=seed)
 
     monkeypatch.setattr(entrenar, "_metricas_y_bootstrap", _spy)
 
@@ -123,3 +123,37 @@ def test_a_markdown_incluye_nota_revisor_y_exploratorio():
     assert "exploratorio" in md
     assert "Revisor LLM con veredicto presente: **10/12**" in md
     assert "No publicar = 1" in md
+
+
+def test_variante_mezclada_no_usa_rasgos_que_delatan_el_origen(tmp_path):
+    num, cat = entrenar.columnas(incluir_revisor=False, mezcla_brazos=True)
+    assert not entrenar.COLS_DELATAN_ORIGEN & {*num, *cat}
+    num, cat = entrenar.columnas(incluir_revisor=True)
+    assert entrenar.COLS_DELATAN_ORIGEN <= {*num, *cat}  # solo con el agente sí se usan
+
+    _poblar_base_sintetica(tmp_path / "t.db")
+    datos = entrenar.cargar_dataset(tmp_path / "t.db")
+    with pytest.raises(ValueError, match="no se usa el revisor"):
+        entrenar.evaluar_variante(*datos, incluir_revisor=True, mezcla_brazos=True)
+
+
+def test_exploratorio_depende_de_los_negativos_del_agente(tmp_path, monkeypatch):
+    monkeypatch.setattr(entrenar, "MIN_NEGATIVOS", 3)
+    _poblar_base_sintetica(tmp_path / "t.db")
+    datos = entrenar.cargar_dataset(tmp_path / "t.db", incluir_revisor=False)
+    comun = dict(incluir_revisor=False, repeticiones=1, n_bootstrap=5)
+    assert entrenar.evaluar_variante(*datos, **comun)["exploratorio"] is False  # 4 negativos
+    assert entrenar.evaluar_variante(*datos, **comun, negativos_agente=2)["exploratorio"] is True
+
+
+def test_bootstrap_por_articulo_ensancha_el_intervalo():
+    # 10 artículos con 10 trivias idénticas cada uno: hay 10 datos, no 100.
+    y = np.repeat([1, 0] * 5, 10)
+    score = np.repeat([0.9, 0.1, 0.8, 0.7, 0.2, 0.3, 0.9, 0.6, 0.4, 0.1], 10)
+    pred = (score >= 0.5).astype(int)
+
+    def ancho(grupos):
+        bajo, alto = entrenar._metricas_y_bootstrap(y, pred, score, grupos, n_bootstrap=300)["f1_ic"]
+        return alto - bajo
+
+    assert ancho(np.repeat(np.arange(10), 10)) > 1.5 * ancho(np.arange(100))

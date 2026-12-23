@@ -41,3 +41,11 @@ Predecir si una trivia generada será etiquetada como **Publicar (`1`)** o **No 
 
 ## 7. Regla de decisión
 - Dado el desbalance esperado y que al momento del preregistro el brazo `agente` cuenta con **< 40 ejemplos negativos ("No publicar")**, el experimento se declara **exploratorio**: se reportarán las métricas con sus intervalos y limitaciones (un solo etiquetador humano y pocos negativos), sin afirmar mejoras concluyentes ni optimizar hiperparámetros sobre el conjunto de prueba.
+
+## 8. Enmiendas anteriores al entrenamiento (2026-12-22)
+Decididas tras la auditoría, **antes** de entrenar o ver un resultado del clasificador con datos reales. Mandan sobre lo anterior.
+1. **Variante extendida (agente + baseline):** se corre solo sin revisor, y sin `deporte`, `articulo_chars` ni `correcta_idx`, porque delatan el brazo. Con esos rasgos, una regresión logística adivinaba el origen con AUC 1,00; sin ellos, todavía 0,91. Por eso es un complemento y **no** se usa para H-C1 ni H-C2.
+2. **Intervalos:** el bootstrap remuestrea artículos completos, no trivias sueltas.
+3. **Exploratorio:** lo definen los negativos del brazo agente (hoy 34), también en la variante extendida.
+4. **Respecto del SPEC 4.5:** no se separa un 20 % de prueba final ni se usa *random forest*. Con 34 negativos quedarían unos 7 en la prueba; se usa la validación cruzada de la sección 6.
+5. **Momento:** se entrena después de la ronda de consistencia.
