@@ -1,0 +1,24 @@
+from agente import comparacion
+from agente.generar import armar_pedido
+from almacen import db
+
+
+def test_temas_reservados_no_entran_en_la_rotacion_y_se_cubren(tmp_path):
+    conn = db.conectar(tmp_path / "t.db")
+    temas = comparacion.elegir(conn, 3, 1)
+    assert len(temas) == 3 and temas == comparacion.elegir(conn, 3, 1)  # misma semilla, mismos temas
+    assert db.temas_disponibles(conn) == []
+    assert db.reevaluar_agotados(conn) == ([], [])
+
+    total = len(db.temas_sin_comparar(conn))
+    base = {"origen": "agente", "titulo": temas[0]["tema"], "tema_id": temas[0]["id"]}
+    db.guardar_trivia(conn, {**base, "id": "mala", "estado": "rechazada"})
+    assert len(db.temas_sin_comparar(conn)) == total  # una rechazada no cubre el artículo
+    db.guardar_trivia(conn, {**base, "id": "buena", "estado": "pendiente"})
+    assert len(db.temas_sin_comparar(conn)) == total - 1
+
+    pedido = armar_pedido(conn, temas, una_por_tema=True)
+    assert "exactamente UNA trivia por tema" in pedido
+    assert "informar_tema_agotado" not in pedido
+    assert "informar_tema_agotado" in armar_pedido(conn, temas)
+    conn.close()

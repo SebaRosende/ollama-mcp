@@ -605,6 +605,39 @@ def marcar_tema_agotado(conn, tema_id, motivo):
     return cursor.rowcount > 0
 
 
+MOTIVO_RESERVADO = "reservado: comparación con el baseline (H2)"
+
+
+def reservar_temas_comparacion(conn, ruta_csv):
+    """Importa los temas de la comparación H2 fuera de la rotación normal.
+
+    Quedan `agotado` con un motivo propio: agente.lotes no los elige. No toca los
+    temas que ya existían.
+    """
+    previos = {t["tema"] for t in listar_temas(conn)}
+    with open(ruta_csv, encoding="utf-8-sig", newline="") as f:
+        nuevos = [fila for fila in csv.DictReader(f) if fila["tema"] not in previos]
+    with conn:
+        conn.executemany(
+            """INSERT INTO temas (tema, deporte, tipo, ambito, prioridad, estado, motivo_agotado)
+               VALUES (?, ?, ?, ?, ?, 'agotado', ?)""",
+            [(f["tema"], f["deporte"], f["tipo"], f["ambito"], int(f["prioridad"]), MOTIVO_RESERVADO)
+             for f in nuevos])
+    return len(nuevos)
+
+
+def temas_sin_comparar(conn):
+    """Temas reservados cuyo artículo todavía no tiene una trivia válida del agente."""
+    filas = conn.execute("""
+        SELECT * FROM temas
+        WHERE motivo_agotado = ? AND NOT EXISTS (
+            SELECT 1 FROM trivias t
+            WHERE t.origen = 'agente' AND t.estado <> 'rechazada'
+              AND (t.tema_id = temas.id OR t.titulo = temas.tema))
+        ORDER BY id""", (MOTIVO_RESERVADO,))
+    return [dict(f) for f in filas]
+
+
 def registrar_temas_lote(conn, lote_id, tema_ids):
     with conn:
         conn.executemany(
@@ -694,6 +727,7 @@ def reevaluar_agotados(conn):
     filas = conn.execute("""
         SELECT id, tema FROM temas
         WHERE estado = 'agotado' AND coalesce(motivo_agotado, '') NOT LIKE 'agente:%'
+          AND coalesce(motivo_agotado, '') NOT LIKE 'reservado:%'
         ORDER BY id""").fetchall()
     reactivados, siguen = [], []
     for fila in filas:

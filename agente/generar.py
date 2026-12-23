@@ -95,9 +95,13 @@ def _recortar(texto):
     return texto if len(texto) <= MAX_CARACTERES_LINEA else texto[: MAX_CARACTERES_LINEA - 1] + "…"
 
 
-def armar_pedido(conn, temas):
+def armar_pedido(conn, temas, una_por_tema=False):
     """Pedido al agente: temas asignados, lo ya preguntado de cada uno y rechazos recientes."""
     lineas = [
+        "Generá exactamente UNA trivia por tema. El tema es el título exacto del artículo: "
+        "obtenelo con obtener_articulo y no uses otro artículo. La pregunta tiene que ser "
+        "deportiva. Si una trivia queda rechazada, probá una sola vez más con otro hecho:"
+        if una_por_tema else
         "Generá tantas trivias como hechos distintos y verificables tenga cada artículo. "
         "Empezá al menos con una trivia por tema:"
     ]
@@ -116,10 +120,11 @@ def armar_pedido(conn, temas):
         "En los temas de tipo disciplina priorizá preguntas de reglamento y técnica "
         "(medidas, puntuación, faltas y sanciones), sin dejar de lado la historia."
     )
-    lineas.append(
-        "Si un tema ya tiene preguntas listadas y su artículo no tiene otro hecho distinto y "
-        "verificable, llamá a informar_tema_agotado con su tema_id y pasá al siguiente."
-    )
+    if not una_por_tema:
+        lineas.append(
+            "Si un tema ya tiene preguntas listadas y su artículo no tiene otro hecho distinto y "
+            "verificable, llamá a informar_tema_agotado con su tema_id y pasá al siguiente."
+        )
     rechazadas = db.rechazadas_recientes(conn, MAX_RECHAZADAS)
     if rechazadas:
         lineas.append("Errores recientes que no hay que repetir (trivias rechazadas y su motivo):")
@@ -129,19 +134,21 @@ def armar_pedido(conn, temas):
     return "\n".join(lineas)
 
 
-async def correr(n, semilla, ruta_db=None, lote_id=None):
+async def correr(n, semilla, ruta_db=None, lote_id=None, temas=None, una_por_tema=False):
+    """Corre un lote. Con `temas` usa esos en vez de elegirlos de la rotación."""
     from agente.agente import crear_agente
 
     conn = db.conectar(ruta_db)
     db.importar_temas(conn, config.ROOT / "datos" / "temas.csv")
-    temas = elegir_temas(db.temas_disponibles(conn), set(), n, semilla)
+    if temas is None:
+        temas = elegir_temas(db.temas_disponibles(conn), set(), n, semilla)
     if not temas:
         conn.close()
         raise SystemExit("No quedan temas activos en datos/temas.csv (todos agotados)")
 
     lote_id = lote_id or datetime.now(timezone.utc).strftime("lote-%Y%m%d-%H%M%S")
     db.registrar_temas_lote(conn, lote_id, [t["id"] for t in temas])
-    pedido = armar_pedido(conn, temas)
+    pedido = armar_pedido(conn, temas, una_por_tema)
     conn.close()
     modelo_mostrado = {
         "gemini": config.MODELO_GEN,
