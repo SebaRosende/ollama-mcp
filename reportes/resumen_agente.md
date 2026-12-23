@@ -6,7 +6,7 @@ Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.db`. No editar a
 
 | Brazo | Registros | Rechazo automático | Publicables (humano) | Mismo proveedor | χ² posición (p) |
 |---|---|---|---|---|---|
-| agente | 825 | 117/825 = 14% [12%–17%] | 365/399 = 91% [88%–94%] | 0/382 = 0% [0%–1%] | 1.7 (p=0.63) |
+| agente | 892 | 140/892 = 16% [13%–18%] | 378/412 = 92% [89%–94%] | 0/748 = 0% [0%–1%] | 2.2 (p=0.52) |
 | baseline | 67 | 2/67 = 3% [1%–10%] | 56/67 = 84% [73%–91%] | n/a | 106.6 (p=6.1e-23) |
 
 - **Rechazo automático:** falló un validador de código o el revisor IA, según el veredicto guardado. No incluye decisiones humanas.
@@ -18,11 +18,11 @@ Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.db`. No editar a
 
 | Motivo | Cantidad |
 |---|---|
-| codigo:evidencia_no_textual | 67 |
-| codigo:duplicada | 20 |
-| codigo:mismo_hecho | 19 |
-| codigo:estructura | 7 |
-| revisor_ia | 4 |
+| codigo:evidencia_no_textual | 71 |
+| codigo:mismo_hecho | 26 |
+| codigo:duplicada | 23 |
+| revisor_ia | 11 |
+| codigo:estructura | 9 |
 
 ### Motivos humanos de 'No publicar'
 
@@ -35,12 +35,20 @@ Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.db`. No editar a
 
 ### Acuerdo revisor LLM vs. humano
 
-Evaluadas por ambos: **380** · **κ de Cohen = -0.010**
+Evaluadas por ambos: **394** · **κ de Cohen = -0.010**
 
 | Revisor \ Humano | Publicar | No publicar |
 |---|---|---|
-| Aprueba (`a_revision`) | 347 | 31 |
+| Aprueba (`a_revision`) | 360 | 32 |
 | Rechaza | 2 | 0 |
+
+Por revisor (`anthropic` es Claude Code, a pedido del usuario):
+
+| Revisor | n | Aprueba y publica | Aprueba y no publica | Rechaza y publica | Rechaza y no publica |
+|---|---|---|---|---|---|
+| anthropic | 14 | 13 | 1 | 0 | 0 |
+| groq | 235 | 217 | 18 | 0 | 0 |
+| openrouter | 145 | 130 | 13 | 2 | 0 |
 
 ## Detalle: baseline
 

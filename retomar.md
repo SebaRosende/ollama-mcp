@@ -2,6 +2,11 @@
 
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
+## Estado al 2026-12-23: vuelta al TP
+- El juego queda como está (un desafío por día, preguntas distintas por persona, ranking local). Seguimos con el TP. **Push autorizado y hecho** en `feature/regenerar-trivia-motivo`.
+- **Medido hoy** (`python -m evaluacion.evaluar`): agente 892 registros, 412 etiquetados, 378 publicables (92 % [89–94]); baseline 56 de 67 (84 % [73–91]). H1: p = 0,52 en el agente. κ revisor–humano = -0,01: el revisor aprueba casi todo. No son los mismos artículos, así que esto **no** responde H2.
+- **Falta, en orden:** 1) usuario: etiquetar primero las 43 de la comparación H2; 2) Claude: los 9 artículos que faltan, cuando Gemini tenga cupo; 3) usuario: ronda de consistencia, desde el 24/12 15:32; 4) tabla de H2 sobre los mismos artículos en `evaluar.py`, sin las trivias de OpenRouter; 5) entrenar el clasificador (hoy 45 «No publicar», 34 del agente); 6) `docs/informe.md` y `README.md` nuevo (el actual es viejo).
+
 ## Estado al 2026-12-22
 - **Decisiones del usuario tras la auditoría (2026-12-22):** 1) corregir panel y métricas; 2) agregar la vista de consistencia; 3) **no** declarar H2 «no concluyente» por ahora; 4) adaptar las dos skills de `depo-app`. **La entrega del TP se posterga, fecha a definir** (lo que abajo dice «24/12» quedó viejo).
   - **Hecho:** `web/app.js` vuelve a marcar la opción correcta; H1 se mide solo sobre las mezcladas (p = 0,63); el rechazo automático sale de los veredictos (baseline 2/67); la tabla suma el filtro «hecho nuevo» (`5f76d6b`). Vista «Consistencia» a ciegas y κ intra-anotador (`0e818b2`). Skills en `.claude/skills/`.
