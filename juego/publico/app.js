@@ -302,8 +302,11 @@ function mostrarRespuesta(q, r) {
   });
   let seguidas = acerto ? 1 : 0;
   if (acerto) for (let k = q.i - 1; k >= 0 && q.marcas[k]; k--) seguidas += 1;
-  const titulo = el("h2", { tabindex: "-1" },
-    acerto ? "¡Correcto!" : `${r.opcion === SIN_RESPUESTA ? "Se acabó el tiempo. " : ""}Era: ${q.opciones[r.correcta]}`,
+  // Al errar, la correcta ya se ve en verde: el título queda solo para lectores de pantalla.
+  const vencida = r.opcion === SIN_RESPUESTA;
+  const titulo = el("h2", { tabindex: "-1", class: acerto || vencida ? null : "solo-lector" },
+    acerto ? "¡Correcto!" : vencida ? "Se acabó el tiempo" : "Incorrecto",
+    !acerto && el("span", { class: "solo-lector" }, `. La correcta es ${q.opciones[r.correcta]}`),
     r.puntos > 0 && el("span", { class: "ganados" }, `+${r.puntos} puntos${seguidas > 1 ? `, ${seguidas} seguidas` : ""}`));
   const resultado = el("section", { class: "resultado" }, titulo, r.explicacion && el("p", {}, r.explicacion),
     enlaceFuente(r, q.fecha), avisoError(r.id, q.pregunta));
