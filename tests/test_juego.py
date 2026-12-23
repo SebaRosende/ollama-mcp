@@ -5,7 +5,7 @@ from almacen import db
 from juego import exportar as ex
 
 OPCIONES = [{"texto": t, "correcta": t == "B"} for t in "ABCD"]
-CAMPOS = {"id", "deporte", "grupo", "superficie", "tipo_tema", "pregunta", "opciones", "correcta",
+CAMPOS = {"id", "deporte", "superficie", "tipo_tema", "pregunta", "opciones", "correcta",
           "explicacion", "evidencia", "fuente"}
 
 
@@ -33,7 +33,7 @@ def test_solo_exporta_lo_publicado_y_sin_campos_internos(tmp_path):
     _guardar(conn, "rechazada", 1, estado="rechazada")
     conn.close()
 
-    _, preguntas, descartadas = ex.exportar(base, tmp_path / "p.json")
+    preguntas, descartadas = ex.exportar(base, tmp_path / "p.json")
     assert [p["id"] for p in preguntas] == ["si"] and descartadas == 3
     guardada = json.loads((tmp_path / "p.json").read_text(encoding="utf-8"))["preguntas"][0]
     assert set(guardada) == CAMPOS
@@ -41,20 +41,7 @@ def test_solo_exporta_lo_publicado_y_sin_campos_internos(tmp_path):
     assert guardada["fuente"]["url_version"].endswith("?oldid=123")
 
 
-def test_un_grupo_se_ofrece_solo_si_alcanza(tmp_path):
-    base = tmp_path / "t.db"
-    conn = db.conectar(base)
-    for i in range(ex.MIN_GRUPO):
-        _guardar(conn, f"r{i}", 1)
-    _guardar(conn, "h", 1, deporte="hockey")
-    conn.close()
-    grupos, preguntas, _ = ex.exportar(base, tmp_path / "p.json")
-    assert [g["id"] for g in grupos] == ["rugby"] and len(preguntas) == ex.MIN_GRUPO + 1
-
-
-def test_toda_superficie_y_grupo_tiene_dibujo():
+def test_toda_superficie_tiene_dibujo():
     codigo = (ex.RAIZ / "juego" / "canchas.js").read_text(encoding="utf-8")
     dibujadas = set(re.findall(r"^    (\w+): \{ w:", codigo, re.M))
     assert set(ex.SUPERFICIE_DE.values()) | {"neutra"} <= dibujadas
-    app = (ex.RAIZ / "juego" / "app.js").read_text(encoding="utf-8")
-    assert all(re.search(rf"\b{g}: \"", app) for g in ex.GRUPOS)

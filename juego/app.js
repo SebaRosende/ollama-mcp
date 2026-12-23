@@ -61,9 +61,6 @@ function ponerCancha(superficie, marcar = true) {
 ancha.addEventListener("change", () => { if (superficieActual) ponerCancha(superficieActual, false); });
 
 // --- Partida ---
-const delGrupo = (grupo) => datos.preguntas.filter((p) => grupo === "todos" || p.grupo === grupo);
-const nombreGrupo = (grupo) => (datos.grupos.find((g) => g.id === grupo) || { nombre: "Todos los deportes" }).nombre;
-
 function mezclar(lista) {
   const r = [...lista];
   for (let i = r.length - 1; i > 0; i--) {
@@ -72,21 +69,21 @@ function mezclar(lista) {
   }
   return r;
 }
-function sortear(grupo) {
+function sortear() {
   const jugadas = new Set(guardado.jugadas);
-  const libres = mezclar(delGrupo(grupo).filter((p) => !jugadas.has(p.id)));
-  const titulos = new Set();
-  const primero = [], resto = []; // un artículo por partida, salvo que no alcance
+  const libres = mezclar(datos.preguntas.filter((p) => !jugadas.has(p.id)));
+  const deportes = new Set();
+  const primero = [], resto = []; // un deporte distinto por pregunta, salvo que no alcance
   for (const p of libres) {
-    (titulos.has(p.fuente.titulo) ? resto : primero).push(p);
-    titulos.add(p.fuente.titulo);
+    (deportes.has(p.deporte) ? resto : primero).push(p);
+    deportes.add(p.deporte);
   }
   return [...primero, ...resto].slice(0, LARGO);
 }
-function empezar(grupo) {
-  const elegidas = sortear(grupo);
-  if (!elegidas.length) return verAgotado(grupo);
-  guardado.partida = { grupo, ids: elegidas.map((p) => p.id), respuestas: [], i: 0 };
+function empezar() {
+  const elegidas = sortear();
+  if (!elegidas.length) return verAgotado();
+  guardado.partida = { ids: elegidas.map((p) => p.id), respuestas: [], i: 0 };
   guardar();
   verPregunta();
 }
@@ -108,30 +105,23 @@ function siguiente() {
 }
 
 // --- Pantallas ---
-function botonGrupo(id, nombre, total, ...superficies) {
-  const dibujo = el("span", { class: "dibujo" }, superficies.map((s) => {
-    const { svg, color } = Canchas.dibujar(s, superficies.length > 1);
-    svg.style.backgroundColor = color;
-    return svg;
-  }));
-  return el("li", {}, el("button", { type: "button", class: "grupo", "data-grupo": id, clic: () => empezar(id) },
-    dibujo, el("strong", {}, nombre), el("span", { class: "cuantas" }, `${total} preguntas`)));
-}
-const SUPERFICIE_GRUPO = { futbol: "futbol", basquet: "basquet", rugby: "rugby", raquetas: "tenis", hockey: "hockey",
-  voley: "voley", motor: "asfalto", combate: "ring", agua: "pileta", pista: "pista" };
-
 function verInicio() {
   const partida = guardado.partida;
+  const tira = el("div", { class: "tira", "aria-hidden": "true" },
+    ["futbol", "basquet", "tenis", "pileta", "pista", "asfalto"].map((s) => {
+      const { svg, color } = Canchas.dibujar(s, true);
+      svg.style.backgroundColor = color;
+      return svg;
+    }));
   mostrar("inicio",
-    el("h1", { class: "titulo", tabindex: "-1" }, "Elige tu cancha"),
-    el("p", { class: "bajada" }, `Son ${LARGO} preguntas, sin reloj. Después de cada respuesta puedes ver de dónde sale.`),
-    partida && el("section", { class: "seguir", "aria-label": "Partida sin terminar" },
-      el("p", {}, `Tienes una partida sin terminar: ${nombreGrupo(partida.grupo)}, pregunta ${partida.i + 1} de ${partida.ids.length}.`),
-      el("button", { type: "button", class: "boton", clic: verPregunta }, "Seguir la partida")),
-    el("ul", { class: "grupos" },
-      botonGrupo("todos", "Todos los deportes", datos.preguntas.length,
-        "futbol", "basquet", "tenis", "pileta", "pista", "asfalto"),
-      datos.grupos.map((g) => botonGrupo(g.id, g.nombre, g.total, SUPERFICIE_GRUPO[g.id]))),
+    el("h1", { class: "titulo", tabindex: "-1" }, "¿Cuánto sabes de deporte?"),
+    el("p", { class: "bajada" }, `Responde ${LARGO} preguntas de deportes distintos, sin reloj. Después de cada una puedes ver de dónde sale la respuesta.`),
+    el("div", { class: "fila" },
+      partida
+        ? [el("button", { type: "button", class: "boton", clic: verPregunta }, `Seguir en la pregunta ${partida.i + 1} de ${partida.ids.length}`),
+          el("button", { type: "button", class: "boton claro", clic: empezar }, "Empezar otra")]
+        : el("button", { type: "button", class: "boton", clic: empezar }, "Jugar")),
+    tira,
     el("p", { class: "pie" }, el("button", { type: "button", class: "enlace", clic: verSobre }, "Sobre las preguntas")));
 }
 
@@ -203,7 +193,6 @@ function verFinal() {
   const partida = guardado.partida;
   const jugadas = partida.ids.map((id, k) => ({ p: porId.get(id), n: partida.respuestas[k] }));
   const aciertos = jugadas.filter(({ p, n }) => n === p.correcta).length;
-  const grupo = partida.grupo;
   guardado.partida = null;
   guardar();
   const item = ({ p, n }) => el("li", {},
@@ -214,26 +203,21 @@ function verFinal() {
   const seccion = (titulo, lista) => lista.length
     ? [el("h2", { class: "seccion" }, titulo), el("ul", { class: "repaso" }, lista.map(item))] : [];
   mostrar("partida",
-    el("p", { class: "tipo" }, nombreGrupo(grupo)),
     el("h1", { class: "titulo", tabindex: "-1" }, `${aciertos} de ${jugadas.length}`),
     el("div", { class: "fila" },
-      el("button", { type: "button", class: "boton", clic: () => empezar(grupo) }, "Jugar otra vez"),
-      el("button", { type: "button", class: "boton claro", clic: verInicio }, "Cambiar de deporte")),
+      el("button", { type: "button", class: "boton", clic: empezar }, "Jugar otra vez"),
+      el("button", { type: "button", class: "boton claro", clic: verInicio }, "Volver al inicio")),
     seccion("Para repasar", jugadas.filter(({ p, n }) => n !== p.correcta)),
     seccion("Las que acertaste", jugadas.filter(({ p, n }) => n === p.correcta)));
 }
 
-function verAgotado(grupo) {
+function verAgotado() {
   mostrar("inicio",
-    el("h1", { class: "titulo", tabindex: "-1" }, "No quedan preguntas nuevas"),
-    el("p", { class: "bajada" }, `Ya respondiste todas las de ${nombreGrupo(grupo)}.`),
+    el("h1", { class: "titulo", tabindex: "-1" }, "Ya respondiste todas"),
+    el("p", { class: "bajada" }, `Eran ${datos.preguntas.length}. Puedes volver a jugarlas desde el principio.`),
     el("div", { class: "fila" },
-      el("button", { type: "button", class: "boton", clic: () => {
-        const ids = new Set(delGrupo(grupo).map((p) => p.id));
-        guardado.jugadas = guardado.jugadas.filter((id) => !ids.has(id));
-        empezar(grupo);
-      } }, "Volver a empezar"),
-      el("button", { type: "button", class: "boton claro", clic: verInicio }, "Elegir otro deporte")));
+      el("button", { type: "button", class: "boton", clic: () => { guardado.jugadas = []; empezar(); } }, "Volver a empezar"),
+      el("button", { type: "button", class: "boton claro", clic: verInicio }, "Volver al inicio")));
 }
 
 function verSobre() {
@@ -251,7 +235,7 @@ function verSobre() {
     el("p", {}, "Las citas son de Wikipedia y sus autores, con licencia ",
       el("a", { href: "https://creativecommons.org/licenses/by-sa/4.0/deed.es", target: "_blank", rel: "noopener noreferrer" }, "CC BY-SA 4.0"), "."),
     el("div", { class: "fila" },
-      el("button", { type: "button", class: "boton", clic: verInicio }, "Volver a los deportes"), n > 0 && copiar)));
+      el("button", { type: "button", class: "boton", clic: verInicio }, "Volver al inicio"), n > 0 && copiar)));
 }
 
 function verFalla() {

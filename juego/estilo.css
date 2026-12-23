@@ -24,16 +24,8 @@ main { padding: 1.5rem 1.25rem 2rem; }
 /* Inicio */
 .inicio main { max-width: 72rem; margin: 0 auto; }
 .inicio .cancha { display: none; }
-.seguir { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-top: 1.5rem; padding: 1rem 0; border-block: 2px solid var(--tinta); }
-.grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; margin-top: 1.75rem; list-style: none; }
-.grupos li:first-child { grid-column: 1 / -1; }
-.grupo { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
-.grupo .dibujo { display: flex; height: 6.5rem; overflow: hidden; }
-.dibujo svg { flex: 1; min-width: 0; }
-.grupos li:first-child .dibujo { height: 9rem; }
-.grupo strong { display: block; margin-top: .5rem; font-size: 1.45rem; font-stretch: 72%; font-weight: 750; line-height: 1.1; }
-.grupo:hover strong { text-decoration: underline; text-decoration-thickness: 2px; }
-.grupo .cuantas { color: var(--suave); font-size: .9375rem; }
+.tira { display: flex; height: clamp(12rem, 38vh, 20rem); margin-top: 2rem; }
+.tira svg { flex: 1; min-width: 0; }
 .pie { margin-top: 2.5rem; }
 
 /* Partida */
@@ -72,9 +64,7 @@ h2.seccion { margin-top: 2rem; font-size: 1.45rem; font-stretch: 78%; font-weigh
 .texto { max-width: 38rem; }
 .texto p { margin-top: 1rem; }
 
-@media (min-width: 40rem) { .grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 60rem) {
-  .grupos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .partida { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
   .partida .cancha { position: sticky; top: 0; height: 100vh; }
   .partida main { width: 100%; max-width: 46rem; padding: 3rem 3.5rem 2rem; }

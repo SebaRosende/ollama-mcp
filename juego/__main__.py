@@ -25,7 +25,7 @@ def main():
     parser = argparse.ArgumentParser(description="Juego de trivia deportiva")
     parser.add_argument("--puerto", type=int, default=8010)
     puerto = parser.parse_args().puerto
-    _, preguntas, _ = exportar()
+    preguntas, _ = exportar()
     servidor = ThreadingHTTPServer(("127.0.0.1", puerto), partial(Servidor, directory=str(Path(__file__).parent)))
     print(f"{len(preguntas)} preguntas. Abrir http://127.0.0.1:{puerto} (Ctrl+C para cortar)", flush=True)
     try:

@@ -5,7 +5,7 @@
 > ya la incluye como excepción.
 
 ## 1. Objetivo
-Jugar con las trivias que el usuario marcó «Publicar», como si fuera la app final: elegir un deporte, responder, ver por qué
+Jugar con las trivias que el usuario marcó «Publicar», como si fuera la app final: responder 10 preguntas de deportes distintos, ver por qué
 era esa la respuesta y poder comprobarlo en la fuente.
 
 - **Para quién:** deportistas y personas afines al deporte, no hinchas. Celular primero.
@@ -17,7 +17,7 @@ era esa la respuesta y poder comprobarlo en la fuente.
 |---|---|---|
 | Publicables del agente | 365 | Alcanza para unas 36 partidas de 10 sin repetir |
 | Publicables del baseline | 56, sin versión del artículo | Quedan fuera de la primera versión |
-| Deportes distintos | 85; solo 9 con 12 o más | No sirve una lista de 85: se agrupan (§3) |
+| Deportes distintos | 85; solo 9 con 12 o más | Elegir por deporte no rinde: una sola trivia multideporte (§3) |
 | Dificultad | 333 de 365 son «media» | No se muestra ni se filtra |
 | Largo de la pregunta | mediana 113, máximo 187 caracteres | Entra en un celular sin desplazarse |
 | Largo de una opción | mediana 13, máximo 97 caracteres | Opciones en una columna, con alto variable |
@@ -26,15 +26,13 @@ era esa la respuesta y poder comprobarlo en la fuente.
 ## 3. Reglas del juego
 - **Partida:** 10 preguntas, sin reloj. Se responde una vez y se pasa a la siguiente cuando el jugador quiere.
 - **Puntaje:** aciertos sobre 10. Sin puntos por velocidad, porque premiaría leer mal.
-- **Elegir qué jugar:** «Todos los deportes» o un grupo. Un grupo se ofrece si tiene 20 preguntas o más.
-- **Grupos propuestos:** fútbol y variantes, básquet, rugby, raquetas, hockey, vóley, motor, combate, agua, y resto. Los totales se
-  calculan al exportar; los que no lleguen a 20 se juegan dentro de «Todos los deportes».
-- **Sin repetir:** no vuelve a salir una pregunta ya jugada hasta agotar el grupo. Se recuerda en el navegador.
-- **Una partida no trae dos preguntas del mismo artículo**, salvo que el grupo no alcance.
+- **Una sola trivia:** no se elige deporte. La entrada invita con «¿Cuánto sabes de deporte?».
+- **Sin repetir:** no vuelve a salir una pregunta ya jugada hasta responderlas todas. Se recuerda en el navegador.
+- **Cada partida trae 10 deportes distintos**, salvo que no alcancen.
 
 ## 4. Pantallas
 
-**Inicio.** Grupos de deportes, cada uno con su superficie, y un botón para jugar con todos.
+**Inicio.** «¿Cuánto sabes de deporte?», qué se va a encontrar y un botón «Jugar».
 
 **Pregunta** (390 px):
 ```
@@ -70,7 +68,7 @@ era esa la respuesta y poder comprobarlo en la fuente.
 |  Avisar de un error  [Siguiente] |
 ```
 
-**Final.** Aciertos, repaso de las 10 con la respuesta y su fuente, «Jugar otra vez» y «Cambiar de deporte».
+**Final.** Aciertos, repaso de las 10 con la respuesta y su fuente, «Jugar otra vez» y «Volver al inicio».
 
 ### Qué se muestra y cuándo
 
@@ -142,7 +140,7 @@ van siempre sobre blanco, para que la lectura no dependa del deporte. En pantall
 - **No se exporta:** etiquetas, motivos, veredictos, modelos ni lotes.
 
 ```
-{ id, deporte, grupo, superficie, tipo_tema, pregunta,
+{ id, deporte, superficie, tipo_tema, pregunta,
   opciones: [4 textos], correcta: 0-3, explicacion, evidencia,
   fuente: { titulo, url_version, revision_id } }
 ```
@@ -153,7 +151,7 @@ van siempre sobre blanco, para que la lectura no dependa del deporte. En pantall
 
 ## 8. Estados
 - **Cargando:** la estructura de la pantalla, sin saltos al llegar los datos.
-- **Sin preguntas nuevas:** «Ya respondiste todas las de rugby» y dos salidas: volver a empezar o elegir otro deporte.
+- **Sin preguntas nuevas:** «Ya respondiste todas» y dos salidas: volver a empezar o ir al inicio.
 - **No se pudieron cargar las preguntas:** qué pasó y «Reintentar».
 - **Partida a medias:** al volver, se ofrece seguirla.
 
@@ -165,7 +163,7 @@ lector de pantalla y orden de foco que lleva a la explicación. Todo el texto se
 
 | Fase | Qué | Hecho cuando |
 |---|---|---|
-| 1. Datos | Exportador, grupos y superficies | Las pruebas confirman que no entra nada sin «Publicar» ni campos internos |
+| 1. Datos | Exportador y superficies | Las pruebas confirman que no entra nada sin «Publicar» ni campos internos |
 | 2. Partida | Pregunta, respuesta, fuente y final, con estilo mínimo | Se juega una partida completa con teclado y en 390 px |
 | 3. Diseño | Superficies, tipografía y movimiento | Capturas aprobadas por el usuario en celular y compu |
 | 4. Extras | Sin repetir, seguir partida, avisar de un error | Cada estado de §8 probado |
@@ -176,10 +174,11 @@ Cada fase termina con commit y con lo que se verificó. No se empieza la siguien
 - **Calidad del contenido:** hasta 388 etiquetas del agente se pusieron sin ver la opción correcta marcada (auditoría, AUD-01). El
   juego muestra el error si lo hay; conviene hacer antes la ronda de consistencia.
 - **Preguntas que envejecen** («distancia actual», «récord»): se detectaron 4 posibles entre las no rechazadas. Revisarlas antes.
-- **Grupos chicos:** pueden repetir artículo o quedar sin partida propia.
 
 ## 12. Decisiones del usuario (2026-12-22)
 1. La cancha que cambia con el deporte: se prueba.
 2. El tema queda oculto hasta responder.
 3. Proyecto separado, en `juego/`.
 4. La dificultad no se muestra.
+5. Una sola trivia multideporte, sin elegir deporte, con la invitación «¿Cuánto sabes de deporte?».
+6. El estilo se rehace según la app del usuario; falta recibir la información. §6 queda en suspenso.
