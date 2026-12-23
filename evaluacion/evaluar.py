@@ -216,11 +216,14 @@ def resumen_humano_y_acuerdo(registros, etiquetas):
     )
 
     tp = fn = fp = tn = 0
+    por_revisor = defaultdict(lambda: {"tp": 0, "fn": 0, "fp": 0, "tn": 0})
     for r, e in etiquetadas:
         rev_ok = pasa(r, "revisor")
         if rev_ok is None:
             continue
         hum_ok = bool(e["publicable"])
+        celda = ("tp" if hum_ok else "fn") if rev_ok else ("fp" if hum_ok else "tn")
+        por_revisor[r.get("proveedor_rev") or "desconocido"][celda] += 1
         if rev_ok and hum_ok:
             tp += 1
         elif rev_ok and not hum_ok:
@@ -237,6 +240,7 @@ def resumen_humano_y_acuerdo(registros, etiquetas):
         "motivos_no_publicar": motivos_no,
         "rechazos": rechazos,
         "matriz": {"tp": tp, "fn": fn, "fp": fp, "tn": tn},
+        "por_revisor": {rev: dict(m) for rev, m in sorted(por_revisor.items())},
         "n_acuerdo": tp + fn + fp + tn,
         "kappa": cohen_kappa(tp, fn, fp, tn),
     }
@@ -339,6 +343,15 @@ def a_markdown_resumen(resultados, extras, consistencia=None):
                 "|---|---|---|",
                 f"| Aprueba (`a_revision`) | {m['tp']} | {m['fn']} |",
                 f"| Rechaza | {m['fp']} | {m['tn']} |",
+                "",
+                "Por revisor (`anthropic` es Claude Code, a pedido del usuario):",
+                "",
+                "| Revisor | n | Aprueba y publica | Aprueba y no publica | Rechaza y publica | Rechaza y no publica |",
+                "|---|---|---|---|---|---|",
+                *[
+                    f"| {rev} | {sum(c.values())} | {c['tp']} | {c['fn']} | {c['fp']} | {c['tn']} |"
+                    for rev, c in ex["por_revisor"].items()
+                ],
             ]
         else:
             lineas.append("- Sin pares evaluados por ambos.")

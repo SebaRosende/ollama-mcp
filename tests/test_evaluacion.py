@@ -193,6 +193,8 @@ def test_resumen_humano_acuerdo_y_reportes(tmp_path, monkeypatch):
     assert "1/3 = 33%" in tabla_md
     assert "κ de Cohen" in resumen_md
     assert "revisor_ia | 1" in resumen_md
+    assert "| groq | 1 | 0 | 0 | 0 | 1 |" in resumen_md
+    assert "| openrouter | 2 | 1 | 1 | 0 | 0 |" in resumen_md
     assert "codigo:evidencia_no_textual | 1" in resumen_md
     assert "poco_interesante | 1" in resumen_md
     assert "1/3 = 33%" in resumen_md
