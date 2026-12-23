@@ -44,7 +44,7 @@ la tabla cuenta un solo desafío por día y aparecer es opcional.
 
 - **Animaciones:** largada «En sus marcas, listos, ¡ya!», casilleros de avance, puntos que suben, festejo desde 7 aciertos. Siempre
   responden a algo que hizo la persona, y con «reducir movimiento» no corren.
-- **Sonidos:** ocho, cortos, hechos por código (`sonidos.js`), sin archivos ni licencias. Uno distinto por situación. Se silencian con un botón.
+- **Sonidos:** ocho, cortos, de cancha (silbato, bombo e hinchada; estilo elegido por el usuario), hechos por código (`sonidos.js`), sin archivos ni licencias. Uno distinto por situación. Se silencian con un botón.
 
 ## 5. Estilo y datos
 - **Estilo:** tomado de `depo-app` (solo lectura): colores `qm-*`, Inter, degradé y dibujo de la portada, botones píldora, tarjetas

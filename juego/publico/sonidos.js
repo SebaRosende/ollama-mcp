@@ -1,8 +1,8 @@
 "use strict";
-// Sonidos hechos con el navegador, imitando instrumentos: sin archivos, sin licencias. Cada uno dice una cosa distinta.
+// Sonidos de cancha (silbato, bombo, hinchada) hechos con el navegador: sin archivos, sin licencias.
+// Cada uno dice una cosa distinta. El usuario eligió este estilo entre tres (2026-12-23).
 const Sonidos = (() => {
   const CLAVE = "trivia-sonido";
-  const ESTILO = "marimba";
   let activo = true, ctx = null;
   const mesas = new WeakMap();
   try { activo = localStorage.getItem(CLAVE) !== "no"; } catch { /* sin almacenamiento */ }
@@ -44,7 +44,6 @@ const Sonidos = (() => {
   }
   // Lo que hace reconocible a cada instrumento son sus parciales y cuánto dura cada uno.
   const marimba = (c, f, t, v = 0.3) => { parcial(c, f, t, 0.55, v); parcial(c, f * 3.93, t, 0.14, v * 0.22); parcial(c, f * 9.2, t, 0.05, v * 0.07); };
-  const campana = (c, f, t, v = 0.2) => { parcial(c, f, t, 1.3, v); parcial(c, f * 2, t, 0.8, v * 0.3); parcial(c, f * 2.76, t, 0.4, v * 0.16); };
   const madera = (c, t, v = 0.12) => { parcial(c, 780, t, 0.07, v); parcial(c, 1290, t, 0.04, v * 0.4); };
   const bombo = (c, t, v = 0.5) => { parcial(c, 150, t, 0.34, v, 52); parcial(c, 320, t, 0.05, v * 0.25); };
   function ruido(c, t, dura, ataque, volumen, desde, hasta) {
@@ -85,39 +84,25 @@ const Sonidos = (() => {
   }
 
   const DO = 523.25, RE = 587.33, MI = 659.25, SOL = 783.99, LA = 880;
-  const melodico = (toca) => ({
-    marca: (c, t) => toca(c, SOL / 2, t, 0.5),
-    largada: (c, t) => { toca(c, DO, t); toca(c, SOL, t + 0.01); toca(c, DO * 2, t + 0.02); },
-    bien: (c, t) => [DO, MI, SOL].forEach((f, i) => toca(c, f, t + i * 0.075)),
-    mal: (c, t) => { toca(c, MI / 2, t); toca(c, DO / 2, t + 0.13); },
+  const notas = (c, t, lista, paso) => lista.forEach((f, i) => marimba(c, f, t + i * paso));
+  const banco = {
+    marca: (c, t) => bombo(c, t),
+    largada: (c, t) => silbato(c, t, 0.45),
+    bien: (c, t) => { notas(c, t, [DO, MI, SOL], 0.075); hinchada(c, t, 1.1, 0.22); },
+    mal: (c, t) => { bombo(c, t, 0.4); bombo(c, t + 0.16, 0.28); },
     segundo: (c, t) => madera(c, t),
-    tiempo: (c, t) => [SOL, MI, DO].forEach((f, i) => toca(c, f / 2, t + i * 0.17)),
-    insignia: (c, t) => [DO, RE, MI, SOL, LA, DO * 2].forEach((f, i) => toca(c, f, t + i * 0.08)),
-    final: (c, t) => { [DO, MI, SOL].forEach((f, i) => toca(c, f, t + i * 0.12)); [DO, MI, SOL, DO * 2].forEach((f) => toca(c, f, t + 0.42, 0.13)); },
-  });
-  const suave = melodico(marimba);
-  const estilos = {
-    marimba: suave,
-    campanitas: melodico(campana),
-    cancha: {
-      marca: (c, t) => bombo(c, t),
-      largada: (c, t) => silbato(c, t, 0.45),
-      bien: (c, t) => { suave.bien(c, t); hinchada(c, t, 1.1, 0.22); },
-      mal: (c, t) => { bombo(c, t, 0.4); bombo(c, t + 0.16, 0.28); },
-      segundo: (c, t) => madera(c, t),
-      tiempo: (c, t) => { silbato(c, t, 0.16); silbato(c, t + 0.24, 0.42); },
-      insignia: (c, t) => { suave.insignia(c, t); hinchada(c, t + 0.2, 1.8); },
-      final: (c, t) => { silbato(c, t, 0.14); silbato(c, t + 0.22, 0.14); silbato(c, t + 0.44, 0.5); hinchada(c, t + 0.6, 2); },
-    },
+    tiempo: (c, t) => { silbato(c, t, 0.16); silbato(c, t + 0.24, 0.42); },
+    insignia: (c, t) => { notas(c, t, [DO, RE, MI, SOL, LA, DO * 2], 0.08); hinchada(c, t + 0.2, 1.8); },
+    final: (c, t) => { silbato(c, t, 0.14); silbato(c, t + 0.22, 0.14); silbato(c, t + 0.44, 0.5); hinchada(c, t + 0.6, 2); },
   };
   return {
-    estilos,
-    tocar(nombre, estilo = ESTILO) {
+    banco,
+    tocar(nombre) {
       if (!activo) return;
       try {
         ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
         if (ctx.state === "suspended") ctx.resume();
-        estilos[estilo][nombre](ctx, ctx.currentTime + 0.01);
+        banco[nombre](ctx, ctx.currentTime + 0.01);
       } catch { /* sin audio se juega igual */ }
     },
     get activo() { return activo; },
