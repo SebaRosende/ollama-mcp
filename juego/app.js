@@ -1,26 +1,31 @@
 "use strict";
 const LARGO = 10;
+const LETRAS_POR_SEGUNDO = 17; // lectura cómoda; ese tiempo no descuenta puntos
+const PARA_RESPONDER = 10;     // segundos después de leer, en los que baja el bono
+const PUNTOS_ACIERTO = 100;
+const PUNTOS_BONO = 50;
+const SIN_RESPUESTA = -1;
 const CLAVE = "trivia-deportiva";
 const MOTIVOS = ["La respuesta marcada no es correcta", "Hay más de una respuesta correcta",
   "La pregunta no se entiende", "El dato quedó viejo", "La fuente no lo dice"];
 const pantalla = document.getElementById("pantalla");
-const panelCancha = document.getElementById("cancha");
-const ancha = window.matchMedia("(min-width: 60rem)");
+const anuncio = document.getElementById("anuncio");
 
 let datos = null;
 let porId = new Map();
-let superficieActual = null;
+let ticReloj = null;
 let guardado = leer();
 
 // --- Lo que se recuerda en este navegador ---
 function leer() {
-  const vacio = { jugadas: [], partida: null, avisos: [] };
+  const vacio = { jugadas: [], partida: null, avisos: [], mejor: 0 };
   try {
     const g = JSON.parse(localStorage.getItem(CLAVE)) || {};
     return {
       jugadas: Array.isArray(g.jugadas) ? g.jugadas : [],
-      partida: g.partida && Array.isArray(g.partida.ids) && Array.isArray(g.partida.respuestas) ? g.partida : null,
+      partida: g.partida && Array.isArray(g.partida.ids) && Array.isArray(g.partida.puntos) ? g.partida : null,
       avisos: Array.isArray(g.avisos) ? g.avisos : [],
+      mejor: Number(g.mejor) || 0,
     };
   } catch { return vacio; }
 }
@@ -39,26 +44,18 @@ function el(etiqueta, props = {}, ...hijos) {
   nodo.append(...hijos.flat().filter((h) => h != null && h !== false));
   return nodo;
 }
-function mostrar(modo, ...hijos) {
-  document.body.className = modo;
-  if (modo !== "partida") superficieActual = null;
+function mostrar(...hijos) {
+  clearInterval(ticReloj);
+  anuncio.textContent = "";
   pantalla.replaceChildren(...hijos.flat().filter(Boolean));
   window.scrollTo(0, 0);
   const foco = pantalla.querySelector("[tabindex='-1']");
   if (foco) foco.focus({ preventScroll: true });
 }
-function ponerCancha(superficie, marcar = true) {
-  if (marcar && superficie === superficieActual) return;
-  superficieActual = superficie;
-  const { svg, color } = Canchas.dibujar(superficie, ancha.matches);
-  if (marcar) {
-    svg.classList.add("marcar");
-    setTimeout(() => svg.classList.remove("marcar"), 700); // terminada, queda el trazo completo
-  }
-  panelCancha.style.backgroundColor = color;
-  panelCancha.replaceChildren(svg);
-}
-ancha.addEventListener("change", () => { if (superficieActual) ponerCancha(superficieActual, false); });
+const marcaQM = () => el("p", { class: "marca-qm" },
+  el("img", { src: "marca/icon-192.png", alt: "", width: 36, height: 36 }), el("span", {}, "Quiero", el("b", {}, "Moverme")));
+const boton = (texto, clic, clase = "boton") => el("button", { type: "button", class: clase, clic }, texto);
+const conMiles = (n) => n.toLocaleString("es-AR");
 
 // --- Partida ---
 function mezclar(lista) {
@@ -80,18 +77,31 @@ function sortear() {
   }
   return [...primero, ...resto].slice(0, LARGO);
 }
-function empezar() {
+function empezar(conReloj = true) {
   const elegidas = sortear();
   if (!elegidas.length) return verAgotado();
-  guardado.partida = { ids: elegidas.map((p) => p.id), respuestas: [], i: 0 };
+  guardado.partida = { ids: elegidas.map((p) => p.id), respuestas: [], puntos: [], i: 0, conReloj, vence: null };
   guardar();
   verPregunta();
+}
+const enCurso = () => porId.get(guardado.partida.ids[guardado.partida.i]);
+const segundosDe = (p) => Math.ceil((p.pregunta.length + p.opciones.join(" ").length) / LETRAS_POR_SEGUNDO) + PARA_RESPONDER;
+const restan = () => Math.max(0, (guardado.partida.vence - Date.now()) / 1000);
+const totalPuntos = (partida) => partida.puntos.reduce((a, b) => a + b, 0);
+
+function puntosDe(acierto, conReloj, segundos) {
+  if (!acierto) return 0;
+  return PUNTOS_ACIERTO + (conReloj ? Math.round(PUNTOS_BONO * Math.min(1, segundos / PARA_RESPONDER)) : 0);
 }
 function responder(n) {
   const partida = guardado.partida;
   if (partida.respuestas[partida.i] != null) return;
-  const p = porId.get(partida.ids[partida.i]);
+  const p = enCurso();
+  const segundos = partida.conReloj ? restan() : 0;
+  if (partida.conReloj && segundos <= 0) n = SIN_RESPUESTA;
+  clearInterval(ticReloj);
   partida.respuestas[partida.i] = n;
+  partida.puntos[partida.i] = puntosDe(n === p.correcta, partida.conReloj, segundos);
   if (!guardado.jugadas.includes(p.id)) guardado.jugadas.push(p.id);
   guardar();
   marcarRespuesta(p, n);
@@ -100,49 +110,65 @@ function siguiente() {
   const partida = guardado.partida;
   if (partida.i + 1 >= partida.ids.length) return verFinal();
   partida.i += 1;
+  partida.vence = null;
   guardar();
   verPregunta();
 }
+// El vencimiento se guarda: recargar o salir no regala tiempo.
+function andarReloj() {
+  const partida = guardado.partida;
+  const total = segundosDe(enCurso());
+  if (!partida.vence) { partida.vence = Date.now() + total * 1000; guardar(); }
+  const reloj = document.querySelector(".reloj");
+  const pintar = () => {
+    const s = restan();
+    reloj.querySelector(".reloj-barra span").style.transform = `scaleX(${Math.min(1, s / total)})`;
+    reloj.querySelector(".reloj-numero").textContent = `${Math.ceil(s)} s`;
+    reloj.classList.toggle("apurate", s <= 5);
+    if (s <= 5 && s > 0 && !anuncio.textContent) anuncio.textContent = "Quedan 5 segundos";
+    if (s <= 0) responder(SIN_RESPUESTA);
+  };
+  ticReloj = setInterval(pintar, 200);
+  pintar();
+}
 
 // --- Pantallas ---
+const portada = (...hijos) => el("div", { class: "portada" }, el("header", { class: "centro" }, marcaQM()), el("main", { class: "centro" }, hijos));
+
 function verInicio() {
   const partida = guardado.partida;
-  const tira = el("div", { class: "tira", "aria-hidden": "true" },
-    ["futbol", "basquet", "tenis", "pileta", "pista", "asfalto"].map((s) => {
-      const { svg, color } = Canchas.dibujar(s, true);
-      svg.style.backgroundColor = color;
-      return svg;
-    }));
-  mostrar("inicio",
-    el("h1", { class: "titulo", tabindex: "-1" }, "¿Cuánto sabes de deporte?"),
-    el("p", { class: "bajada" }, `Responde ${LARGO} preguntas de deportes distintos, sin reloj. Después de cada una puedes ver de dónde sale la respuesta.`),
-    el("div", { class: "fila" },
-      partida
-        ? [el("button", { type: "button", class: "boton", clic: verPregunta }, `Seguir en la pregunta ${partida.i + 1} de ${partida.ids.length}`),
-          el("button", { type: "button", class: "boton claro", clic: empezar }, "Empezar otra")]
-        : el("button", { type: "button", class: "boton", clic: empezar }, "Jugar")),
-    tira,
-    el("p", { class: "pie" }, el("button", { type: "button", class: "enlace", clic: verSobre }, "Sobre las preguntas")));
+  mostrar(portada(
+    el("h1", { tabindex: "-1" }, "¿Cuánto sabés de deporte?"),
+    el("p", { class: "bajada" }, `${LARGO} preguntas de deportes distintos, contra reloj. Cuanto antes acertás, más puntos sumás.`),
+    guardado.mejor > 0 && el("p", { class: "mejor" }, `Tu mejor partida: ${conMiles(guardado.mejor)} puntos`),
+    el("div", { class: "fila" }, partida
+      ? [boton(`Seguir en la pregunta ${partida.i + 1} de ${partida.ids.length}`, verPregunta), boton("Empezar otra", () => empezar(), "boton claro")]
+      : [boton("Jugar", () => empezar()), boton("Jugar sin reloj", () => empezar(false), "boton claro")]),
+    el("p", { class: "fila" }, boton("Sobre las preguntas", verSobre, "enlace"))));
 }
 
 function verPregunta() {
   const partida = guardado.partida;
-  const p = porId.get(partida.ids[partida.i]);
-  mostrar("partida",
-    el("div", { class: "encabezado" },
-      el("p", { class: "deporte" }, p.deporte),
-      el("p", { class: "avance" }, `${partida.i + 1} de ${partida.ids.length}`)),
-    p.tipo_tema && el("p", { class: "tipo" }, p.tipo_tema),
-    el("h1", { class: "pregunta", tabindex: "-1" }, p.pregunta),
-    el("ol", { class: "opciones" }, p.opciones.map((texto, n) =>
-      el("li", {}, el("button", { type: "button", class: "opcion", clic: () => responder(n) }, el("span", {}, texto))))),
-    el("div", { id: "despues" }),
-    el("div", { class: "barra" },
-      el("button", { type: "button", class: "enlace", clic: verInicio }, "Salir"),
-      el("button", { type: "button", class: "boton", id: "siguiente", hidden: true, clic: siguiente },
-        partida.i + 1 === partida.ids.length ? "Ver el resultado" : "Siguiente")));
-  ponerCancha(p.superficie);
-  if (partida.respuestas[partida.i] != null) marcarRespuesta(p, partida.respuestas[partida.i]);
+  const p = enCurso();
+  const respondida = partida.respuestas[partida.i];
+  mostrar(el("div", { class: "juego" },
+    el("header", { class: "franja" }, el("div", { class: "centro" },
+      el("div", { class: "franja-datos" },
+        el("div", {}, el("p", { class: "deporte" }, p.deporte),
+          el("p", { class: "avance" }, `Pregunta ${partida.i + 1} de ${partida.ids.length}`)),
+        el("p", { class: "puntos", id: "puntos" }, `${conMiles(totalPuntos(partida))} puntos`)),
+      partida.conReloj && el("div", { class: "reloj", role: "timer", "aria-label": "Tiempo para responder" },
+        el("div", { class: "reloj-barra" }, el("span")), el("span", { class: "reloj-numero" })))),
+    el("main", { class: "centro" },
+      el("h1", { class: "pregunta", tabindex: "-1" }, p.pregunta),
+      el("ol", { class: "opciones" }, p.opciones.map((texto, n) => el("li", {},
+        el("button", { type: "button", class: "opcion", clic: () => responder(n) }, el("span", {}, texto))))),
+      el("div", { id: "despues" }),
+      el("div", { class: "barra" }, boton("Salir", verInicio, "enlace"),
+        el("button", { type: "button", class: "boton", id: "siguiente", hidden: true, clic: siguiente },
+          partida.i + 1 === partida.ids.length ? "Ver el resultado" : "Siguiente")))));
+  if (respondida != null) marcarRespuesta(p, respondida);
+  else if (partida.conReloj) andarReloj();
 }
 
 function enlaceFuente(p) {
@@ -150,13 +176,20 @@ function enlaceFuente(p) {
     `Ver la fuente: ${p.fuente.titulo}`);
 }
 function marcarRespuesta(p, n) {
+  const partida = guardado.partida;
+  const ganados = partida.puntos[partida.i];
+  const reloj = document.querySelector(".reloj");
+  if (reloj) reloj.hidden = true;
+  document.getElementById("puntos").textContent = `${conMiles(totalPuntos(partida))} puntos`;
   document.querySelectorAll(".opcion").forEach((b, k) => {
     b.setAttribute("aria-disabled", "true");
     if (k === p.correcta) { b.classList.add("bien"); b.append(el("span", { class: "marca" }, k === n ? "✓ Tu respuesta" : "✓ Correcta")); }
     else if (k === n) { b.classList.add("mal"); b.append(el("span", { class: "marca" }, "✗ Tu respuesta")); }
   });
   const cita = el("blockquote", {}, `«${p.evidencia}»`);
-  const titulo = el("h2", { tabindex: "-1" }, n === p.correcta ? "Correcto" : `Era ${p.opciones[p.correcta]}`);
+  const titulo = el("h2", { tabindex: "-1" }, 
+    n === p.correcta ? "¡Correcto!" : n === SIN_RESPUESTA ? `Se acabó el tiempo. Era: ${p.opciones[p.correcta]}` : `Era: ${p.opciones[p.correcta]}`,
+    ganados > 0 && el("span", { class: "ganados" }, `+${ganados} puntos`));
   const resultado = el("section", { class: "resultado" }, titulo,
     p.explicacion && el("p", {}, p.explicacion),
     el("div", { class: "fuente" },
@@ -179,7 +212,7 @@ function avisoError(p) {
         guardado.avisos = guardado.avisos.filter((a) => a.id !== p.id);
         guardado.avisos.push({ id: p.id, motivo: select.value, pregunta: p.pregunta });
         guardar();
-        const listo = el("p", { tabindex: "-1" }, "Aviso guardado en este navegador. Puedes copiarlo desde «Sobre las preguntas».");
+        const listo = el("p", { tabindex: "-1" }, "Aviso guardado en este navegador. Podés copiarlo desde «Sobre las preguntas».");
         caja.replaceChildren(listo);
         listo.focus();
       } }, "Guardar el aviso"));
@@ -189,35 +222,51 @@ function avisoError(p) {
   return caja;
 }
 
+function fraseFinal(aciertos, total) {
+  const parte = aciertos / total;
+  if (parte >= 0.9) return "¡Sabés un montón de deporte!";
+  if (parte >= 0.7) return "Sabés bastante de deporte";
+  if (parte >= 0.4) return "Vas bien, te falta ritmo";
+  return "Recién estás entrando en calor";
+}
 function verFinal() {
   const partida = guardado.partida;
   const jugadas = partida.ids.map((id, k) => ({ p: porId.get(id), n: partida.respuestas[k] }));
   const aciertos = jugadas.filter(({ p, n }) => n === p.correcta).length;
+  const puntos = totalPuntos(partida);
+  const anterior = guardado.mejor;
+  const esMarca = partida.conReloj && puntos > anterior;
+  if (esMarca) guardado.mejor = puntos;
   guardado.partida = null;
   guardar();
   const item = ({ p, n }) => el("li", {},
     el("p", { class: "enunciado" }, p.pregunta),
-    n !== p.correcta && el("p", { class: "falla" }, `✗ Respondiste ${p.opciones[n]}`),
+    n !== p.correcta && el("p", { class: "falla" }, n === SIN_RESPUESTA ? "✗ Se acabó el tiempo" : `✗ Respondiste ${p.opciones[n]}`),
     el("p", { class: "acierto" }, `✓ ${p.opciones[p.correcta]}`),
     enlaceFuente(p));
   const seccion = (titulo, lista) => lista.length
     ? [el("h2", { class: "seccion" }, titulo), el("ul", { class: "repaso" }, lista.map(item))] : [];
-  mostrar("partida",
-    el("h1", { class: "titulo", tabindex: "-1" }, `${aciertos} de ${jugadas.length}`),
-    el("div", { class: "fila" },
-      el("button", { type: "button", class: "boton", clic: empezar }, "Jugar otra vez"),
-      el("button", { type: "button", class: "boton claro", clic: verInicio }, "Volver al inicio")),
-    seccion("Para repasar", jugadas.filter(({ p, n }) => n !== p.correcta)),
-    seccion("Las que acertaste", jugadas.filter(({ p, n }) => n === p.correcta)));
+  const nota = !partida.conReloj ? "Jugaste sin reloj: no cuenta para tu mejor partida."
+    : esMarca ? (anterior ? `Es tu mejor partida. La anterior era de ${conMiles(anterior)}.` : "Es tu primera marca. Tratá de superarla.")
+      : `Tu mejor partida: ${conMiles(anterior)} puntos.`;
+  mostrar(el("div", { class: "final" },
+    el("header", { class: "franja quieta" }, el("div", { class: "centro" }, marcaQM(),
+      el("h1", { tabindex: "-1" }, fraseFinal(aciertos, jugadas.length)),
+      el("p", { class: "total" }, `${conMiles(puntos)} puntos, ${aciertos} de ${jugadas.length} correctas`),
+      el("p", { class: "nota" }, nota))),
+    el("main", { class: "centro" },
+      el("div", { class: "fila" }, boton("Jugar otra vez", () => empezar(partida.conReloj)), boton("Volver al inicio", verInicio, "boton claro")),
+      seccion("Para repasar", jugadas.filter(({ p, n }) => n !== p.correcta)),
+      seccion("Las que acertaste", jugadas.filter(({ p, n }) => n === p.correcta)))));
 }
 
 function verAgotado() {
-  mostrar("inicio",
-    el("h1", { class: "titulo", tabindex: "-1" }, "Ya respondiste todas"),
-    el("p", { class: "bajada" }, `Eran ${datos.preguntas.length}. Puedes volver a jugarlas desde el principio.`),
+  mostrar(portada(
+    el("h1", { tabindex: "-1" }, "Ya respondiste todas"),
+    el("p", { class: "bajada" }, `Eran ${conMiles(datos.preguntas.length)}. Podés volver a jugarlas desde el principio.`),
     el("div", { class: "fila" },
-      el("button", { type: "button", class: "boton", clic: () => { guardado.jugadas = []; empezar(); } }, "Volver a empezar"),
-      el("button", { type: "button", class: "boton claro", clic: verInicio }, "Volver al inicio")));
+      boton("Volver a empezar", () => { guardado.jugadas = []; empezar(); }),
+      boton("Volver al inicio", verInicio, "boton claro"))));
 }
 
 function verSobre() {
@@ -228,25 +277,26 @@ function verSobre() {
       copiar.textContent = "Avisos copiados";
     } catch { copiar.textContent = "El navegador no dejó copiar"; }
   } }, n === 1 ? "Copiar 1 aviso" : `Copiar ${n} avisos`);
-  mostrar("inicio", el("div", { class: "texto" },
-    el("h1", { class: "titulo", tabindex: "-1" }, "Sobre las preguntas"),
-    el("p", {}, "Las escribe una inteligencia artificial a partir de artículos de Wikipedia en español, y una persona aprueba cada una antes de que aparezca aquí."),
-    el("p", {}, "El enlace de cada respuesta abre la versión exacta del artículo que se usó. Si el artículo cambió después, la versión actual puede decir otra cosa."),
-    el("p", {}, "Las citas son de Wikipedia y sus autores, con licencia ",
-      el("a", { href: "https://creativecommons.org/licenses/by-sa/4.0/deed.es", target: "_blank", rel: "noopener noreferrer" }, "CC BY-SA 4.0"), "."),
-    el("div", { class: "fila" },
-      el("button", { type: "button", class: "boton", clic: verInicio }, "Volver al inicio"), n > 0 && copiar)));
+  mostrar(el("div", { class: "final" },
+    el("header", { class: "franja quieta" }, el("div", { class: "centro" }, marcaQM(), el("h1", { tabindex: "-1" }, "Sobre las preguntas"))),
+    el("main", { class: "centro texto" },
+      el("p", {}, "Las escribe una inteligencia artificial a partir de artículos de Wikipedia en español, y una persona aprueba cada una antes de que aparezca acá."),
+      el("p", {}, "El enlace de cada respuesta abre la versión exacta del artículo que se usó. Si el artículo cambió después, la versión actual puede decir otra cosa."),
+      el("p", {}, "Las citas son de Wikipedia y sus autores, con licencia ",
+        el("a", { href: "https://creativecommons.org/licenses/by-sa/4.0/deed.es", target: "_blank", rel: "noopener noreferrer" }, "CC BY-SA 4.0"), "."),
+      el("p", {}, `Cada acierto vale ${PUNTOS_ACIERTO} puntos, más un bono de hasta ${PUNTOS_BONO} según lo rápido que respondas. El reloj da más tiempo a las preguntas más largas: primero cuenta lo que lleva leerla, sin descontar puntos, y después quedan ${PARA_RESPONDER} segundos.`),
+      el("div", { class: "fila" }, boton("Volver al inicio", verInicio), n > 0 && copiar))));
 }
 
 function verFalla() {
-  mostrar("inicio",
-    el("h1", { class: "titulo", tabindex: "-1" }, "No se cargaron las preguntas"),
-    el("p", { class: "bajada" }, "Comprueba que el juego siga abierto en la terminal con «python -m juego»."),
-    el("div", { class: "fila" }, el("button", { type: "button", class: "boton", clic: cargar }, "Reintentar")));
+  mostrar(portada(
+    el("h1", { tabindex: "-1" }, "No se cargaron las preguntas"),
+    el("p", { class: "bajada" }, "Fijate que el juego siga abierto en la terminal con «python -m juego»."),
+    el("div", { class: "fila" }, boton("Reintentar", cargar))));
 }
 
 document.addEventListener("keydown", (e) => {
-  if (!document.body.classList.contains("partida") || !guardado.partida) return;
+  if (!document.querySelector(".juego")) return;
   if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.target.closest("select, input, textarea")) return;
   if (/^[1-4]$/.test(e.key)) responder(Number(e.key) - 1);
   else if (e.key === "Enter" && !e.target.closest("button, a, summary")

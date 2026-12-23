@@ -13,19 +13,6 @@ RAIZ = Path(__file__).resolve().parent.parent
 BASE = RAIZ / "datos" / "trivias.db"
 SALIDA = RAIZ / "juego" / "datos" / "preguntas.json"
 
-# Superficie dibujada en juego/canchas.js. Lo que no figura usa la pista neutra.
-SUPERFICIE_DE = {
-    "fútbol": "futbol", "fútbol para ciegos": "futsal", "futsal": "futsal", "handball": "futsal",
-    "rugby": "rugby", "tenis": "tenis", "tenis adaptado": "tenis",
-    "básquet": "basquet", "básquet adaptado": "basquet", "vóley": "voley", "vóley adaptado": "voley",
-    "hockey": "hockey", "natación": "pileta", "natación adaptada": "pileta",
-    "boxeo": "ring", "judo": "tatami", "jiu-jitsu": "tatami", "karate": "tatami", "aikido": "tatami",
-    "automovilismo": "asfalto", "motociclismo": "asfalto", "karting": "asfalto",
-    "atletismo": "pista", "atletismo paralímpico": "pista",
-}
-TIPOS = {"deportista": "Deportista", "club": "Club", "torneo": "Torneo",
-         "seleccion": "Selección", "disciplina": "Disciplina"}
-
 
 def convertir(fila):
     """Fila de la base -> pregunta del juego, o None si no cumple lo mínimo."""
@@ -37,8 +24,6 @@ def convertir(fila):
     return {
         "id": fila["id"],
         "deporte": deporte[0].upper() + deporte[1:],
-        "superficie": SUPERFICIE_DE.get(deporte, "neutra"),
-        "tipo_tema": TIPOS.get(fila["tipo"]),
         "pregunta": fila["pregunta"],
         "opciones": [o["texto"] for o in opciones],
         "correcta": correctas[0],
@@ -57,9 +42,8 @@ def exportar(base=BASE, salida=SALIDA):
     conn.row_factory = sqlite3.Row
     try:
         filas = conn.execute("""
-            SELECT t.*, temas.tipo FROM trivias t
+            SELECT t.* FROM trivias t
             JOIN etiquetas e ON e.trivia_id = t.id AND e.ronda = 'principal' AND e.publicable = 1
-            LEFT JOIN temas ON temas.id = t.tema_id
             WHERE t.origen = 'agente' AND t.estado IN ('a_revision', 'aprobada')
             ORDER BY t.id""").fetchall()
     finally:

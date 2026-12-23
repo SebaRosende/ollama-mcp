@@ -1,11 +1,10 @@
 import json
-import re
 
 from almacen import db
 from juego import exportar as ex
 
 OPCIONES = [{"texto": t, "correcta": t == "B"} for t in "ABCD"]
-CAMPOS = {"id", "deporte", "superficie", "tipo_tema", "pregunta", "opciones", "correcta",
+CAMPOS = {"id", "deporte", "pregunta", "opciones", "correcta",
           "explicacion", "evidencia", "fuente"}
 
 
@@ -40,8 +39,3 @@ def test_solo_exporta_lo_publicado_y_sin_campos_internos(tmp_path):
     assert guardada["correcta"] == 1 and guardada["opciones"] == list("ABCD")
     assert guardada["fuente"]["url_version"].endswith("?oldid=123")
 
-
-def test_toda_superficie_tiene_dibujo():
-    codigo = (ex.RAIZ / "juego" / "canchas.js").read_text(encoding="utf-8")
-    dibujadas = set(re.findall(r"^    (\w+): \{ w:", codigo, re.M))
-    assert set(ex.SUPERFICIE_DE.values()) | {"neutra"} <= dibujadas
