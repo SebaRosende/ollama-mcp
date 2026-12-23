@@ -3,6 +3,16 @@
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
 ## Estado al 2026-12-22
+- **Cierre del día (próximo paso 2026-12-23):**
+  - Rama `feature/regenerar-trivia-motivo`, árbol limpio, **sin push** (commits locales pendientes de autorización para subir).
+  - Último commit de código: `da18313` (`T6: corregir bootstrap por trivia única, limpiar entrenar.py y sumar tests`).
+  - **Para retomar mañana en orden:**
+    1. Decidir si instalar y fijar `scikit-learn` y `numpy` en `requirements.txt` (en qué entorno/venv).
+    2. Decidir si `revisor_llm` en `clasificador/entrenar.py` se evalúa sobre todas las trivias indicando `revisor_con_veredicto` o solo sobre `revisor_presente == 1`.
+    3. Correr `pytest` completo (incluyendo `tests/test_entrenar.py` una vez instalados `numpy`/`sklearn`).
+    4. Cuando el usuario lo autorice, correr `python -m clasificador.entrenar` y revisar `reportes/clasificador.md` (exploratorio si `< 40` negativos del agente).
+    5. Pasar las trivias `pendiente` por el revisor IA cuando haya cuota, si corresponde.
+    6. **T7 (entrega 24/12):** redactar `docs/informe.md` simple (incluida sección de escalabilidad y nota de procedencia no confiable en registros previos a T2), reescribir `README.md`, y hacer chequeo final de secretos/archivos ignorados antes del push.
 - **T6 (Clasificador "¿publicable?") — revisión y ajustes sin ejecutar el modelo:**
   - `docs/preregistro.md` (T6.1) ya commiteado en `c223ac0`.
   - `clasificador/features.py` y `tests/test_features.py`: rasgos de longitud correcta vs distractores, `tipo_respuesta`, opción `incluir_revisor` y exclusión explícita de `estado` y `origen`.
