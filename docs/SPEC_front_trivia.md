@@ -17,7 +17,7 @@ era esa la respuesta y poder comprobarlo en la fuente.
 |---|---|---|
 | Publicables del agente | 365 | Alcanza para unas 36 partidas de 10 sin repetir |
 | Publicables del baseline | 56, sin versión del artículo | Quedan fuera de la primera versión |
-| Deportes distintos | 81; solo 8 con 12 o más | No sirve una lista de 81: se agrupan (§3) |
+| Deportes distintos | 85; solo 9 con 12 o más | No sirve una lista de 85: se agrupan (§3) |
 | Dificultad | 333 de 365 son «media» | No se muestra ni se filtra |
 | Largo de la pregunta | mediana 113, máximo 187 caracteres | Entra en un celular sin desplazarse |
 | Largo de una opción | mediana 13, máximo 97 caracteres | Opciones en una columna, con alto variable |
