@@ -5,6 +5,7 @@ Proyecto: agente de trivias desde Wikipedia (TP del seminario). **Leé `docs/SPE
 ## Reglas
 - Responder y comentar en español.
 - LLM: Gemini (generador), OpenRouter (revisor, con fallback de modelos) y Groq (respaldo), por API key. **No usar OpenAI directo, Ollama ni Bedrock.**
+- Excepción autorizada por el usuario (2026-12-22): Claude Code puede hacer de revisor de las trivias de la comparación H2, con los mismos criterios y el artículo a la vista. Se guarda como `proveedor_rev = anthropic` con su modelo real, nunca como OpenRouter o Groq. No etiqueta por el usuario.
 - Wikipedia: solo vía servidor MCP. **No usar `requests` ni la API REST** en el agente.
 - Agente: DeepAgents (`create_deep_agent`) con subagentes y skills.
 - Claves solo en `.env` (ignorado por git). Nunca imprimirlas, loguearlas ni commitearlas.
