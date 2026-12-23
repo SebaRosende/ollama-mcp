@@ -60,3 +60,7 @@ Evaluadas por ambos: **380** · **κ de Cohen = -0.010**
 
 ### Acuerdo revisor LLM vs. humano
 - Sin pares evaluados por ambos.
+
+## Consistencia del etiquetador (dos rondas)
+
+- Sin datos: la ronda de consistencia todavía no se hizo.

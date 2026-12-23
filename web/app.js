@@ -12,6 +12,7 @@ function avisar(texto, tipo = "ok") {
   notice.className = `notice ${tipo}`;
   notice.hidden = false;
 }
+const panelConsistencia = document.querySelector("#consistencia");
 const filtroLote = document.querySelector("#filtro-lote");
 
 const motivoTexto = {
@@ -101,8 +102,27 @@ function renderPagination(totalHojas) {
   paginationBottom.innerHTML = html;
 }
 
+function textoConsistencia(c) {
+  if (!c.total) {
+    const faltan = c.etiquetadas - c.elegibles;
+    return `<p><b>Ronda de consistencia.</b> Se sortean ${c.necesarias} trivias que ya etiquetaste hace ${c.dias} días o más y las decides de nuevo, sin ver tu respuesta anterior. El sorteo se hace una sola vez.</p>
+      <p>Hoy entran en el sorteo ${c.elegibles} de ${c.etiquetadas} etiquetadas.${faltan > 0 ? ` Las otras ${faltan} son muy recientes: conviene esperar para que la muestra las incluya.` : ""}</p>
+      <button type="button" class="button" id="iniciar-consistencia" ${c.elegibles < c.necesarias ? "disabled" : ""}>Sortear ${c.necesarias} y empezar</button>`;
+  }
+  return c.hechas >= c.total
+    ? `<p><b>Ronda de consistencia terminada:</b> ${c.total} de ${c.total}. El resultado sale con <code>python -m evaluacion.evaluar</code>.</p>`
+    : `<p><b>Ronda de consistencia:</b> ${c.hechas} de ${c.total}. Decide como si fuera la primera vez; no consultes tu respuesta anterior.</p>`;
+}
+
+function renderConsistencia() {
+  const c = state.resumen && state.resumen.consistencia;
+  panelConsistencia.hidden = state.vista !== "consistencia" || !c;
+  if (!panelConsistencia.hidden) panelConsistencia.innerHTML = textoConsistencia(c);
+}
+
 function render() {
   renderStats();
+  renderConsistencia();
   const totalHojas = Math.max(1, Math.ceil(state.trivias.length / POR_HOJA));
   if (state.pagina > totalHojas) state.pagina = totalHojas;
   const inicio = (state.pagina - 1) * POR_HOJA;
@@ -118,11 +138,25 @@ function render() {
   list.innerHTML = visibles.length ? visibles.map(t => card(t)).join("") : "<p class='empty'>No hay trivias en esta vista.</p>";
 }
 
+function cardCiega(t, opciones) {
+  return `<article class="card" data-id="${escapeHtml(t.id)}" data-ronda="consistencia">
+    <p class="title">${escapeHtml(t.titulo || t.id)}</p>
+    <h2 class="question">${escapeHtml(t.pregunta || "Sin pregunta")}</h2>
+    <ol class="options">${opciones}</ol>
+    <div class="details">
+      <div><span class="label">Evidencia</span><p class="evidence">${escapeHtml(t.evidencia || "-")}</p></div>
+      <div><span class="label">Explicación</span><p>${escapeHtml(t.explicacion || "-")}</p></div>
+    </div>
+    <div class="decision"><button class="publish" data-publicable="true">Publicar</button><button class="no-publish" data-publicable="false">No publicar</button></div>
+  </article>`;
+}
+
 function card(t) {
   const opciones = (t.opciones || []).map(o => {
     const esCorrecta = o.correcta === true;
     return `<li class="option${esCorrecta ? " correct" : ""}">${escapeHtml(o.texto)}${esCorrecta ? "<b>Correcta</b>" : ""}</li>`;
   }).join("");
+  if (t.ronda === "consistencia") return cardCiega(t, opciones);
   const decidido = Boolean(t.etiqueta_humana);
   const puedeRegenerar = t.origen === "agente" && decidido && !t.etiqueta_humana.publicable;
   const estadoVisible = decidido
@@ -182,7 +216,7 @@ async function etiquetar(cardElement, publicable, motivo = null, comentario = ""
   const r = await fetch(`/api/trivias/${encodeURIComponent(cardElement.dataset.id)}`, {
     method: "PATCH",
     headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({publicable, motivo, comentario}),
+    body: JSON.stringify({publicable, motivo, comentario, ronda: cardElement.dataset.ronda || "principal"}),
   });
   if (!r.ok) {
     const datos = await r.json().catch(() => ({}));
@@ -431,6 +465,20 @@ async function generarOtraVersion(cardElement) {
   }
 }
 
+panelConsistencia.addEventListener("click", async e => {
+  if (!e.target.matches("#iniciar-consistencia")) return;
+  e.target.disabled = true;
+  try {
+    const r = await fetch("/api/consistencia", { method: "POST" });
+    const datos = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(datos.error || "No se pudo iniciar la ronda");
+    state.pagina = 1;
+    await cargar();
+  } catch (err) {
+    avisar(err.message, "err");
+    e.target.disabled = false;
+  }
+});
 list.addEventListener("click", e => {
   const c = e.target.closest(".card");
   if (!c) return;

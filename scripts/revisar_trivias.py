@@ -75,10 +75,26 @@ def reabrir_revision(conn, trivia_id):
         conn.execute("UPDATE trivias SET estado = 'a_revision' WHERE id = ?", (trivia_id,))
 
 
-def guardar_decision_humana(conn, trivia_id, publicable, motivo, comentario):
+CAMPOS_CIEGOS = ("id", "titulo", "deporte", "pregunta", "opciones", "evidencia", "explicacion")
+
+
+def a_ciegas(trivia):
+    """Lo único que se envía en la ronda de consistencia.
+
+    Sin etiqueta previa, estado, motivo ni veredicto: el estado también delata la
+    decisión en trivias viejas.
+    """
+    return {**{campo: trivia.get(campo) for campo in CAMPOS_CIEGOS}, "ronda": "consistencia"}
+
+
+def guardar_decision_humana(conn, trivia_id, publicable, motivo, comentario, ronda="principal"):
+    if ronda == "consistencia" and trivia_id not in {
+        t["id"] for t in db.pendientes_consistencia(conn)
+    }:
+        raise ValueError("Esa trivia no está pendiente en la ronda de consistencia")
     db.guardar_etiqueta(
         conn, trivia_id, publicable, motivo, comentario,
-        revisado_por="usuario",
+        ronda=ronda, revisado_por="usuario",
     )
     db.exportar_jsonl(conn)
 
@@ -134,6 +150,10 @@ class Handler(BaseHTTPRequestHandler):
                         filas = [f for f in todas if es_rechazada_por_revisor(f, etiquetas)]
                     elif vista == "no_publicables_humano":
                         filas = [f for f in todas if es_no_publicable_por_usuario(f, etiquetas)]
+                    elif vista == "consistencia":
+                        filas = db.pendientes_consistencia(conn)
+                        # Los filtros por estado, lote o deporte no aplican: darían pistas.
+                        estado_filtro = lote_filtro = deporte_filtro = ""
                     elif vista == "todos":
                         filas = list(todas)
                     else:
@@ -178,9 +198,13 @@ class Handler(BaseHTTPRequestHandler):
                         "por_estado": por_estado,
                         "lotes": sorted(lotes, reverse=True),
                         "deportes": sorted(deportes),
+                        "consistencia": db.estado_consistencia(conn),
                     }
                     por_id = {f["id"]: f for f in todas}
-                    datos = [enriquecer(f, etiquetas, por_id) for f in filas[:limite]]
+                    datos = [
+                        a_ciegas(f) if vista == "consistencia" else enriquecer(f, etiquetas, por_id)
+                        for f in filas[:limite]
+                    ]
                     conn.close()
                 respuesta_json(self, {
                     "trivias": datos,
@@ -231,6 +255,9 @@ class Handler(BaseHTTPRequestHandler):
                 respuesta_json(self, {"trivia": trivia})
                 return
             publicable, motivo, comentario = validar_etiqueta(cuerpo)
+            ronda = cuerpo.get("ronda", "principal")
+            if ronda not in db.RONDAS:
+                raise ValueError("Ronda inválida")
         except (KeyError, ValueError, TypeError, json.JSONDecodeError) as error:
             respuesta_json(self, {"error": str(error) or "Etiqueta inválida"}, 400)
             return
@@ -241,7 +268,16 @@ class Handler(BaseHTTPRequestHandler):
                 conn.close()
                 respuesta_json(self, {"error": "Trivia no encontrada"}, 404)
                 return
-            guardar_decision_humana(conn, trivia_id, publicable, motivo, comentario)
+            try:
+                guardar_decision_humana(conn, trivia_id, publicable, motivo, comentario, ronda)
+            except ValueError as error:
+                conn.close()
+                respuesta_json(self, {"error": str(error)}, 409)
+                return
+            if ronda == "consistencia":
+                conn.close()
+                respuesta_json(self, {"ok": True, "id": trivia_id})
+                return
             todas = db.listar_trivias(conn)
             por_id = {t["id"]: t for t in todas}
             trivia = enriquecer(
@@ -292,6 +328,19 @@ class Handler(BaseHTTPRequestHandler):
                 daemon=True,
             ).start()
             respuesta_json(self, {"job_id": job_id, "estado": "ejecutando"}, 202)
+            return
+        if self.path == "/api/consistencia":
+            with LOCK:
+                conn = db.conectar()
+                try:
+                    db.iniciar_consistencia(conn)
+                    estado = db.estado_consistencia(conn)
+                except ValueError as error:
+                    respuesta_json(self, {"error": str(error)}, 409)
+                    return
+                finally:
+                    conn.close()
+            respuesta_json(self, {"consistencia": estado}, 201)
             return
         if self.path == "/api/revisar":
             from agente.revisor import revisar_trivia_con_metadatos

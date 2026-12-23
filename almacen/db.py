@@ -16,10 +16,11 @@ la base (`datos/trivias.db`) no se commitea.
 
 import csv
 import json
+import random
 import re
 import sqlite3
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -128,6 +129,13 @@ CREATE TABLE IF NOT EXISTS etiquetas (
     CHECK (publicable = 1 OR motivo IS NOT NULL),
     CHECK (motivo IS NULL OR publicable = 0),
     CHECK (motivo IS NULL OR motivo <> 'otro' OR comentario IS NOT NULL)
+);
+
+-- Muestra fija de la ronda de consistencia: se sortea una sola vez.
+CREATE TABLE IF NOT EXISTS muestra_consistencia (
+    trivia_id TEXT PRIMARY KEY REFERENCES trivias (id) ON DELETE CASCADE,
+    orden     INTEGER NOT NULL,
+    creado_en TEXT NOT NULL
 );
 """
 
@@ -482,6 +490,61 @@ def etiquetas(conn, ronda="principal"):
             "revisado_en": f["revisado_en"],
         }
         for f in filas
+    }
+
+
+# ----------------------------------------------------------- consistencia
+
+MUESTRA_CONSISTENCIA = 40
+DIAS_CONSISTENCIA = 2
+
+
+def elegibles_consistencia(conn, dias=DIAS_CONSISTENCIA):
+    """Ids etiquetados en la ronda principal hace al menos `dias` días."""
+    corte = (datetime.now(timezone.utc) - timedelta(days=dias)).isoformat(timespec="seconds")
+    filas = conn.execute(
+        "SELECT trivia_id FROM etiquetas WHERE ronda = 'principal' AND revisado_en <= ? ORDER BY trivia_id",
+        (corte,))
+    return [f["trivia_id"] for f in filas]
+
+
+def iniciar_consistencia(conn, n=MUESTRA_CONSISTENCIA, dias=DIAS_CONSISTENCIA, semilla=None):
+    """Sortea y guarda la muestra a re-etiquetar. Se hace una sola vez."""
+    if conn.execute("SELECT 1 FROM muestra_consistencia LIMIT 1").fetchone():
+        raise ValueError("La ronda de consistencia ya está iniciada")
+    ids = elegibles_consistencia(conn, dias)
+    if len(ids) < n:
+        raise ValueError(f"Hay {len(ids)} trivias etiquetadas hace {dias} días o más; hacen falta {n}")
+    rng = random.Random(semilla) if semilla is not None else random.SystemRandom()
+    fecha = ahora()
+    with conn:
+        conn.executemany(
+            "INSERT INTO muestra_consistencia (trivia_id, orden, creado_en) VALUES (?, ?, ?)",
+            [(trivia_id, i, fecha) for i, trivia_id in enumerate(rng.sample(ids, n))])
+
+
+def pendientes_consistencia(conn):
+    """Trivias de la muestra que todavía no se re-etiquetaron, en el orden sorteado."""
+    filas = conn.execute("""
+        SELECT t.* FROM muestra_consistencia m
+        JOIN trivias t ON t.id = m.trivia_id
+        LEFT JOIN etiquetas e ON e.trivia_id = m.trivia_id AND e.ronda = 'consistencia'
+        WHERE e.id IS NULL
+        ORDER BY m.orden""")
+    return [_a_dict(f) for f in filas]
+
+
+def estado_consistencia(conn):
+    """Avance de la ronda, para mostrar en la UI."""
+    total = conn.execute("SELECT count(*) FROM muestra_consistencia").fetchone()[0]
+    return {
+        "total": total,
+        "hechas": total - len(pendientes_consistencia(conn)),
+        "elegibles": len(elegibles_consistencia(conn)),
+        "etiquetadas": conn.execute(
+            "SELECT count(*) FROM etiquetas WHERE ronda = 'principal'").fetchone()[0],
+        "necesarias": MUESTRA_CONSISTENCIA,
+        "dias": DIAS_CONSISTENCIA,
     }
 
 

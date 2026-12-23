@@ -111,7 +111,7 @@ def cargar():
 def cargar_con_etiquetas(ruta_db=None):
     conn = db.conectar(ruta_db or TRIVIAS_DB)
     try:
-        return db.listar_trivias(conn), db.etiquetas(conn, "principal")
+        return db.listar_trivias(conn), db.etiquetas(conn, "principal"), db.etiquetas(conn, "consistencia")
     finally:
         conn.close()
 
@@ -242,7 +242,44 @@ def resumen_humano_y_acuerdo(registros, etiquetas):
     }
 
 
-def a_markdown_resumen(resultados, extras):
+def consistencia_etiquetador(principal, consistencia):
+    """Acuerdo del usuario consigo mismo entre las dos rondas (κ intra-anotador).
+
+    Descarta los pares cuya etiqueta principal se cambió después de la segunda
+    ronda: ya no son dos decisiones independientes en el orden correcto.
+    """
+    pares = [
+        (principal[i]["publicable"], e["publicable"])
+        for i, e in consistencia.items()
+        if i in principal and principal[i]["revisado_en"] < e["revisado_en"]
+    ]
+    tp = sum(a and b for a, b in pares)
+    fn = sum(a and not b for a, b in pares)
+    fp = sum(b and not a for a, b in pares)
+    tn = sum(not a and not b for a, b in pares)
+    return {"n": len(pares), "iguales": tp + tn, "kappa": cohen_kappa(tp, fn, fp, tn),
+            "matriz": {"tp": tp, "fn": fn, "fp": fp, "tn": tn}}
+
+
+def a_markdown_consistencia(c):
+    lineas = ["", "## Consistencia del etiquetador (dos rondas)", ""]
+    if not c["n"]:
+        return lineas + ["- Sin datos: la ronda de consistencia todavía no se hizo."]
+    k = "n/a" if math.isnan(c["kappa"]) else f"{c['kappa']:.3f}"
+    m = c["matriz"]
+    return lineas + [
+        f"Misma decisión: **{pct(c['iguales'], c['n'])}** · **κ intra-anotador = {k}**",
+        "",
+        "| 1.ª ronda \\ 2.ª ronda | Publicar | No publicar |",
+        "|---|---|---|",
+        f"| Publicar | {m['tp']} | {m['fn']} |",
+        f"| No publicar | {m['fp']} | {m['tn']} |",
+        "",
+        "Con pocos «No publicar» en la muestra, κ es inestable: leerlo junto con la matriz.",
+    ]
+
+
+def a_markdown_resumen(resultados, extras, consistencia=None):
     """Genera reportes/resumen_agente.md con comparación, rechazos y acuerdo humano."""
     lineas = [
         "# Resumen de evaluación del agente",
@@ -306,12 +343,14 @@ def a_markdown_resumen(resultados, extras):
         else:
             lineas.append("- Sin pares evaluados por ambos.")
 
+    if consistencia is not None:
+        lineas += a_markdown_consistencia(consistencia)
     lineas.append("")
     return "\n".join(lineas)
 
 
 def main():
-    registros, etiquetas = cargar_con_etiquetas()
+    registros, etiquetas, segunda_ronda = cargar_con_etiquetas()
     por_brazo = defaultdict(list)
     for registro in registros:
         por_brazo[registro.get("origen", "desconocido")].append(registro)
@@ -324,7 +363,8 @@ def main():
     salida.write_text(texto, encoding="utf-8", newline="\n")
 
     salida_resumen = REPORTES / "resumen_agente.md"
-    texto_resumen = a_markdown_resumen(resultados, extras)
+    texto_resumen = a_markdown_resumen(
+        resultados, extras, consistencia_etiquetador(etiquetas, segunda_ronda))
     salida_resumen.write_text(texto_resumen, encoding="utf-8", newline="\n")
 
     print(texto)
