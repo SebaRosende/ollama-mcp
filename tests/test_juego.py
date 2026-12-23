@@ -170,3 +170,41 @@ def test_servidor_no_expone_codigo_ni_bases_y_exige_apodo(tmp_path):
     finally:
         s.shutdown()
         s.server_close()
+
+
+def test_reiniciar_el_dia_cambia_las_preguntas_solo_si_nadie_mas_jugo(conn):
+    ana, beto = nuevo(conn, "Ana"), nuevo(conn, "Beto")
+    ids = lambda: {p["id"] for p in reglas.desafio(conn, "2026-12-22", banco())}
+    vistas = set()
+    for _ in range(4):
+        jugar(conn, ana, MARTES)
+        assert not vistas & ids()
+        vistas |= ids()
+        reglas.reiniciar_dia(conn, ana, MARTES)
+        assert reglas.avance(conn, ana, MARTES)["hechos"] == 0
+    jugar(conn, ana, MARTES)
+    jugar(conn, beto, MARTES)
+    antes = ids()
+    reglas.reiniciar_dia(conn, ana, MARTES)
+    assert ids() == antes and reglas.avance(conn, beto, MARTES)["hechos"] == 1
+
+
+@pytest.mark.parametrize("en_red, codigo", [(False, 200), (True, 404)])
+def test_reiniciar_no_existe_en_red(tmp_path, en_red, codigo):
+    base = tmp_path / "j.db"
+    c = reglas.conectar(base)
+    clave = reglas.crear_jugador(c, "Ana", True, MARTES)
+    c.close()
+    s = crear_servidor(0, base=base, fuente=banco(), en_red=en_red)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    pedido = urllib.request.Request(f"http://127.0.0.1:{s.server_port}/api/reiniciar", data=b"{}",
+                                    headers={"Content-Type": "application/json", "X-Jugador": clave})
+    try:
+        with urllib.request.urlopen(pedido) as r:
+            obtenido = r.status
+    except urllib.error.HTTPError as e:
+        obtenido = e.code
+    finally:
+        s.shutdown()
+        s.server_close()
+    assert obtenido == codigo

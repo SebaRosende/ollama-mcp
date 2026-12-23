@@ -19,6 +19,8 @@ fuente.
 - **Insignias (8):** Debut, Buen ritmo (3 días), Constancia (7 días), Partida perfecta, Reflejos, Polideportivo (25 deportes), Cien
   aciertos y Voy a la fuente. Premian variedad, aciertos y revisar la fuente, no la cantidad de partidas.
 - **Un solo juego por día.** No hay partida libre ni sin puntaje (decisión del usuario): al terminar se ve cuánto falta para el próximo.
+- **Botón «Jugar de nuevo» (prueba, pedido del usuario):** borra el resultado propio de hoy y, si nadie más jugó, trae otras preguntas.
+  Solo existe en esta computadora; con `--red` no.
 - **Frase final** según los aciertos, y **compartir** el resultado del día sin revelar las respuestas.
 
 ## 3. Qué se tomó de otras apps
@@ -44,7 +46,7 @@ la tabla cuenta un solo desafío por día y aparecer es opcional.
 
 - **Animaciones:** largada «En sus marcas, listos, ¡ya!», casilleros de avance, puntos que suben, festejo desde 7 aciertos. Siempre
   responden a algo que hizo la persona, y con «reducir movimiento» no corren.
-- **Sonidos:** ocho, cortos, de cancha (silbato, bombo e hinchada; estilo elegido por el usuario), hechos por código (`sonidos.js`), sin archivos ni licencias. Uno distinto por situación. Se silencian con un botón.
+- **Sonidos:** cortos, de cancha (silbato, bombo e hinchada, más un tictac que se hace fuerte en los últimos 5 segundos; estilo elegido por el usuario), hechos por código (`sonidos.js`), sin archivos ni licencias. Uno distinto por situación. Se silencian con un botón.
 
 ## 5. Estilo y datos
 - **Estilo:** tomado de `depo-app` (solo lectura): colores `qm-*`, Inter, degradé y dibujo de la portada, botones píldora, tarjetas

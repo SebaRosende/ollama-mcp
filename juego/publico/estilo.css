@@ -45,6 +45,7 @@ a { color: var(--primario); text-underline-offset: .18em; }
 .portada .boton.claro:hover { background: rgb(186 230 253 / .14); }
 .portada .enlace { color: var(--acento-palido); }
 .falta { margin-top: .5rem; color: var(--acento-palido); font-size: 1.0625rem; }
+.prueba { margin-top: 1rem; color: var(--sobre-oscuro); font-size: .9375rem; }
 .falta strong { color: #fff; font-variant-numeric: tabular-nums; }
 .datos { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 2rem; }
 .datos strong { display: block; font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }

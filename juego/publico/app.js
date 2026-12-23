@@ -141,6 +141,10 @@ async function verInicio() {
     el("div", { class: "fila" }, hecho ? [boton("Ver mis respuestas", verFinal), botonCompartir(hoy)]
       : boton(empezado ? `Seguir el desafío, pregunta ${hoy.marcas.length + 1} de ${e.largo}` : "Empezá el desafío del día",
         () => (e.apodo ? (empezado ? pedirPregunta() : largada()) : verApodo()))),
+    hecho && e.prueba && el("p", { class: "prueba" }, boton("Jugar de nuevo", async () => {
+      try { await api("reiniciar", {}); } catch { return verFalla(); }
+      largada();
+    }, "enlace"), " Modo de prueba: borra tu resultado de hoy."),
     e.apodo && el("ul", { class: "datos" }, [[e.avance.puntos, "puntos en total"], [e.avance.racha, e.avance.racha === 1 ? "día seguido" : "días seguidos"],
       [ganadas, ganadas === 1 ? "insignia" : "insignias"]].map(([n, t]) => el("li", {}, el("strong", {}, conMiles(n)), el("span", {}, t))))),
   el("div", { class: "centro tablero" }, seccionRanking(),
@@ -253,7 +257,9 @@ async function pedirPregunta() {
     barra.style.transform = `scaleX(${Math.min(1, s / q.segundos)})`;
     if (entero !== ultimo) {
       numero.textContent = `${entero} s`;
-      if (entero <= 5 && entero > 0) { reloj.classList.add("apurate"); Sonidos.tocar("segundo"); if (!anuncio.textContent) anuncio.textContent = "Quedan 5 segundos"; }
+      const apuro = entero <= 5;
+      if (entero > 0 && ultimo !== null) Sonidos.tocar((entero % 2 ? "tic" : "tac") + (apuro ? "Fuerte" : ""));
+      if (entero > 0 && apuro) { reloj.classList.add("apurate"); if (!anuncio.textContent) anuncio.textContent = "Quedan 5 segundos"; }
       ultimo = entero;
     }
     if (s <= 0) responder(SIN_RESPUESTA);

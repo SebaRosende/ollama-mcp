@@ -184,6 +184,22 @@ def responder(conn, jugador, fecha, i, opcion, preguntas, ahora):
             "nuevas": sorted(ganadas(conn, jugador, ahora) - antes)}
 
 
+def reiniciar_dia(conn, jugador, ahora):
+    """Para probar: borra el intento de hoy. Si nadie más jugó, el próximo pedido elige otras preguntas."""
+    hoy = fecha_de(ahora)
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        conn.execute("DELETE FROM respuestas WHERE jugador = ? AND fecha = ?", (jugador, hoy))
+        conn.execute("DELETE FROM intentos WHERE jugador = ? AND fecha = ?", (jugador, hoy))
+        if not conn.execute("SELECT 1 FROM intentos WHERE fecha = ?", (hoy,)).fetchone():
+            # El descartado se guarda: así cuenta como usado y sus preguntas no vuelven enseguida.
+            conn.execute("UPDATE desafios SET fecha = ? WHERE fecha = ?", (f"descartado {ahora} {secrets.token_hex(4)}", hoy))
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+
+
 def abrir_fuente(conn, jugador, fecha, i):
     conn.execute("UPDATE respuestas SET fuente = 1 WHERE jugador = ? AND fecha = ? AND i = ? AND opcion IS NOT NULL",
                  (jugador, fecha, i))

@@ -66,7 +66,7 @@ class Servidor(SimpleHTTPRequestHandler):
             yo = jugador and jugador["id"]
             ruta = (metodo, url.path)
             if ruta == ("GET", "/api/estado"):
-                return self._json(200, reglas.estado(conn, jugador, ahora))
+                return self._json(200, {**reglas.estado(conn, jugador, ahora), "prueba": not self.en_red})
             if ruta == ("GET", "/api/ranking"):
                 tabla = "semana" if parse_qs(url.query).get("tabla") == ["semana"] else "dia"
                 return self._json(200, reglas.ranking(conn, tabla, yo, ahora))
@@ -81,6 +81,9 @@ class Servidor(SimpleHTTPRequestHandler):
                     conn, yo, cuerpo.get("fecha"), cuerpo.get("i"), cuerpo.get("opcion"), self.fuente, ahora))
             if ruta == ("POST", "/api/fuente"):
                 reglas.abrir_fuente(conn, yo, str(cuerpo.get("fecha")), str(cuerpo.get("i")))
+                return self._json(200, {})
+            if ruta == ("POST", "/api/reiniciar") and not self.en_red:  # en red sería hacer trampa
+                reglas.reiniciar_dia(conn, yo, ahora)
                 return self._json(200, {})
             if ruta == ("GET", "/api/repaso"):
                 return self._json(200, reglas.repaso(conn, yo, self.fuente, ahora))

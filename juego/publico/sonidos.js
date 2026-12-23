@@ -44,7 +44,7 @@ const Sonidos = (() => {
   }
   // Lo que hace reconocible a cada instrumento son sus parciales y cuánto dura cada uno.
   const marimba = (c, f, t, v = 0.3) => { parcial(c, f, t, 0.55, v); parcial(c, f * 3.93, t, 0.14, v * 0.22); parcial(c, f * 9.2, t, 0.05, v * 0.07); };
-  const madera = (c, t, v = 0.12) => { parcial(c, 780, t, 0.07, v); parcial(c, 1290, t, 0.04, v * 0.4); };
+  const madera = (c, t, v, tono = 1) => { parcial(c, 780 * tono, t, 0.07, v); parcial(c, 1290 * tono, t, 0.04, v * 0.4); };
   const bombo = (c, t, v = 0.5) => { parcial(c, 150, t, 0.34, v, 52); parcial(c, 320, t, 0.05, v * 0.25); };
   function ruido(c, t, dura, ataque, volumen, desde, hasta) {
     const n = c.createBufferSource(), b = c.createBuffer(1, Math.ceil(c.sampleRate * dura), c.sampleRate), d = b.getChannelData(0);
@@ -90,7 +90,10 @@ const Sonidos = (() => {
     largada: (c, t) => silbato(c, t, 0.45),
     bien: (c, t) => { notas(c, t, [DO, MI, SOL], 0.075); hinchada(c, t, 1.1, 0.22); },
     mal: (c, t) => { bombo(c, t, 0.4); bombo(c, t + 0.16, 0.28); },
-    segundo: (c, t) => madera(c, t),
+    tic: (c, t) => madera(c, t, 0.25),
+    tac: (c, t) => madera(c, t, 0.25, 0.78),
+    ticFuerte: (c, t) => madera(c, t, 0.65, 1.25),
+    tacFuerte: (c, t) => madera(c, t, 0.65),
     tiempo: (c, t) => { silbato(c, t, 0.16); silbato(c, t + 0.24, 0.42); },
     insignia: (c, t) => { notas(c, t, [DO, RE, MI, SOL, LA, DO * 2], 0.08); hinchada(c, t + 0.2, 1.8); },
     final: (c, t) => { silbato(c, t, 0.14); silbato(c, t + 0.22, 0.14); silbato(c, t + 0.44, 0.5); hinchada(c, t + 0.6, 2); },
