@@ -626,6 +626,21 @@ def reservar_temas_comparacion(conn, ruta_csv):
     return len(nuevos)
 
 
+TEMAS_COMPARACION = Path(__file__).resolve().parent.parent / "datos" / "temas_comparacion.csv"
+
+
+def titulos_comparacion(ruta=TEMAS_COMPARACION):
+    """Artículos del baseline sobre los que se mide H2."""
+    with open(ruta, encoding="utf-8-sig", newline="") as f:
+        return {fila["tema"] for fila in csv.DictReader(f)}
+
+
+def es_de_comparacion(trivia, titulos):
+    """H2 compara un solo generador: no cuentan las que escribieron los modelos de respaldo."""
+    return (trivia.get("origen") == "agente" and trivia.get("proveedor_gen") == "gemini"
+            and trivia.get("titulo") in titulos)
+
+
 def temas_sin_comparar(conn):
     """Temas reservados cuyo artículo todavía no tiene una trivia válida del agente."""
     filas = conn.execute("""

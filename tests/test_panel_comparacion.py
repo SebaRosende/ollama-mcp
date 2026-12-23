@@ -9,7 +9,7 @@ from test_web_tarjeta import TRIVIA
 
 
 def test_la_vista_de_comparacion_solo_trae_lo_que_mide_h2(tmp_path, monkeypatch):
-    titulo = sorted(revisar_trivias.titulos_comparacion())[0]
+    titulo = sorted(db.titulos_comparacion())[0]
     ruta = tmp_path / "t.db"
     conn = db.conectar(ruta)
 

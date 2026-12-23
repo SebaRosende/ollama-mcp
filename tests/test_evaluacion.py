@@ -237,3 +237,21 @@ def test_pasa_todos_incluye_hecho_nuevo():
     ]
     filas = dict(evaluar.tabla_brazo(registros)["filas"])
     assert filas["Pasa todos los filtros de código"].startswith("2/3")
+
+
+def test_h2_compara_solo_articulos_con_etiqueta_en_ambos_brazos():
+    def fila(id_, origen, titulo, gen="gemini"):
+        return {"id": id_, "origen": origen, "titulo": titulo, "proveedor_gen": gen}
+    filas, etiquetas = [], {}
+    for i in range(20):
+        filas += [fila(f"a{i}", "agente", f"T{i}"), fila(f"b{i}", "baseline", f"T{i}", "groq")]
+        etiquetas[f"a{i}"] = {"publicable": i >= 10, "motivo": None if i >= 10 else "redaccion"}
+        etiquetas[f"b{i}"] = {"publicable": True, "motivo": None}
+    filas += [fila("respaldo", "agente", "T0", "openrouter"), fila("sin-par", "agente", "T99"), fila("fuera", "agente", "Otro")]
+    etiquetas |= {i: {"publicable": False, "motivo": "obvia"} for i in ("respaldo", "sin-par", "fuera")}
+    titulos = {f"T{i}" for i in range(100)}
+    h = evaluar.comparar_h2(filas, etiquetas, titulos, repeticiones=500)
+    assert (h["articulos"], h["agente"], h["baseline"]) == (20, (10, 20), (20, 20))
+    assert h["diferencia"] == -0.5 and h["ic"][1] < 0 and h["motivos"]["agente"] == {"redaccion": 10}
+    assert "H2 no se sostiene" in evaluar.a_markdown_h2(h)
+    assert evaluar.comparar_h2(filas, {}, titulos) is None

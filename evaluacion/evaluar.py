@@ -7,6 +7,7 @@ reportes/tabla_filtros.md.
 """
 
 import math
+import random
 from collections import Counter, defaultdict
 
 try:
@@ -283,6 +284,72 @@ def a_markdown_consistencia(c):
     ]
 
 
+def comparar_h2(registros, etiquetas, titulos, repeticiones=10_000, semilla=1):
+    """H2: aprobación humana de agente y baseline en los artículos con etiqueta en ambos.
+
+    Un artículo puede tener más de una trivia, así que el remuestreo es por artículo.
+    """
+    votos = {"agente": defaultdict(list), "baseline": defaultdict(list)}
+    motivos = {"agente": Counter(), "baseline": Counter()}
+    for r in registros:
+        brazo, e = r.get("origen"), etiquetas.get(r["id"])
+        if e and r.get("titulo") in titulos and (brazo == "baseline" or db.es_de_comparacion(r, titulos)):
+            votos[brazo][r["titulo"]].append((int(bool(e["publicable"])), e.get("motivo") or "sin_motivo"))
+    comunes = sorted(votos["agente"].keys() & votos["baseline"].keys())
+    if not comunes:
+        return None
+    grupos = [tuple([si for si, _ in votos[b][t]] for b in ("agente", "baseline")) for t in comunes]
+    for brazo in motivos:
+        motivos[brazo].update(m for t in comunes for si, m in votos[brazo][t] if not si)
+
+    def diferencia(muestra):
+        tasas = []
+        for b in (0, 1):
+            planos = [v for g in muestra for v in g[b]]
+            tasas.append(sum(planos) / len(planos))
+        return tasas[0] - tasas[1]
+
+    azar = random.Random(semilla)
+    difs = sorted(diferencia(azar.choices(grupos, k=len(grupos))) for _ in range(repeticiones))
+    return {
+        "articulos": len(comunes), "total_articulos": len(titulos),
+        "agente": (sum(sum(g[0]) for g in grupos), sum(len(g[0]) for g in grupos)),
+        "baseline": (sum(sum(g[1]) for g in grupos), sum(len(g[1]) for g in grupos)),
+        "diferencia": diferencia(grupos),
+        "ic": (difs[int(0.025 * repeticiones)], difs[int(0.975 * repeticiones) - 1]),
+        "motivos": motivos,
+    }
+
+
+def a_markdown_h2(h):
+    if h is None:
+        return "# H2\n\nSin artículos etiquetados en los dos brazos.\n"
+    puntos = lambda x: f"{100 * x:+.1f}"
+    bajo, alto = h["ic"]
+    lectura = (
+        "el agente aprueba menos que el baseline; H2 no se sostiene" if alto < 0
+        else "el agente aprueba más que el baseline; H2 se sostiene" if bajo > 0
+        else "no concluyente: el intervalo incluye el cero. No se puede afirmar H2, y el signo de la diferencia "
+             f"{'va en contra' if h['diferencia'] < 0 else 'va a favor'}")
+    lineas = [
+        "# H2: aprobación humana sobre los mismos artículos", "",
+        "Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.db`. No editar a mano.", "",
+        f"Artículos con etiqueta en los dos brazos: **{h['articulos']} de {h['total_articulos']}**.", "",
+        "| Brazo | Publicables |", "|---|---|",
+        f"| agente | {pct(*h['agente'])} |", f"| baseline | {pct(*h['baseline'])} |", "",
+        f"**Diferencia (agente - baseline): {puntos(h['diferencia'])} puntos** "
+        f"[IC 95 %: {puntos(bajo)} a {puntos(alto)}; bootstrap por artículo]. Lectura: {lectura}.", "",
+        "| Motivo de «No publicar» | agente | baseline |", "|---|---|---|",
+        *[f"| {m} | {h['motivos']['agente'][m]} | {h['motivos']['baseline'][m]} |"
+          for m in sorted(h["motivos"]["agente"].keys() | h["motivos"]["baseline"].keys())], "",
+        "- Solo cuenta lo que escribió Gemini en el agente; quedan afuera las trivias de los modelos de respaldo.",
+        "- El método se fijó después de tener las etiquetas: el SPEC define la hipótesis, no la prueba ni un margen.",
+        "- Una sola persona etiquetó, pudiendo ver el brazo y en fechas distintas (baseline, 15 y 16/12; agente, sobre todo 23/12).",
+        "- Los dos brazos llegan filtrados: el agente por los validadores y el revisor, el baseline por su propio control de evidencia.", "",
+    ]
+    return "\n".join(lineas)
+
+
 def a_markdown_resumen(resultados, extras, consistencia=None):
     """Genera reportes/resumen_agente.md con comparación, rechazos y acuerdo humano."""
     lineas = [
@@ -380,7 +447,11 @@ def main():
         resultados, extras, consistencia_etiquetador(etiquetas, segunda_ronda))
     salida_resumen.write_text(texto_resumen, encoding="utf-8", newline="\n")
 
+    h2 = a_markdown_h2(comparar_h2(registros, etiquetas, db.titulos_comparacion()))
+    (REPORTES / "comparacion_h2.md").write_text(h2, encoding="utf-8", newline="\n")
+
     print(texto)
+    print(h2)
     print(f"\nEscrito en {salida.relative_to(ROOT)} y {salida_resumen.relative_to(ROOT)}")
 
 
