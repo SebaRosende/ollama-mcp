@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Elegir los sonidos</title>
+<link rel="icon" href="marca/icon-192.png"><link rel="stylesheet" href="estilo.css">
+<style>main{padding-block:2rem}section{margin-top:2rem}.fila{gap:.5rem}</style></head>
+<body><main class="centro"><h1>¿Qué sonidos te gustan más?</h1><p id="nota">Tocá cada botón para escucharlo. «Todo seguido» imita una partida corta.</p><div id="lista"></div></main>
+<script src="sonidos.js"></script>
+<script>
+const N={marca:"En sus marcas",largada:"¡Ya!",bien:"Acierto",mal:"Error",segundo:"Últimos segundos",tiempo:"Se acabó el tiempo",insignia:"Insignia",final:"Final"};
+const T={marimba:"A. Marimba",campanitas:"B. Campanitas",cancha:"C. Cancha: silbato, bombo e hinchada"};
+if(!Sonidos.activo)document.getElementById("nota").textContent="El sonido del juego está silenciado: activalo con el botón del parlante en el juego y recargá esta página.";
+const b=(t,f,c)=>{const x=document.createElement("button");x.type="button";x.className=c;x.textContent=t;x.onclick=f;return x};
+for(const e of Object.keys(Sonidos.estilos)){const s=document.createElement("section"),h=document.createElement("h2"),d=document.createElement("div");h.className="seccion";h.textContent=T[e];d.className="fila";
+d.append(b("Todo seguido",()=>["marca","marca","largada","bien","mal","segundo","segundo","tiempo","insignia","final"].forEach((n,i)=>setTimeout(()=>Sonidos.tocar(n,e),[0,750,1500,2700,4000,5000,6000,7000,8300,10300][i])),"boton"),...Object.entries(N).map(([n,t])=>b(t,()=>Sonidos.tocar(n,e),"boton claro")));
+s.append(h,d);document.getElementById("lista").append(s)}
+</script></body></html>
