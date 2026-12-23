@@ -9,8 +9,8 @@ Público: deportistas y personas afines al deporte. Celular primero. Lo que lo d
 fuente.
 
 ## 2. Reglas del juego
-- **Desafío del día:** 10 preguntas de 10 deportes distintos, las mismas para todos, un intento por día. Sale de la fecha de
-  Argentina y prefiere las preguntas menos usadas (con 378 publicadas, 30 días sin repetir).
+- **Desafío del día:** 10 preguntas de 8 a 10 deportes distintos, las mismas para todos, un intento por día. Sale de la fecha de
+  Argentina y no repite ninguna hasta haber usado todas (con 378 publicadas, 36 días en la simulación); después vuelven, con al menos 19 días de separación.
 - **Reloj:** lo que lleva leer la pregunta y las opciones (17 caracteres por segundo) más 10 segundos. Da entre 15 y 38 s, con
   mediana 21. Un tiempo fijo de 20 s no alcanzaba para leer las más largas. Recargar o salir no lo detiene: lo mide el servidor.
 - **Puntos:** 100 por acierto, más hasta 50 por rapidez. El bono baja solo en los últimos 10 segundos: leer no descuenta. Un error

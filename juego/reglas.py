@@ -6,6 +6,7 @@ import math
 import re
 import secrets
 import sqlite3
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
 LARGO = 10
@@ -89,22 +90,40 @@ def jugador_de(conn, clave):
 
 
 # --- Desafío del día ---
+def _hecho(p):
+    """Dos preguntas del mismo artículo con la misma respuesta cuentan como una sola."""
+    return p["titulo"], p["opciones"][p["correcta"]].casefold()
+
+
 def desafio(conn, fecha, preguntas):
-    """Las preguntas de esa fecha. La primera vez las elige: menos usadas primero y un deporte distinto cada una."""
+    """Las preguntas de esa fecha. La primera vez las elige.
+
+    No repite ninguna hasta haber usado todas; después vuelven las más viejas. Dentro de eso, los deportes más variados posible.
+    """
     fila = conn.execute("SELECT preguntas FROM desafios WHERE fecha = ?", (fecha,)).fetchone()
     if fila:
         return json.loads(fila["preguntas"])
-    usos = {}
-    for (texto,) in conn.execute("SELECT preguntas FROM desafios"):
+    usos, ultimo, n = {}, {}, 0
+    for n, (texto,) in enumerate(conn.execute("SELECT preguntas FROM desafios ORDER BY rowid"), 1):
         for p in json.loads(texto):
-            usos[p["id"]] = usos.get(p["id"], 0) + 1
-    orden = sorted(preguntas(), key=lambda p: (
-        usos.get(p["id"], 0), hashlib.sha256(f"{fecha} {p['id']}".encode()).digest()))
-    vistos, primero, resto = set(), [], []
+            usos[_hecho(p)] = usos.get(_hecho(p), 0) + 1
+            ultimo[_hecho(p)] = n
+    azar = lambda texto: int.from_bytes(hashlib.sha256(f"{fecha} {texto}".encode()).digest()[:6]) / 2**48
+    unicas = {_hecho(p): p for p in sorted(preguntas(), key=lambda p: azar(p["id"]))}
+    # Primero las menos usadas; al empezar otra vuelta, las recientes esperan.
+    reciente = n - len(unicas) // LARGO // 2
+    turno = {h: (usos.get(h, 0), h in ultimo and ultimo[h] > reciente) for h in unicas}
+    orden = sorted(unicas.values(), key=lambda p: turno[_hecho(p)])
+    # Los deportes con más preguntas por usar salen más seguido: así no se juntan todas al final.
+    quedan = Counter(p["deporte"] for p in orden if turno[_hecho(p)] == turno[_hecho(orden[0])])
+    # Una por deporte; dos o más solo si tiene tantas que con una por día sobrarían.
+    van, primero, resto = Counter(), [], []
     for p in orden:
-        (resto if p["deporte"] in vistos else primero).append(p)
-        vistos.add(p["deporte"])
-    elegidas = (primero + resto)[:LARGO]
+        cabe = van[p["deporte"]] < max(1, math.ceil(quedan[p["deporte"]] * LARGO / quedan.total()))
+        (primero if cabe else resto).append(p)
+        van[p["deporte"]] += 1
+    primero.sort(key=lambda p: -azar(p["deporte"] + p["id"]) ** (1 / max(1, quedan[p["deporte"]])))
+    elegidas = sorted(primero + resto, key=lambda p: turno[_hecho(p)])[:LARGO]
     if len(elegidas) < LARGO:
         raise Rechazo("Todavía no hay preguntas suficientes para el desafío.")
     conn.execute("INSERT OR IGNORE INTO desafios VALUES (?, ?)", (fecha, json.dumps(elegidas, ensure_ascii=False)))

@@ -93,12 +93,17 @@ def test_reloj_puntos_y_respuesta_unica(conn):
 
 
 def test_desafio_igual_para_todos_sin_repetir_y_con_deportes_distintos(conn):
-    usadas = []
-    for d in range(6):
-        lista = reglas.desafio(conn, reglas.correr("2026-12-22", d), banco())
-        assert len({p["deporte"] for p in lista}) == 10
-        usadas += [p["id"] for p in lista]
-    assert len(set(usadas)) >= 50  # con 60 preguntas y 15 deportes
+    dias = [[p["id"] for p in reglas.desafio(conn, reglas.correr("2026-12-22", d), banco())] for d in range(12)]
+    assert len({p["deporte"] for p in reglas.desafio(conn, "2026-12-22", banco())}) == 10
+    assert len({i for dia in dias[:6] for i in dia}) == 60  # las 60 antes de repetir una
+    for d in range(6, 12):  # y después tardan en volver
+        assert not set(dias[d]) & {i for dia in dias[d - 3:d] for i in dia}
+
+
+def test_el_mismo_hecho_con_otras_palabras_cuenta_como_repetido(conn):
+    gemelas = lambda: [{**p, "titulo": f"T{int(p['id'][1:]) % 30}", "correcta": 0} for p in banco()()]
+    hechos = [p["titulo"] for d in range(3) for p in reglas.desafio(conn, reglas.correr("2026-12-22", d), gemelas)]
+    assert len(set(hechos)) == 30
     assert reglas.desafio(conn, "2026-12-22", lambda: []) == reglas.desafio(conn, "2026-12-22", banco())
 
 
