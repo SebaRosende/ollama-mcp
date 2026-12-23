@@ -101,6 +101,7 @@ Revisión humana (ver 4.5): tabla aparte **`etiquetas`** (`trivia_id`, `ronda` p
 - Una trivia ya etiquetada muestra su decisión humana como estado visible (`Publicar (humano)` o `No publicar (humano)`), sin cambiar el estado del flujo de IA. Para modificarla, se debe reabrir la decisión humana.
 - El filtro `Pendiente revisión humana` muestra solo trivias sin etiqueta humana, aunque su estado del flujo de IA sea `a_revision`.
 - Muestra la predicción del clasificador (sí/no, motivo, probabilidad) cuando exista, **recién después** de que el humano decide. Lo mismo con el veredicto del revisor, para no sesgar la etiqueta.
+- **Ronda de consistencia:** la vista «Consistencia» sortea una sola vez 40 trivias etiquetadas hace 2 días o más y las muestra sin la decisión previa, el estado ni el veredicto. Se guarda como `ronda = consistencia`, sin tocar la etiqueta principal; `evaluar.py` calcula el κ.
 - **No se edita** la trivia en la UI: solo Publicar / No publicar. Para un arreglo menor se marca "No publicar" con motivo `redaccion` y un comentario.
 - Las trivias marcadas "No publicar" que fueron generadas por el agente ofrecen **Generar otra versión**. El motivo seleccionado guía la corrección sin requerir un comentario, excepto para `otro`; la versión original y su etiqueta se conservan, y la nueva queda vinculada a ella y vuelve a validación/revisión IA sin publicarse automáticamente.
 - **Lotes de 10 trivias.** El agente pausa con `interrupt_on` antes de `guardar_trivia` y la UI reanuda con la decisión (checkpointer de LangGraph en SQLite, para poder cerrar la UI y retomar el lote).
@@ -148,7 +149,7 @@ trivia-wikipedia/
 7. **Entrega:** **reescribir el README** al terminar el TP, con instalación, `.env.example`, comandos, y qué se ejecutó y qué no.
 
 ## 7 bis. Calendario
-**Entrega: 24/12/2026.** Lo más lento es juntar las etiquetas humanas, así que se prioriza tener el agente y la UI andando cuanto antes.
+**Entrega: postergada, fecha a definir** (decisión del usuario, 2026-12-22; antes, 24/12/2026). Las fechas de la tabla son las del plan original. Lo más lento es juntar las etiquetas humanas, así que se prioriza tener el agente y la UI andando cuanto antes.
 
 | Días | Qué |
 |---|---|

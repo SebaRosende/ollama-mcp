@@ -3,6 +3,10 @@
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
 ## Estado al 2026-12-22
+- **Decisiones del usuario tras la auditoría (2026-12-22):** 1) corregir panel y métricas; 2) agregar la vista de consistencia; 3) **no** declarar H2 «no concluyente» por ahora; 4) adaptar las dos skills de `depo-app`. **La entrega del TP se posterga, fecha a definir** (lo que abajo dice «24/12» quedó viejo).
+  - **Hecho:** `web/app.js` vuelve a marcar la opción correcta; H1 se mide solo sobre las mezcladas (p = 0,63); el rechazo automático sale de los veredictos (baseline 2/67); la tabla suma el filtro «hecho nuevo» (`5f76d6b`). Vista «Consistencia» a ciegas y κ intra-anotador (`0e818b2`). Skills en `.claude/skills/`.
+  - **Falta (usuario):** hacer la ronda de consistencia. El sorteo es único: conviene iniciarlo desde el **24/12 a las 15:32**, cuando entran las 466 etiquetas (el 22/12 entraban 180).
+  - **Sin decidir:** el resto de los hallazgos abiertos del informe de auditoría (borrado sin confirmar, clasificador, dependencias, importación de la base).
 - **Auditoría completa (2026-12-22, solo lectura):** plan permanente en `docs/plan-auditoria-completa.md` (adaptado del de `depo-app`) e informe en `docs/auditorias/2026-12-22-informe.md`. No se corrigió nada: el usuario elige qué arreglar.
   - **Antes de escribir el informe del TP:** la UI no marca la opción correcta desde el 15/12 (hasta 389 etiquetas); H1 está mal calculada en `reportes/` (bien calculada, p = 0,63); los 10 rechazos del baseline son decisiones humanas; H2 no es concluyente; falta la vista para la ronda de consistencia.
 - **Cierre del día (próximo paso 2026-12-23):**

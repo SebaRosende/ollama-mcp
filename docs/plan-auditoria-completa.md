@@ -118,10 +118,11 @@ Ids: `AUD-AAAAMMDD-nn`. Un arreglo se cierra cuando se vuelve a correr **el mism
 | `skill-creator` | Claude Code | Medir si `trivia-quality` se activa y se cumple | 3 |
 | `trivia-quality` | `skills/` | Es del agente, no de auditoría; sus validadores sirven para revalidar datos | 1 |
 
-**De `depo-app`, para adaptar** (dependen de rutas y servicios de esa app, no se copian tal cual):
-- `verificar-antes-de-decir-listo`: la más útil. Tabla «cambio → prueba mínima» con `pytest`, `evaluar.py` y el panel.
-- `diagnosticar-por-causa`: con las capas de acá: Wikipedia → MCP → agente → validadores → base → servidor → navegador.
-- `auditar-seguridad`: casi todo es AWS, Cognito y RDS. No conviene; sus reglas ya están en §2.
+**Adaptadas de `depo-app`, en `.claude/skills/`** (separadas de `skills/`, que es la carpeta que lee el agente de trivias):
+- `verificar-antes-de-decir-listo`: qué prueba corresponde a cada cambio. Todos los bloques.
+- `diagnosticar-por-causa`: recorre las capas, de Wikipedia al navegador, antes de arreglar. Bloques 1 a 4.
+
+**No adaptada:** `auditar-seguridad`: casi todo es AWS, Cognito y RDS. No conviene; sus reglas ya están en §2.
 
 **Ya instaladas en `.agents/skills/`** (`python-pro`, `async-python-patterns`, `ml-engineer`): son genéricas. `ml-engineer` apunta a
 PyTorch y servicio en producción, no a una muestra chica. No aparecen entre las skills disponibles en Claude Code.
