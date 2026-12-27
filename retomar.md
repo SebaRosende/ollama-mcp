@@ -2,6 +2,12 @@
 
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
+## Auditoría del 2026-12-27 (para mandar el repo al profesor)
+- Pedido del usuario: auditoría completa, con una skill, para mandarle el repo al profesor.
+- Hecha en solo lectura: skill nueva `.claude/skills/auditar-trivias/`, informe en `docs/auditorias/2026-12-27-informe.md` y controles en `2026-12-27-controles.md`. No se corrigió nada ni se subió.
+- **Antes de mandar:** un clon no puede reproducir resultados (no hay importación del export); `main` en GitHub está atrasada; falta informe y README; no existe el subagente `revisor` del SPEC; declarar que Claude Code revisó 366 trivias. No mandar la carpeta comprimida: tiene `.env`.
+- Espera decisión del usuario: qué arreglar, y si unir la rama a `main` y subir.
+
 ## Estado al 2026-12-23: vuelta al TP
 - **Para retomar (cierre de la madrugada del 23/12):**
   1. Cuando el usuario diga «dale con los 9»: `python -m agente.comparacion --n 5` y después otra tanda con el resto, solo con Gemini (el cupo se renueva cerca de las 4). Claude Code las revisa, el usuario las etiqueta en el panel («Comparación H2») y se corre `python -m evaluacion.evaluar`. Ese es el número definitivo de H2, dé lo que dé: no ajustar el agente para volver a medir sobre los mismos artículos.

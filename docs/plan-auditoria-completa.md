@@ -127,10 +127,12 @@ Ids: `AUD-AAAAMMDD-nn`. Un arreglo se cierra cuando se vuelve a correr **el mism
 **Ya instaladas en `.agents/skills/`** (`python-pro`, `async-python-patterns`, `ml-engineer`): son genéricas. `ml-engineer` apunta a
 PyTorch y servicio en producción, no a una muestra chica. No aparecen entre las skills disponibles en Claude Code.
 
-**Posible skill propia:** `auditar-trivias`, con los controles de los bloques 1 y 2 como script de solo lectura.
+**Propia:** `.claude/skills/auditar-trivias/` (desde el 2026-12-27), con un script de solo lectura para los controles
+repetibles y el procedimiento de la auditoría completa.
 
 ## 11. Registro
 
 | Fecha | Alcance | Informe |
 |---|---|---|
 | 2026-12-22 | Primera, 6 bloques (con partes no verificadas) | `docs/auditorias/2026-12-22-informe.md` |
+| 2026-12-27 | 6 bloques, con clon limpio y skill `auditar-trivias` | `docs/auditorias/2026-12-27-informe.md` |
