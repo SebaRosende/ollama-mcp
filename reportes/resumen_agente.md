@@ -72,4 +72,11 @@ Por revisor (`anthropic` es Claude Code, a pedido del usuario):
 
 ## Consistencia del etiquetador (dos rondas)
 
-- Sin datos: la ronda de consistencia todavía no se hizo.
+Misma decisión: **35/40 = 88% [74%–95%]** · **κ intra-anotador = 0.231**
+
+| 1.ª ronda \ 2.ª ronda | Publicar | No publicar |
+|---|---|---|
+| Publicar | 34 | 4 |
+| No publicar | 1 | 1 |
+
+Con pocos «No publicar» en la muestra, κ es inestable: leerlo junto con la matriz.
