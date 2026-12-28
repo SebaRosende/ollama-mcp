@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import threading
+import unicodedata
 import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -112,6 +113,25 @@ def es_no_publicable_por_usuario(trivia, etiquetas):
     return bool(etiqueta and not etiqueta["publicable"])
 
 
+def sin_tildes(texto):
+    partes = unicodedata.normalize("NFD", str(texto or "").casefold())
+    return "".join(c for c in partes if not unicodedata.combining(c))
+
+
+def buscar_texto(trivias, consulta):
+    """Las que tienen todas las palabras en el id, el artículo, la pregunta o las opciones."""
+    palabras = sin_tildes(consulta).split()
+    if not palabras:
+        return trivias
+    encontradas = []
+    for f in trivias:
+        opciones = [o.get("texto") for o in f.get("opciones") or [] if isinstance(o, dict)]
+        texto = sin_tildes(" ".join(str(x or "") for x in (f.get("id"), f.get("titulo"), f.get("pregunta"), *opciones)))
+        if all(p in texto for p in palabras):
+            encontradas.append(f)
+    return encontradas
+
+
 def filtrar_por_estado(trivias, estado, etiquetas):
     filas = [trivia for trivia in trivias if trivia.get("estado") == estado]
     if estado == "a_revision":
@@ -140,6 +160,7 @@ class Handler(BaseHTTPRequestHandler):
             estado_filtro = parametros.get("estado", [""])[0].strip()
             lote_filtro = parametros.get("lote", [""])[0].strip()
             deporte_filtro = parametros.get("deporte", [""])[0].strip()
+            consulta = parametros.get("q", [""])[0].strip()
             limite = min(int(parametros.get("limite", ["10"])[0]), 500)
             try:
                 with LOCK:
@@ -154,7 +175,7 @@ class Handler(BaseHTTPRequestHandler):
                     elif vista == "consistencia":
                         filas = db.pendientes_consistencia(conn)
                         # Los filtros por estado, lote o deporte no aplican: darían pistas.
-                        estado_filtro = lote_filtro = deporte_filtro = ""
+                        estado_filtro = lote_filtro = deporte_filtro = consulta = ""
                     elif vista == "todos":
                         filas = list(todas)
                     else:
@@ -171,6 +192,7 @@ class Handler(BaseHTTPRequestHandler):
                         filas = [f for f in filas if f.get("lote_id") == lote_filtro]
                     if deporte_filtro:
                         filas = [f for f in filas if f.get("deporte") == deporte_filtro]
+                    filas = buscar_texto(filas, consulta)
 
                     por_estado = {}
                     lotes = set()

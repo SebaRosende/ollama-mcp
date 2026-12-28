@@ -3,6 +3,7 @@
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
 ## 2026-12-28 (tarde): ronda de consistencia
+- Buscador en el panel (busca en todas, sin tildes, por artículo, pregunta u opciones). El usuario detectó una redacción mala publicada (`agente-3440c6f41098`, «club» por «clubes») que puede corregir él. Se le propuso que el revisor avise problemas de redacción; sin decidir.
 - El usuario hizo la ronda: 35/40 iguales, κ = 0,23; los 5 desacuerdos son por «poco interesante».
 - **El clasificador no se entrena todavía** (pedido del usuario). Claude Code lo corrió una vez por error antes del pedido; el reporte no está en el repo y el método no cambió (`preregistro.md` §9).
 - Front: se sacaron los contadores repetidos («Clasificar en cola» y la tarjeta «No publicar»). La pestaña «Comparación H2» quedó oculta (`hidden` en `web/index.html`); para recuperarla, sacar ese atributo.

@@ -26,6 +26,7 @@ h1 { margin: 0; font-size: clamp(30px, 5vw, 48px); letter-spacing: -.04em; }
 .filter { color: var(--muted); }
 .filter.active { background: var(--ink); border-color: var(--ink); color: white; }
 .filter span { opacity: .7; }
+.search { border: 1px solid var(--line); border-radius: 7px; font: inherit; padding: 10px 12px; width: 100%; }
 .topic-filter { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
 .topic-filter select, .topic, .subtopic { border: 1px solid var(--line); border-radius: 7px; background: white; color: var(--ink); font: inherit; padding: 8px 10px; }
 .summary { color: var(--muted); margin: 10px 0 18px; }

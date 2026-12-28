@@ -1,5 +1,5 @@
 const POR_HOJA = 10;
-const state = { vista: "cola", estado: "", lote: "", pagina: 1, trivias: [], total_filtrado: 0, motivos: [], resumen: null };
+const state = { vista: "cola", estado: "", lote: "", q: "", pagina: 1, trivias: [], total_filtrado: 0, motivos: [], resumen: null };
 const list = document.querySelector("#list");
 const summary = document.querySelector("#summary");
 const stats = document.querySelector("#stats");
@@ -50,14 +50,19 @@ function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
 }
 
+let ultimoPedido = 0;
+
 async function cargar() {
+  const pedido = ++ultimoPedido;
   list.innerHTML = "<p class='empty'>Cargando…</p>";
   const params = new URLSearchParams({ vista: state.vista, limite: "500" });
   if (state.estado) params.set("estado", state.estado);
   if (state.lote) params.set("lote", state.lote);
+  if (state.q) params.set("q", state.q);
   const r = await fetch(`/api/trivias?${params.toString()}`);
   if (!r.ok) throw new Error("No se pudieron cargar las trivias");
   const datos = await r.json();
+  if (pedido !== ultimoPedido) return; // llegó tarde: ya hay una búsqueda más nueva
   state.trivias = datos.trivias;
   state.total_filtrado = datos.total_filtrado ?? datos.trivias.length;
   state.motivos = datos.motivos;
@@ -260,6 +265,27 @@ document.querySelectorAll(".filter[data-estado]").forEach(btn => btn.addEventLis
   state.pagina = 1;
   cargar().catch(error);
 }));
+// Buscar mira en todas las trivias; al borrar se vuelve a la vista anterior.
+const buscador = document.querySelector("#buscar");
+let espera = 0;
+let vistaPrevia = "cola";
+buscador.addEventListener("input", () => {
+  clearTimeout(espera);
+  espera = setTimeout(() => {
+    const q = buscador.value.trim();
+    if (q === state.q) return;
+    if (q && !state.q) {
+      vistaPrevia = state.vista;
+      Object.assign(state, { vista: "todos", estado: "", lote: "" });
+      filtroLote.value = "";
+    } else if (!q) {
+      state.vista = vistaPrevia;
+    }
+    state.q = q;
+    state.pagina = 1;
+    cargar().catch(error);
+  }, 300);
+});
 filtroLote.addEventListener("change", () => { state.lote = filtroLote.value; state.pagina = 1; cargar().catch(error); });
 [paginationTop, paginationBottom].forEach(el => el.addEventListener("click", e => {
   const totalHojas = Math.max(1, Math.ceil(state.total_filtrado / POR_HOJA));
