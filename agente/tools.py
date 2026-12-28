@@ -220,6 +220,7 @@ def crear_tools(ruta_db=None, lote_id=None, proveedor_gen=None, version_de=None,
             conn.close()
         return json.dumps({"tema_id": tema_id, "estado": "agotado"}, ensure_ascii=False)
 
-    if config.REVISION_MODO == "externa":  # revisa otro después: el agente no gasta cuota en eso
+    # externa: revisa otro después. rubrica: revisa el middleware, sin la tool.
+    if config.REVISION_MODO in ("externa", "rubrica"):
         return [registrar_trivia, informar_tema_agotado]
     return [registrar_trivia, revisar_trivia, informar_tema_agotado]

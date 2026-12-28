@@ -154,6 +154,8 @@ async def correr(n, semilla, ruta_db=None, lote_id=None, temas=None, una_por_tem
 
     lote_id = lote_id or datetime.now(timezone.utc).strftime("lote-%Y%m%d-%H%M%S")
     db.registrar_temas_lote(conn, lote_id, [t["id"] for t in temas])
+    # La rúbrica solo puede atribuir su veredicto si la corrida es de una trivia.
+    una_por_tema = una_por_tema or (config.REVISION_MODO == "rubrica" and len(temas) == 1)
     pedido = armar_pedido(conn, temas, una_por_tema)
     conn.close()
     modelo_mostrado = {

@@ -60,7 +60,8 @@ async def crear_agente(
     modo_rev = revision_modo or config.REVISION_MODO
     middleware = []
     if modo_rev == "rubrica":
-        mw, _, _ = crear_middleware_rubrica(proveedor_gen=proveedor_actual)
+        mw, _, _ = crear_middleware_rubrica(
+            proveedor_gen=proveedor_actual, ruta_db=ruta_db, lote_id=lote_id)
         middleware.append(mw)
     agente = create_deep_agent(
         model=config.modelo_generador(proveedor_actual),
