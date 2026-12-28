@@ -2,6 +2,11 @@
 
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
+## 2026-12-28 (pre-entrega)
+- El usuario pidió subir todo a GitHub para mandarle una pre-entrega al profesor (`andresdp`); sin fecha definida, el formato es el repo. Antes pidió informe y README más breves (hecho).
+- Antes del push: sin claves de LLM en ninguna versión del historial, `.env` nunca commiteado, 213 pruebas, y en un clon limpio la carga y los reportes dan lo mismo.
+- Prueba real de generación sobre una copia: 2 trivias pasaron los controles nuevos; el generador no llamó al revisor (modo `tool`). Sin decidir si la revisión pasa a ejecutarla el código; el profesor pidió el middleware.
+
 ## 2026-12-28 (noche): control de calidad
 - El usuario: «revisa todas las preguntas y las pasamos a rechazadas por IA, no puedo hacer un app con preguntas mal hechas». Hecho: 710 leídas, 173 sacadas (65 de la cola, 108 «Publicar»). Juego 410 → 302; cola 235. Detalle en `docs/revision_claude.md`; se deshace en el panel. No se tocaron etiquetas ni veredictos (`revision_calidad`, `estado` = rechazada).
 - Prueba de agregar redacción al revisor actual (scratchpad, sin cambios en el proyecto): no sirve con los modelos gratis; marcó 7 de 15 malas pero casi siempre con motivos inventados, y también 2 de 6 buenas. Solo `gpt-oss-120b` vio bien el «club/clubes».

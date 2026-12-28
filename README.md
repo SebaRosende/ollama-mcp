@@ -16,7 +16,7 @@ python -m venv venv
 venv\Scripts\activate          # Linux: source venv/bin/activate
 pip install -r requirements.txt
 copy .env.example .env         # Linux: cp .env.example .env
-python -m almacen.importar     # arma la base: 959 trivias y 524 etiquetas
+python -m almacen.importar     # arma la base: 959 trivias, 524 etiquetas y 40 de consistencia
 ```
 
 La base no se versiona: se arma desde `datos/trivias.jsonl`.
