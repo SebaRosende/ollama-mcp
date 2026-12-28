@@ -39,7 +39,8 @@ datos/temas.csv ──► Agente (DeepAgents, create_deep_agent)
 - **Skill.** `SKILL.md` describe el procedimiento y carga el detalle a demanda (`references/reglas.md`, y
   `references/uso_mcp.md` solo si están las tools MCP). Lo comprobable lo hace código: estructura, evidencia textual,
   duplicados, "mismo hecho" y mezcla de opciones.
-- **Revisor.** Juzga lo que el código no puede: que la evidencia sustente la respuesta y que haya una sola correcta.
+- **Revisor.** Juzga lo que el código no puede: que la evidencia sustente la respuesta y que haya una sola correcta. Como
+  alternativa a la tool, el mismo juicio puede hacerlo el middleware de reflexión de DeepAgents (§4).
 - **Aprobación humana.** El agente pausa antes de guardar (`interrupt_on`), pero en el uso real esa pausa **se aprueba
   automáticamente** (en los lotes y en el botón de generar del panel). La decisión humana efectiva es posterior: el
   etiquetado Publicar / No publicar, y solo lo publicado llega al juego.
@@ -71,15 +72,22 @@ Además es la fuente de verdad de las etiquetas, del panel, del juego, de la eva
 |---|---|
 | Exponer un conjunto mínimo de tools MCP | **Cumplida** (2 tools) |
 | La skill puede referenciar el uso del MCP en un archivo aparte | **Cumplida** (`references/uso_mcp.md`, condicional) |
-| Usar el middleware de reflexión de DeepAgents como juez | **Parcial.** Ver abajo |
+| Usar el middleware de reflexión de DeepAgents como juez | **Cumplida** para corridas de una trivia. Ver abajo |
 | Explicar para qué sirve la base | §3 |
 | Clasificador como señal para el LLM; AutoML opcional; pocos ejemplos | **Parcial.** Código y preregistro listos; sin entrenar ni conectar como señal. No se usó AutoML |
 | Explicar el *feature engineering* | §7 |
 
-**Sobre el middleware.** `RubricMiddleware` está conectado, con una rúbrica de dos criterios y un evaluador de otro
-proveedor, activable con `REVISION_MODO=rubrica`. Se probó **solo con modelos simulados**. Corre al terminar el agente,
-sobre la salida completa, y no sobre cada trivia de un lote; por eso **el veredicto no queda guardado** y el modo por
-defecto sigue siendo la tool del revisor.
+**Sobre el middleware.** `RubricMiddleware` corre con `REVISION_MODO=rubrica`, con una rúbrica de dos criterios y un
+evaluador de otro proveedor. Guarda en la base el veredicto, el proveedor y el modelo que respondió, y si pide revisión, el
+agente vuelve a intentar.
+
+- El middleware juzga al terminar el agente, sobre la corrida entera. Por eso el veredicto se guarda solo en corridas de
+  una trivia, y el juez recibe esa trivia y su tramo del artículo en lugar de la conversación.
+- Se probó con modelos simulados y con **una trivia real** (2026-12-28, sobre una copia de la base): el juez la aprobó y
+  quedó guardada. Antes hubo dos corridas fallidas: en una el generador no llamó a la herramienta de guardado, y en la otra
+  el juez, que todavía veía toda la conversación, rechazó trivias por los errores de otros intentos.
+- El modelo configurado en OpenRouter no respondió y contestó uno de respaldo (`nvidia/nemotron-3.5-super-vl`).
+- Los datos de este informe se generaron con la tool del revisor, que sigue siendo el modo por defecto.
 
 ## 5. Datos y etiquetado
 
@@ -181,8 +189,9 @@ instalado). Partición `StratifiedGroupKFold` agrupada por artículo; F1 y PR-AU
   están publicadas y aparecen en el juego, una de ellas sin evidencia textual en el artículo.
 - **Menos negativos de los previstos:** 56 «No publicar» en total, contra los 60 que pedía la especificación.
 - **No medido:** muestra revisada a mano de evidencia que sustenta (n ≥ 30), y costo, latencia y errores 429 por trivia.
-- **Reproducibilidad:** falta importar el export a una base nueva; sin eso, los números no se pueden regenerar desde un
-  clon.
+
+**Reproducibilidad:** en un clon, `python -m almacen.importar` arma la base desde el export y
+`python -m evaluacion.evaluar` regenera los mismos reportes. No se reproduce la generación: los modelos no son deterministas.
 
 El detalle está en la [auditoría del 2026-12-27](auditorias/2026-12-27-informe.md).
 
@@ -211,5 +220,5 @@ trivias), consultas SQL e índices en la generación, y temas que se repiten has
 | Cuotas gratuitas de LLM | Meses o años de generación | API paga y varios procesos |
 | Etiquetado humano | ~555 horas | Etiquetar una muestra y que el clasificador priorice |
 
-**Próximos pasos:** importar el export, ronda de consistencia, entrenar el clasificador y conectarlo como señal, guardar el
-veredicto del middleware y, para una app, pasar a Postgres.
+**Próximos pasos:** ronda de consistencia, entrenar el clasificador y conectarlo como señal, extender el middleware a lotes
+y, para una app, pasar a Postgres.

@@ -19,7 +19,8 @@ nada que el usuario no haya pedido.
    ```
    Cada `FALLA` o `AVISO` se abre y se mira el caso antes de anotarlo como hallazgo: el script marca, no juzga.
 3. **Probar como lo recibe otra persona:** clonar el repo a una carpeta temporal, crear un entorno nuevo,
-   `pip install -r requirements.txt`, `pytest`, `python -m evaluacion.evaluar` y `python -m juego`.
+   `pip install -r requirements.txt`, `pytest`, `python -m almacen.importar`, `python -m evaluacion.evaluar` y
+   `python -m juego`.
    El clon no tiene `datos/trivias.db` ni `.env`.
 4. **Panel:** probar los recorridos contra una **copia** de la base (cambiar `almacen.db.RUTA_DB` y
    `RUTA_JSONL` antes de cargar `scripts/revisar_trivias.py`). Nunca contra la base real.

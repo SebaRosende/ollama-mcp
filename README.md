@@ -8,20 +8,6 @@ con un LLM revisor, y deja la decisión de publicar a una persona.
 - **Especificación:** [`docs/SPEC_tp_seminario.md`](docs/SPEC_tp_seminario.md).
 - **Tablas generadas:** [`reportes/`](reportes/).
 
-## Antes de correr nada en un clon
-
-La base `datos/trivias.db` no se versiona. El repo trae su export completo, `datos/trivias.jsonl` (trivias y etiquetas),
-pero **todavía no hay un comando que lo vuelva a cargar**. En un clon recién bajado:
-
-| Se puede | No se puede |
-|---|---|
-| Instalar y correr las pruebas | Regenerar los reportes con los datos del trabajo |
-| Probar el servidor MCP | Ver las trivias en el panel o jugarlas |
-| Leer los datos y los reportes versionados | |
-
-**No correr en un clon** `python -m evaluacion.evaluar` ni `python evaluacion/migrar_baseline.py`: el primero reemplaza
-los reportes por tablas vacías y el segundo reescribe `datos/trivias.jsonl` dejando solo las trivias del baseline.
-
 ## Instalación
 
 Probado en Windows 11 con Python 3.11.9 (en Linux no se probó).
@@ -43,6 +29,18 @@ En `.env` van las claves. Las pruebas, el servidor MCP, el panel (sin generar ni
 
 El resto de las opciones (modelos, reintentos, pausas) está comentado en [`.env.example`](.env.example).
 
+## Armar la base (primero, en un clon)
+
+La base `datos/trivias.db` no se versiona. El repo trae su export completo, `datos/trivias.jsonl`, y se arma desde ahí:
+
+```
+python -m almacen.importar        # 959 trivias y 523 etiquetas; unos 3 MB
+```
+
+Con eso se pueden ver las trivias en el panel, jugarlas y regenerar los reportes. Hasta correrlo, los programas que usan
+la base avisan y no hacen nada, para no reemplazar el export ni los reportes por versiones vacías. No se recuperan los
+lotes pausados, el ranking del juego ni qué temas estaban agotados.
+
 ## Uso
 
 Todo se ejecuta desde la raíz del proyecto.
@@ -55,7 +53,7 @@ python -m agente.lotes --cantidad 10            # genera y guarda (gasta cuota)
 python -m agente.revisar --limite 10            # el revisor LLM sobre las pendientes (gasta cuota)
 python scripts/revisar_trivias.py               # panel de revisión: http://127.0.0.1:8000
 python -m juego                                 # juego con ranking local: http://127.0.0.1:8010
-python -m evaluacion.evaluar                    # regenera reportes/ (necesita datos/trivias.db)
+python -m evaluacion.evaluar                    # regenera reportes/
 python -m clasificador.entrenar                 # clasificador (ver docs/preregistro.md antes)
 ```
 
@@ -63,6 +61,9 @@ python -m clasificador.entrenar                 # clasificador (ver docs/preregi
 - `python -m agente.generar --n 5` corre un lote y lo deja pausado antes de guardar; se reanuda desde el panel
   («Lote pausado»).
 - `python -m agente.comparacion` genera sobre los mismos artículos del baseline (hipótesis H2).
+- **Revisión con el middleware de reflexión de DeepAgents:** poner `REVISION_MODO=rubrica` en `.env` y correr
+  `python -m agente.lotes --cantidad 1 --tam 1`. El juez evalúa la trivia y el veredicto queda en la base. Vale para
+  corridas de una trivia; en lotes más grandes quedan pendientes para `agente.revisar`.
 
 ## Estructura
 
@@ -70,7 +71,7 @@ python -m clasificador.entrenar                 # clasificador (ver docs/preregi
 agente/          agente DeepAgents, tools, revisor y corridas por lotes
 mcp_wikipedia/   servidor MCP (FastMCP) de Wikipedia en español, solo lectura
 skills/          trivia-quality: reglas y validadores (validar, mezclar, duplicados)
-almacen/         base SQLite y export
+almacen/         base SQLite, export e importación
 evaluacion/      evaluación de filtros e hipótesis
 clasificador/    rasgos y entrenamiento del clasificador "¿publicable?"
 web/             panel de revisión (lo sirve scripts/revisar_trivias.py)
@@ -84,10 +85,11 @@ tests/           pytest
 ## Qué se ejecutó y qué no
 
 **Ejecutado:** generación y revisión con modelos reales (959 trivias en la base, 892 del agente), etiquetado humano de 523,
-evaluación de filtros y de H1 y H2, 196 pruebas en una instalación limpia y el servidor MCP contra Wikipedia.
+evaluación de filtros y de H1 y H2, el servidor MCP contra Wikipedia, la carga de la base en un clon (los reportes salen
+idénticos) y el middleware de rúbrica con una trivia real. Pruebas: 202.
 
-**No ejecutado:** el clasificador con datos reales (H3), la ronda de consistencia del etiquetado, la revisión con
-`REVISION_MODO=rubrica` con un modelo real, y las pruebas de accesibilidad y de uso desde un celular.
+**No ejecutado:** el clasificador con datos reales (H3), la ronda de consistencia del etiquetado y las pruebas de
+accesibilidad y de uso desde un celular.
 
 ## Baseline
 

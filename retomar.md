@@ -2,6 +2,12 @@
 
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
+## 2026-12-28 (después): import del export y middleware
+- El usuario aprobó: comando para cargar la base y arreglar el middleware con 1 prueba real. Preguntó el peso (datos: unos MB, nada en GB) y qué es que la aprobación se apruebe sola (explicado; sin cambios).
+- Hecho: `python -m almacen.importar`; sin base, los programas cortan en vez de pisar el export. En un clon, reportes idénticos.
+- Hecho: la rúbrica guarda veredicto, proveedor y modelo en corridas de una trivia (`REVISION_MODO=rubrica`). 3 corridas reales sobre una copia de la base; la tercera cumplió. 202 pruebas.
+- Sin push. Pendiente del usuario: ronda de consistencia y decidir cuándo unir a `main`.
+
 ## 2026-12-28: README, informe y decisiones sobre la auditoría
 - Decisiones del usuario: **no eliminar** las trivias rechazadas que se reactivaron; sí README e informe; **no** unir a `main` ni subir todavía; el clasificador se espera. Preguntó para qué cargar la base desde el export (explicado; sin decidir).
 - Hecho: `README.md` reescrito, `docs/informe.md` nuevo, `reportes/resumen_agente.md` regenerado (456 etiquetadas del agente) y agregado al informe de auditoría. 196 pruebas pasan.
