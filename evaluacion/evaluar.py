@@ -94,6 +94,8 @@ def clasificar_motivo_rechazo(registro):
         return "codigo:estructura"
     if cod.get("evidencia") is False:
         return "codigo:evidencia_no_textual"
+    if cod.get("enunciado") is False:
+        return "codigo:enunciado"
     if cod.get("duplicado") is False:
         return "codigo:duplicada"
     if cod.get("hecho_nuevo") is False:
@@ -136,6 +138,7 @@ def tabla_brazo(registros):
     todos = sum(
         all(pasa(r, f) for f in ("estructura", "evidencia", "duplicado"))
         and pasa(r, "hecho_nuevo") is not False  # None: anterior a esa regla
+        and pasa(r, "enunciado") is not False
         for r in con_trivia
     )
     filas.append(("Pasa todos los filtros de código", pct(todos, n)))

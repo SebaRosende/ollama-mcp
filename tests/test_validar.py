@@ -2,7 +2,9 @@ import copy
 
 import pytest
 
-from validar import normalizar_evidencia, validar_estructura, validar_evidencia, validar_trivia
+from validar import (
+    normalizar_evidencia, validar_enunciado, validar_estructura, validar_evidencia, validar_trivia,
+)
 
 ARTICULO = (
     "El club fue fundado el 12 de marzo de 1920 en Olavarría.\n"
@@ -40,6 +42,8 @@ def test_trivia_valida_pasa_todo():
         "errores_estructura": [],
         "evidencia_exacta": True,
         "evidencia": True,
+        "enunciado": True,
+        "errores_enunciado": [],
     }
 
 
@@ -123,3 +127,27 @@ def test_evidencia_vacia():
 
 def test_normalizar_evidencia():
     assert normalizar_evidencia(" “Hola”\n–  mundo ") == '"Hola" - mundo'
+
+
+def con_pregunta(pregunta, correcta, *resto):
+    opciones = [{"texto": correcta, "correcta": True}] + [{"texto": t, "correcta": False} for t in resto]
+    return {"pregunta": pregunta, "opciones": opciones}
+
+
+@pytest.mark.parametrize("pregunta,correcta", [
+    ("¿Qué ciudad superó a Roma para ser sede de los Juegos de Atenas 2004?", "Atenas"),
+    ("¿Qué modalidad de snowboard se practica en un medio tubo?", "Mediotubo"),
+    ("¿Qué nombre recibe el bloqueo mental ante una agresión?", "Bloqueo mental"),
+    ("Según el artículo, ¿qué superficie predomina?", "Polvo de ladrillo"),
+])
+def test_enunciado_que_regala_la_respuesta_o_remite_al_articulo(pregunta, correcta):
+    assert validar_enunciado(con_pregunta(pregunta, correcta, "Uno", "Dos", "Tres"))
+
+
+@pytest.mark.parametrize("pregunta,correcta,resto", [
+    ("¿Cuántos puntos vale un try en el rugby?", "Cinco puntos", ["Dos puntos", "Tres puntos", "Siete puntos"]),
+    ("¿Qué tabla de kitesurf es bidireccional?", "Tabla TwinTip", ["Tabla de race", "Tabla de surf", "Tabla foil"]),
+    ("¿Cuál es más larga, la espada o el sable?", "Espada", ["Sable", "Espada", "Sable"]),
+])
+def test_enunciado_sin_problemas(pregunta, correcta, resto):
+    assert validar_enunciado(con_pregunta(pregunta, correcta, *resto)) == []

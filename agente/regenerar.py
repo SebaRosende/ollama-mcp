@@ -106,7 +106,7 @@ La persona eligió un motivo; sigue la instrucción específica que aparece en e
 6. No llames a revisar_trivia: la interfaz la dejará pendiente de revisión IA.
 7. No publiques ni cambies la etiqueta humana de la trivia original.
 
-Reglas: cuatro opciones distintas, una sola correcta, evidencia textual exacta,
+Reglas: cuatro opciones distintas, una sola correcta, evidencia textual exacta, sin la respuesta en la pregunta ni referencias al artículo,
 explicación coherente y español neutro e impersonal. Responde al final con un resumen
 breve del resultado.
 """

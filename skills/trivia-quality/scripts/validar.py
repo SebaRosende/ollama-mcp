@@ -98,6 +98,44 @@ def validar_evidencia(evidencia, texto_articulo):
     return {"exacta": exacta, "normalizada": normalizada}
 
 
+# El jugador no ve el artículo: la pregunta no puede remitirse a él.
+_CITA_FUENTE = re.compile(
+    r"\bsegun (el|este) (articulo|texto)\b|\ben el (articulo|texto)\b|\bse (menciona|mencionan|cita|citan)\b")
+_VACIAS = frozenset("a al con de del el en la las los por un una y o".split())
+
+
+def _llano(texto):
+    """Sin tildes, en minúsculas y solo letras y números."""
+    texto = unicodedata.normalize("NFKD", texto or "").encode("ascii", "ignore").decode()
+    return " ".join(re.sub(r"[^a-zA-Z0-9]+", " ", texto.lower()).split())
+
+
+def _en_pregunta(respuesta, pregunta):
+    """¿Están en la pregunta todas las palabras de la respuesta (o junta, «medio tubo»)?"""
+    palabras = [p for p in _llano(respuesta).split() if p not in _VACIAS]
+    if not palabras:
+        return False
+    junta = _llano(respuesta).replace(" ", "")
+    return set(palabras) <= set(pregunta.split()) or (len(junta) > 6 and junta in pregunta.replace(" ", ""))
+
+
+def validar_enunciado(trivia):
+    """Errores de redacción que se pueden ver por código (vacía si no hay)."""
+    if not isinstance(trivia, dict) or not isinstance(trivia.get("pregunta"), str):
+        return []  # ya lo informa validar_estructura
+    pregunta = _llano(trivia["pregunta"])
+    errores = []
+    if _CITA_FUENTE.search(pregunta):
+        errores.append("la pregunta remite al artículo, que el jugador no ve")
+    opciones = [o for o in trivia.get("opciones") or [] if isinstance(o, dict) and isinstance(o.get("texto"), str)]
+    correctas = [o["texto"] for o in opciones if o.get("correcta") is True]
+    # Si la pregunta nombra todas las opciones («¿A o B?»), no regala nada.
+    if len(correctas) == 1 and _en_pregunta(correctas[0], pregunta) \
+            and not all(_en_pregunta(o["texto"], pregunta) for o in opciones):
+        errores.append("la respuesta correcta está en la pregunta")
+    return errores
+
+
 def validar_trivia(trivia, texto_articulo):
     """Veredicto de código para una trivia (sin el filtro de duplicados,
     que depende de las trivias ya guardadas: ver duplicados.py)."""
@@ -111,6 +149,8 @@ def validar_trivia(trivia, texto_articulo):
         "errores_estructura": errores_estructura,
         "evidencia_exacta": evidencia["exacta"],
         "evidencia": evidencia["normalizada"],
+        "enunciado": not (errores_enunciado := validar_enunciado(trivia)),
+        "errores_enunciado": errores_enunciado,
     }
 
 

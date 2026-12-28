@@ -71,6 +71,7 @@ def mismo_hecho(nueva, otra):
     """Regla por código: ¿`nueva` pregunta el mismo hecho que `otra`?
 
     Exige la misma respuesta correcta (normalizada) y además alguna de estas:
+    - mismo artículo (`titulo`), aunque la evidencia y la pregunta sean otras;
     - evidencias casi iguales (una contiene a la otra o se parecen >= 80 %);
     - preguntas que comparten >= 60 % de sus palabras con contenido
       (sin contar palabras vacías ni "año": con 50 % se confundían, por
@@ -90,6 +91,8 @@ def mismo_hecho(nueva, otra):
     p1, p2 = _palabras(nueva.get("pregunta")), _palabras(otra.get("pregunta"))
     if p1 and p2 and len(p1 & p2) / len(p1 | p2) >= UMBRAL_PREGUNTA_PALABRAS:
         return "misma respuesta y pregunta equivalente"
+    if nueva.get("titulo") and nueva.get("titulo") == otra.get("titulo"):
+        return "misma respuesta y mismo artículo"
     return None
 
 

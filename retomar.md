@@ -5,7 +5,7 @@ Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si
 ## 2026-12-28 (noche): control de calidad
 - El usuario: «revisa todas las preguntas y las pasamos a rechazadas por IA, no puedo hacer un app con preguntas mal hechas». Hecho: 710 leídas, 173 sacadas (65 de la cola, 108 «Publicar»). Juego 410 → 302; cola 235. Detalle en `docs/revision_claude.md`; se deshace en el panel. No se tocaron etiquetas ni veredictos (`revision_calidad`, `estado` = rechazada).
 - Prueba de agregar redacción al revisor actual (scratchpad, sin cambios en el proyecto): no sirve con los modelos gratis; marcó 7 de 15 malas pero casi siempre con motivos inventados, y también 2 de 6 buenas. Solo `gpt-oss-120b` vio bien el «club/clubes».
-- Sin decidir: cómo evitar que las nuevas salgan mal (ver preguntas al usuario).
+- El usuario: «dale» a los controles por código. Hechos (`validar_enunciado`; misma respuesta + mismo artículo = mismo hecho). Encontraron 2 más: total 174, juego 301, cola 235. Las repetidas por código: solo ~8 de 37 (se le había dicho «buena parte»; corregido). Preguntó de dónde salieron los datos falsos: conocimiento del modelo, contrastados después con las copias de los artículos.
 
 ## 2026-12-28 (tarde): ronda de consistencia
 - Buscador en el panel (busca en todas, sin tildes, por artículo, pregunta u opciones). El usuario detectó una redacción mala publicada (`agente-3440c6f41098`, «club» por «clubes») que puede corregir él. Se le propuso que el revisor avise problemas de redacción; sin decidir.

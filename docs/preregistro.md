@@ -51,8 +51,8 @@ Decididas tras la auditoría, **antes** de entrenar o ver un resultado del clasi
 5. **Momento:** se entrena después de la ronda de consistencia.
 
 ## 9. Registro
-- **2026-12-28:** control de calidad pedido por el usuario: Claude Code sacó 173 trivias (65 sin etiquetar y 108 ya
-  «Publicar»). Las etiquetas no se tocaron y las 108 etiquetadas siguen entrando al entrenamiento con su etiqueta. Las 65
+- **2026-12-28:** control de calidad pedido por el usuario: Claude Code sacó 174 trivias (65 sin etiquetar y 109 ya
+  «Publicar»). Las etiquetas no se tocaron y las 109 etiquetadas siguen entrando al entrenamiento con su etiqueta. Las 65
   sin etiquetar ya no se van a etiquetar: desde ahora la muestra está filtrada.
 - **2026-12-28:** con la ronda ya hecha, `clasificador/entrenar.py` se ejecutó una vez antes de que el usuario decidiera
   entrenar. El reporte no se versionó. Desde esa ejecución no cambiaron el método, los rasgos ni los modelos; cualquier

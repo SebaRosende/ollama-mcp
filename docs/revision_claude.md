@@ -5,16 +5,22 @@ Pedido del usuario: revisar todas las preguntas y pasar las mal hechas a «recha
 ## Qué se hizo
 
 - Se leyeron las 710 trivias del agente que seguían activas: las que faltaban etiquetar y las marcadas «Publicar».
-- Se sacaron **173**: 65 de la cola y 108 que ya estaban marcadas «Publicar».
-- El juego pasó de 410 a 302 preguntas y en la cola quedan 235.
+- Se sacaron **174**: 65 de la cola y 109 que ya estaban marcadas «Publicar».
+- El juego pasó de 410 a 301 preguntas y en la cola quedan 235.
 - Se guardan en `revision_calidad` (proveedor `anthropic`, modelo `claude-sonnet-5-6`). No se pisó el veredicto del revisor original ni ninguna etiqueta.
 - Se deshacen una por una desde el panel: «Rechazadas por revisor IA» → «Deshacer el rechazo».
+
+## Contraste de los datos falsos
+
+La primera lectura fue con lo que sabe el modelo. Después se contrastaron los 5 con las copias de los artículos: Queensberry
+(el artículo de Boxeo dice 1889 en una parte y 1867 en otra), el primer oro argentino (otro artículo dice polo, 1924), el UTMB
+(otra trivia de la base dice 171 km), y Yamakasi y Escandinavia (se ven en la misma frase).
 
 ## Límites
 
 - Es el juicio de un solo modelo, sin segunda lectura. Se leyó pregunta, opciones y evidencia, no el artículo completo.
-- Los «datos falsos» salen de conocimiento propio del modelo y no se contrastaron con otra fuente.
-- Puede haber pasado por alto problemas, y en algunas de redacción el criterio es discutible.
+- No se buscó nada en Wikipedia en vivo: solo en las copias guardadas al generar.
+- Se le pasaron problemas: las reglas de código agregadas después encontraron 2 más (incluidas en el total). Puede haber otros, y en algunas de redacción el criterio es discutible.
 - Las sacadas de la cola ya no se van a etiquetar a mano: lo que la persona etiquete desde ahora queda filtrado por este control.
 
 ## Por motivo
@@ -24,7 +30,7 @@ Pedido del usuario: revisar todas las preguntas y pasar las mal hechas a «recha
 | redacción | 58 |
 | duplicada | 37 |
 | mal planteada | 18 |
-| respuesta en la pregunta | 11 |
+| respuesta en la pregunta | 12 |
 | obvia | 11 |
 | incompleta | 9 |
 | respuesta deducible | 8 |
@@ -214,3 +220,4 @@ Para verlas en el panel, pegar el id en el buscador.
 | respuesta en la pregunta | Pole position | `5b4144b0540a` | da los años 1950-1995 y pide cuántas temporadas | sí |
 | respuesta en la pregunta | Snowboard | `8f8565c62f17` | «medio tubo» → «Mediotubo» | sí |
 | respuesta en la pregunta | Tiro deportivo | `bcbe4fb1d0d7` | «tiro deportivo» está en la pregunta y en la respuesta |  |
+| respuesta en la pregunta | Tercera categoría del fútbol argentino | `0d7374081df1` | la respuesta está en el enunciado (la encontró la regla de código) | sí |

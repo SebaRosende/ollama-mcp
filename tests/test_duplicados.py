@@ -99,3 +99,10 @@ def test_mismo_dato_de_otra_entidad_no_es_mismo_hecho():
     vieja = t("¿En qué año se fundó el Club Atlético Boca Juniors?", "1905", "fue fundado el 3 de abril de 1905", idx=0)
     nueva = t("¿En qué año se fundó oficialmente el Club Atlético Independiente?", "1905", "fundado oficialmente el 1 de enero de 1905")
     assert mismo_hecho(nueva, vieja) is None
+
+
+def test_misma_respuesta_del_mismo_articulo_es_mismo_hecho():
+    base = {"opciones": [{"texto": "21 de marzo de 1975", "correcta": True}], "titulo": "Fabricio Oberto"}
+    nueva = {**base, "pregunta": "¿Cuándo vino al mundo el pivote?", "evidencia": "una"}
+    vieja = {**base, "pregunta": "¿En qué fecha nació Oberto?", "evidencia": "otra distinta del todo"}
+    assert mismo_hecho(nueva, vieja) == "misma respuesta y mismo artículo"

@@ -62,6 +62,7 @@ def _motivo(veredicto, duplicado, hecho=None):
     motivos = list(veredicto["errores_estructura"])
     if not veredicto["evidencia"]:
         motivos.append("la evidencia no aparece textual en el artículo")
+    motivos += veredicto["errores_enunciado"]
     if duplicado["duplicada"]:
         motivos.append(f"duplicada ({duplicado['similitud']:.0%}) de: {duplicado['contra']}")
     elif hecho:
@@ -86,13 +87,15 @@ def evaluar_y_guardar(
         buscar_duplicado(pregunta, [c["pregunta"] for c in candidatas], UMBRAL_DEFECTO) if pregunta
         else {"duplicada": False, "similitud": 0.0, "contra": None}
     )
-    hecho = buscar_mismo_hecho(trivia, candidatas) if pregunta else None
+    hecho = (
+        buscar_mismo_hecho({**trivia, "titulo": articulo.get("titulo")}, candidatas) if pregunta else None
+    )
     veredicto["duplicado"] = not duplicado["duplicada"]
     veredicto["similitud_max"] = duplicado["similitud"]
     veredicto["hecho_nuevo"] = hecho is None
 
     pasa = (
-        veredicto["estructura"] and veredicto["evidencia"]
+        veredicto["estructura"] and veredicto["evidencia"] and veredicto["enunciado"]
         and veredicto["duplicado"] and veredicto["hecho_nuevo"]
     )
     if pasa:

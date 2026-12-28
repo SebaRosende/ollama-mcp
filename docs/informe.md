@@ -173,8 +173,10 @@ primeras etiquetas, 39 se habían puesto antes de que el panel volviera a marcar
 ### Control de calidad posterior (2026-12-28)
 
 La persona encontró preguntas mal hechas entre las publicadas y pidió que Claude Code leyera todas las activas. Leyó 710
-(300 sin etiquetar y 410 «Publicar») y sacó **173**: 65 de la cola y 108 publicadas. El juego pasó de 410 a **302
-preguntas**. Los motivos más frecuentes: redacción 58, repetida 37 y mal planteada 18; hubo además 5 datos falsos. La
+(300 sin etiquetar y 410 «Publicar») y sacó **174**: 65 de la cola y 109 publicadas. El juego pasó de 410 a **301
+preguntas**. Los motivos más frecuentes: redacción 58, repetida 37 y mal planteada 18; hubo además 5 datos falsos. Después se agregaron reglas de código (la respuesta no puede estar en la
+pregunta ni la pregunta remitir al artículo; misma respuesta del mismo artículo cuenta como repetida) que rigen para las
+trivias nuevas. De las 37 repetidas, el código habría detectado solo unas 8. La
 lista completa y sus límites están en [`revision_claude.md`](revision_claude.md).
 
 Esto dice algo del sistema: ni los validadores, ni el revisor IA, ni el etiquetado humano habían detenido esas preguntas.
