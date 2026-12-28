@@ -169,6 +169,10 @@ function card(t) {
   const claseEstado = decidido
     ? (t.etiqueta_humana.publicable ? "publicable_humano" : "no_publicable_humano")
     : (t.estado || "");
+  const calidad = t.revision_calidad;
+  const calidadTxt = calidad
+    ? `<div class="after"><b>Sacada por el control de calidad de la IA:</b> ${escapeHtml(calidad.categoria)} — ${escapeHtml(calidad.motivo)}</div>`
+    : "";
   const etiquetaTxt = decidido
     ? `<div class="after"><b>Tu etiqueta:</b> ${t.etiqueta_humana.publicable ? "Publicar" : `No publicar (${escapeHtml(motivoTexto[t.etiqueta_humana.motivo] || t.etiqueta_humana.motivo || "-")})`}${t.etiqueta_humana.comentario ? ` — ${escapeHtml(t.etiqueta_humana.comentario)}` : ""}</div>`
     : "";
@@ -181,7 +185,9 @@ function card(t) {
     t.lote_id ? `<span class="badge">${escapeHtml(t.lote_id)}</span>` : "",
     t.version_de ? `<span class="badge">Versión de ${escapeHtml(t.version_de_titulo || t.version_de)}</span>` : "",
     t.proveedor_gen ? `<span class="badge">gen: ${escapeHtml(t.proveedor_gen)}</span>` : "",
-    t.estado === "pendiente"
+    calidad
+      ? `<span class="badge">Rechazada por control de calidad</span>`
+      : t.estado === "pendiente"
       ? `<span class="badge">Falta revisión automática (LLM)</span>`
       : t.proveedor_rev
       ? `<span class="badge">${t.estado === "rechazada" ? "Rechazada por revisor IA" : "Revisada por LLM"}</span>`
@@ -190,7 +196,9 @@ function card(t) {
       : `<span class="badge">Sin revisión IA</span>`,
     t.creado_en ? `<span class="badge">${escapeHtml(formatearFecha(t.creado_en))}</span>` : "",
   ].filter(Boolean).join("");
-  const botones = decidido
+  const botones = calidad
+    ? `<div class="decision">${puedeRegenerar ? `<button class="review" data-regenerar="true">Generar otra versión</button>` : ""}<button class="review" data-volver-revision="true">Deshacer el rechazo</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
+    : decidido
     ? `<div class="decision">${puedeRegenerar ? `<button class="review" data-regenerar="true">Generar otra versión</button>` : ""}<button class="review" data-volver-revision="true">Reabrir decisión humana</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
     : t.estado === "rechazada"
     ? `<div class="decision"><button class="review" data-volver-revision="true">Volver a revisión humana</button><button class="remove" data-eliminar="true">Eliminar</button></div>`
@@ -212,7 +220,7 @@ function card(t) {
       <div><span class="label">Explicación</span><p>${escapeHtml(t.explicacion || "-")}</p></div>
     </div>
     ${botones}
-    ${etiquetaTxt}${veredicto}${prediccion}
+    ${calidadTxt}${etiquetaTxt}${veredicto}${prediccion}
   </article>`;
 }
 

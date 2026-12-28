@@ -24,7 +24,7 @@ Registros: 892 (892 con trivia, 0 errores de generación sin trivia).
 
 Sin mezclar (rechazadas por código, orden del modelo): 111 · 10 · 6 · 2.
 
-**Estados:** a_revision: 736, aprobada: 21, rechazada: 135
+**Estados:** a_revision: 568, aprobada: 16, rechazada: 308
 **Mismo proveedor (gen == rev):** 0/748 = 0% [0%–1%]
 
 ## Brazo: baseline

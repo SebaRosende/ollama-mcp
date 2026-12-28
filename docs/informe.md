@@ -94,14 +94,14 @@ agente vuelve a intentar.
 | | Agente | Baseline |
 |---|---|---|
 | Trivias en la base | 892 | 67 |
-| Con etiqueta humana | 456 | 67 |
-| «Publicar» | 411 (90 %) | 56 (84 %) |
-| «No publicar» | 45 | 11 |
+| Con etiqueta humana | 457 | 67 |
+| «Publicar» | 410 (90 %) | 56 (84 %) |
+| «No publicar» | 47 | 11 |
 
 - El baseline tiene 70 registros; en la base quedan 67 porque se eliminaron desde el panel dos errores de proveedor y una
   pregunta.
 - Las trivias salen de una lista curada de 398 temas, más 53 artículos reservados para la comparación.
-- **Motivos de «No publicar» (agente y baseline):** poco interesante 29, redacción 13, fuera de alcance 7, otro 6,
+- **Motivos de «No publicar» (agente y baseline):** poco interesante 29, redacción 14, fuera de alcance 7, otro 7,
   obvia 1. Nunca se usaron «la evidencia no sustenta», «ambigua» ni «desactualizada».
 - Etiquetó **una sola persona**.
 
@@ -151,7 +151,7 @@ Límites propios de esta comparación:
 
 ### Acuerdo entre el revisor y la persona
 
-438 trivias evaluadas por ambos: **κ = −0,009**, es decir, sin acuerdo más allá del azar. El revisor aprueba casi todo
+439 trivias evaluadas por ambos: **κ = −0,009**, es decir, sin acuerdo más allá del azar. El revisor aprueba casi todo
 (rechaza el 1 %), y la persona rechaza sobre todo por interés y redacción, que el revisor no evalúa. Este número no mide
 si el revisor detecta bien los errores de evidencia: de sus 11 rechazos, solo 2 tienen etiqueta humana.
 
@@ -170,11 +170,23 @@ y conviene leerlo junto con la tabla. Los cinco desacuerdos involucran el motivo
 estable, y es también el principal motivo de rechazo. Esto pone un techo a lo que el clasificador puede aprender. De las 40
 primeras etiquetas, 39 se habían puesto antes de que el panel volviera a marcar la opción correcta.
 
+### Control de calidad posterior (2026-12-28)
+
+La persona encontró preguntas mal hechas entre las publicadas y pidió que Claude Code leyera todas las activas. Leyó 710
+(300 sin etiquetar y 410 «Publicar») y sacó **173**: 65 de la cola y 108 publicadas. El juego pasó de 410 a **302
+preguntas**. Los motivos más frecuentes: redacción 58, repetida 37 y mal planteada 18; hubo además 5 datos falsos. La
+lista completa y sus límites están en [`revision_claude.md`](revision_claude.md).
+
+Esto dice algo del sistema: ni los validadores, ni el revisor IA, ni el etiquetado humano habían detenido esas preguntas.
+El revisor juzga si la evidencia sustenta la respuesta, no si la pregunta está bien escrita, y la comparación de repetidas
+no detectó el mismo dato preguntado de otra forma. Las cifras de arriba no incluyen este control (se calculan con las
+etiquetas y los veredictos originales), salvo el recuento de estados de `reportes/`.
+
 ## 7. Clasificador «¿publicable?»
 
 **Sin resultados publicados.** Se preregistró antes de entrenar ([`preregistro.md`](preregistro.md)). Con la ronda de
 consistencia ya hecha, queda pendiente decidir cuándo entrenar. El código se ejecutó una vez el 2026-12-28, antes de esa
-decisión; el método no se modificó. Con 45 negativos del agente, el resultado se va a leer con cautela.
+decisión; el método no se modificó. Con 47 negativos del agente, el resultado se va a leer con cautela.
 
 **Variables** (`clasificador/features.py`, calculadas por código):
 
@@ -195,14 +207,16 @@ instalado). Partición `StratifiedGroupKFold` agrupada por artículo; F1 y PR-AU
 ## 8. Límites y amenazas a la validez
 
 - **Un solo etiquetador**, con un criterio poco estable en los rechazos (κ = 0,23, §6).
-- **391 de las 523 etiquetas** se pusieron mientras el panel, por un error ya corregido, no marcaba la opción correcta.
+- **Cola filtrada desde el 2026-12-28:** las 65 sacadas sin etiquetar ya no se van a etiquetar, así que las etiquetas nuevas
+  salen de una muestra que Claude Code ya filtró.
+- **391 de las 524 etiquetas** se pusieron mientras el panel, por un error ya corregido, no marcaba la opción correcta.
 - **Claude Code como revisor** (autorizado para no depender de cuotas gratuitas) de 366 de 748 trivias. Ese paso no lo
   reproduce el sistema. Queda registrado como `anthropic` en la base.
 - **Procedencia del generador no confiable** en 825 de las 892 trivias del agente: se registraba el proveedor que
   reanudaba el lote. No se comparan modelos entre sí.
 - **Trivias rechazadas y reactivadas:** tres rechazadas por el control de código volvieron a la cola desde el panel. Dos
   están publicadas y aparecen en el juego, una de ellas sin evidencia textual en el artículo.
-- **Menos negativos de los previstos:** 56 «No publicar» en total, contra los 60 que pedía la especificación.
+- **Menos negativos de los previstos:** 58 «No publicar» en total, contra los 60 que pedía la especificación.
 - **No medido:** muestra revisada a mano de evidencia que sustenta (n ≥ 30), y costo, latencia y errores 429 por trivia.
 
 **Reproducibilidad:** en un clon, `python -m almacen.importar` arma la base desde el export y

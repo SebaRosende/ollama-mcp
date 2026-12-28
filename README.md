@@ -34,7 +34,7 @@ El resto de las opciones (modelos, reintentos, pausas) está comentado en [`.env
 La base `datos/trivias.db` no se versiona. El repo trae su export completo, `datos/trivias.jsonl`, y se arma desde ahí:
 
 ```
-python -m almacen.importar        # 959 trivias y 523 etiquetas; unos 3 MB
+python -m almacen.importar        # 959 trivias y 524 etiquetas; unos 3 MB
 ```
 
 Con eso se pueden ver las trivias en el panel, jugarlas y regenerar los reportes. Hasta correrlo, los programas que usan
@@ -84,7 +84,7 @@ tests/           pytest
 
 ## Qué se ejecutó y qué no
 
-**Ejecutado:** generación y revisión con modelos reales (959 trivias en la base, 892 del agente), etiquetado humano de 523,
+**Ejecutado:** generación y revisión con modelos reales (959 trivias en la base, 892 del agente), etiquetado humano de 524,
 evaluación de filtros y de H1 y H2, el servidor MCP contra Wikipedia, la carga de la base en un clon (los reportes salen
 idénticos) y el middleware de rúbrica con una trivia real. Pruebas: 202.
 

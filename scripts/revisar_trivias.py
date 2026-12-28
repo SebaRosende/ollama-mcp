@@ -68,6 +68,9 @@ def validar_etiqueta(cuerpo):
 
 
 def reabrir_revision(conn, trivia_id):
+    # Deshacer un rechazo de calidad no borra la etiqueta de la persona.
+    if db.quitar_rechazo_calidad(conn, trivia_id):
+        return
     with conn:
         conn.execute(
             "DELETE FROM etiquetas WHERE trivia_id = ? AND ronda = 'principal'",
@@ -101,6 +104,8 @@ def guardar_decision_humana(conn, trivia_id, publicable, motivo, comentario, ron
 
 
 def es_rechazada_por_revisor(trivia, etiquetas):
+    if trivia.get("revision_calidad"):  # aunque ya tenga etiqueta
+        return True
     return bool(
         trivia.get("estado") == "rechazada"
         and trivia.get("proveedor_rev")

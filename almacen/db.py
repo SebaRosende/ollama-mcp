@@ -51,9 +51,9 @@ COLUMNAS = (
     "veredicto_codigo", "veredicto_revisor",
     "estado", "estado_original", "motivo_rechazo",
     "dificultad_llm", "dificultad_revisor", "semilla",
-    "creado_en", "timestamps", "version_de",
+    "creado_en", "timestamps", "version_de", "revision_calidad",
 )
-COLUMNAS_JSON = {"opciones", "veredicto_codigo", "veredicto_revisor", "timestamps"}
+COLUMNAS_JSON = {"opciones", "veredicto_codigo", "veredicto_revisor", "timestamps", "revision_calidad"}
 
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS temas (
@@ -100,7 +100,8 @@ CREATE TABLE IF NOT EXISTS trivias (
     semilla            INTEGER,
     creado_en          TEXT NOT NULL,
     timestamps         TEXT,
-    version_de         TEXT REFERENCES trivias (id) ON DELETE SET NULL
+    version_de         TEXT REFERENCES trivias (id) ON DELETE SET NULL,
+    revision_calidad   TEXT
 );
 CREATE INDEX IF NOT EXISTS ix_trivias_origen ON trivias (origen);
 CREATE INDEX IF NOT EXISTS ix_trivias_estado ON trivias (estado);
@@ -228,6 +229,8 @@ def conectar(ruta=None, crear=False):
             "ALTER TABLE trivias ADD COLUMN version_de TEXT "
             "REFERENCES trivias (id) ON DELETE SET NULL"
         )
+    if "revision_calidad" not in columnas:
+        conn.execute("ALTER TABLE trivias ADD COLUMN revision_calidad TEXT")
     _migrar_estado_temas(conn)
     _migrar_mismo_proveedor(conn)
     conn.executescript(ESQUEMA_BUSQUEDA)
@@ -470,6 +473,36 @@ def guardar_veredicto_revisor(conn, trivia_id, veredicto, modelo, proveedor="ope
             (proveedor, modelo, json.dumps(veredicto, ensure_ascii=False),
              estado, motivo, veredicto.get("dificultad_sugerida"), proveedor, trivia_id),
         )
+
+
+def rechazar_por_calidad(conn, trivia_id, categoria, motivo, proveedor, modelo):
+    """Saca una trivia mal hecha sin pisar el veredicto del revisor ni las etiquetas.
+
+    Devuelve False si ya estaba rechazada por calidad.
+    """
+    trivia = obtener_trivia(conn, trivia_id)
+    if trivia is None:
+        raise ValueError(f"no existe la trivia {trivia_id}")
+    if trivia.get("revision_calidad"):
+        return False
+    datos = {"categoria": categoria, "motivo": motivo, "proveedor": proveedor, "modelo": modelo,
+             "estado_anterior": trivia["estado"], "revisado_en": ahora()}
+    with conn:
+        conn.execute("UPDATE trivias SET estado = 'rechazada', revision_calidad = ? WHERE id = ?",
+                     (json.dumps(datos, ensure_ascii=False), trivia_id))
+    return True
+
+
+def quitar_rechazo_calidad(conn, trivia_id):
+    """Devuelve la trivia al estado que tenía antes del control de calidad."""
+    trivia = obtener_trivia(conn, trivia_id)
+    datos = (trivia or {}).get("revision_calidad")
+    if not datos:
+        return False
+    with conn:
+        conn.execute("UPDATE trivias SET estado = ?, revision_calidad = NULL WHERE id = ?",
+                     (datos["estado_anterior"], trivia_id))
+    return True
 
 
 # -------------------------------------------------------------- etiquetas
@@ -825,6 +858,9 @@ def exportar_jsonl(conn, ruta=None):
         for r in registros:
             # Mismo orden de claves en bases nuevas y migradas (la columna cambia de lugar).
             r["mismo_proveedor"] = r.pop("mismo_proveedor", None)
+            calidad = r.pop("revision_calidad", None)
+            if calidad:  # solo en las sacadas: el resto de las líneas no cambia
+                r["revision_calidad"] = calidad
             r["etiqueta_humana"] = principal.get(r["id"])
             r["etiqueta_consistencia"] = consistencia.get(r["id"])
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
