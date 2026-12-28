@@ -20,7 +20,7 @@ La primera lectura fue con lo que sabe el modelo. Después se contrastaron los 5
 
 - Es el juicio de un solo modelo, sin segunda lectura. Se leyó pregunta, opciones y evidencia, no el artículo completo.
 - No se buscó nada en Wikipedia en vivo: solo en las copias guardadas al generar.
-- Se le pasaron problemas: las reglas de código agregadas después encontraron 2 más (incluidas en el total). Puede haber otros, y en algunas de redacción el criterio es discutible.
+- Se le pasaron problemas: las reglas de código agregadas después encontraron 1 más que seguía activa (incluida en el total). Puede haber otros, y en algunas de redacción el criterio es discutible.
 - Las sacadas de la cola ya no se van a etiquetar a mano: lo que la persona etiquete desde ahora queda filtrado por este control.
 
 ## Por motivo
