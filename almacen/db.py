@@ -11,7 +11,8 @@ puede etiquetarse dos veces: la ronda "principal" y la de "consistencia"
 (re-etiqueta a ciegas para medir el κ intra-anotador).
 
 `datos/trivias.jsonl` es un export generado desde acá para versionar en git;
-la base (`datos/trivias.db`) no se commitea.
+la base (`datos/trivias.db`) no se commitea. En un clon se arma desde el export
+con `python -m almacen.importar`.
 """
 
 import csv
@@ -197,9 +198,22 @@ def ahora():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def conectar(ruta=None):
-    """Abre la base (la crea si no existe) con el esquema al día."""
+FALTA_BASE = (
+    "Falta datos/trivias.db y hay un export en datos/trivias.jsonl: "
+    "corré primero `python -m almacen.importar`."
+)
+
+
+def conectar(ruta=None, crear=False):
+    """Abre la base (la crea si no existe) con el esquema al día.
+
+    Si falta la base del proyecto pero hay export, corta: una base vacía
+    terminaría reemplazando el export y los reportes. Con `crear` se crea igual.
+    """
     ruta = Path(ruta or RUTA_DB)
+    if not crear and ruta == RUTA_DB and not ruta.exists() \
+            and RUTA_JSONL.exists() and RUTA_JSONL.stat().st_size:
+        raise SystemExit(FALTA_BASE)
     ruta.parent.mkdir(parents=True, exist_ok=True)
     # timeout: el agente y la UI escriben a la vez; se espera al lock.
     conn = sqlite3.connect(ruta, timeout=30)
@@ -326,18 +340,23 @@ def _a_dict(fila):
 
 def guardar_trivia(conn, registro):
     """Inserta o reemplaza una trivia (clave: id). Devuelve el id."""
+    with conn:
+        return _insertar_trivia(conn, registro)
+
+
+def _insertar_trivia(conn, registro):
+    """Como guardar_trivia, pero sin cerrar la transacción."""
     if registro.get("estado") not in ESTADOS:
         raise ValueError(f"estado inválido: {registro.get('estado')!r}")
     fila = _a_fila(registro)
     columnas = ", ".join(COLUMNAS)
     marcas = ", ".join(f":{c}" for c in COLUMNAS)
     actualizar = ", ".join(f"{c} = excluded.{c}" for c in COLUMNAS if c != "id")
-    with conn:
-        conn.execute(
-            f"INSERT INTO trivias ({columnas}) VALUES ({marcas}) "
-            f"ON CONFLICT (id) DO UPDATE SET {actualizar}",
-            fila,
-        )
+    conn.execute(
+        f"INSERT INTO trivias ({columnas}) VALUES ({marcas}) "
+        f"ON CONFLICT (id) DO UPDATE SET {actualizar}",
+        fila,
+    )
     return fila["id"]
 
 
@@ -808,3 +827,37 @@ def exportar_jsonl(conn, ruta=None):
             r["etiqueta_consistencia"] = consistencia.get(r["id"])
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     return len(registros)
+
+
+def importar_jsonl(conn, ruta=None):
+    """Carga en una base sin trivias las trivias y etiquetas de un export.
+
+    Todo o nada. Los temas tienen que estar importados antes. Devuelve
+    (trivias, etiquetas).
+    """
+    if conn.execute("SELECT 1 FROM trivias LIMIT 1").fetchone():
+        raise ValueError("La base ya tiene trivias: no se importa encima")
+    with open(Path(ruta or RUTA_JSONL), encoding="utf-8") as f:
+        registros = [json.loads(linea) for linea in f if linea.strip()]
+    filas_etiquetas = [
+        {**r[campo], "trivia_id": r["id"], "ronda": ronda,
+         "publicable": int(r[campo]["publicable"])}
+        for r in registros
+        for campo, ronda in (("etiqueta_humana", "principal"),
+                             ("etiqueta_consistencia", "consistencia"))
+        if r.get(campo)
+    ]
+    with conn:
+        for r in registros:
+            _insertar_trivia(conn, {**r, "version_de": None})
+        # Aparte: la versión original puede venir después en el archivo.
+        conn.executemany(
+            "UPDATE trivias SET version_de = ? WHERE id = ?",
+            [(r["version_de"], r["id"]) for r in registros if r.get("version_de")])
+        conn.executemany(
+            """INSERT INTO etiquetas
+                   (trivia_id, ronda, publicable, motivo, comentario, revisado_por, revisado_en)
+               VALUES (:trivia_id, :ronda, :publicable, :motivo, :comentario,
+                       :revisado_por, :revisado_en)""",
+            filas_etiquetas)
+    return len(registros), len(filas_etiquetas)

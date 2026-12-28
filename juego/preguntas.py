@@ -29,6 +29,8 @@ def convertir(fila):
 
 
 def publicadas(base=BASE):
+    if not Path(base).exists():
+        raise SystemExit("Falta datos/trivias.db: corré primero `python -m almacen.importar`.")
     conn = sqlite3.connect(f"{Path(base).resolve().as_uri()}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     try:

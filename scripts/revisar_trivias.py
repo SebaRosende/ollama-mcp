@@ -585,6 +585,7 @@ def ejecutar_regeneracion(job_id, trivia_id, lote_id):
 
 
 if __name__ == "__main__":
+    db.conectar().close()  # corta acá si falta la base (ver almacen.importar)
     servidor = ThreadingHTTPServer((HOST, PORT), Handler)
     print(f"Panel de trivias: http://{HOST}:{PORT}")
     try:
