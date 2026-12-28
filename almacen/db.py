@@ -823,6 +823,8 @@ def exportar_jsonl(conn, ruta=None):
     )
     with open(ruta, "w", encoding="utf-8", newline="\n") as f:
         for r in registros:
+            # Mismo orden de claves en bases nuevas y migradas (la columna cambia de lugar).
+            r["mismo_proveedor"] = r.pop("mismo_proveedor", None)
             r["etiqueta_humana"] = principal.get(r["id"])
             r["etiqueta_consistencia"] = consistencia.get(r["id"])
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
