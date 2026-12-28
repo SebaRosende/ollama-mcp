@@ -61,7 +61,7 @@ reportes/  docs/  tests/
 ## Qué se ejecutó y qué no
 
 **Ejecutado:** generación y revisión con modelos reales, etiquetado humano, evaluación de filtros, H1 y H2, el MCP contra
-Wikipedia, la carga de la base en un clon, el middleware con una trivia real y 213 pruebas.
+Wikipedia, la carga de la base en un clon, el middleware con una trivia real y 216 pruebas.
 
 **Sin terminar:** el clasificador (H3) no tiene resultados. No se probó en Linux ni se hicieron pruebas de accesibilidad o
 desde un celular.

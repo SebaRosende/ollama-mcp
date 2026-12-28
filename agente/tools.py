@@ -79,6 +79,13 @@ def evaluar_y_guardar(
     if not isinstance(trivia, dict):
         raise ValueError("La trivia tiene que ser un objeto JSON")
 
+    # El id sale del lote, el artículo y la pregunta. Si el agente repite el guardado,
+    # se compararía consigo misma y pisaría la que ya pasó el código o tiene revisión.
+    previa = db.obtener_trivia(conn, _id_trivia(lote_id, archivo, trivia.get("pregunta") or ""))
+    if previa and (previa["estado"] != "rechazada"
+                   or previa.get("veredicto_revisor") or previa.get("revision_calidad")):
+        return {c: previa.get(c) for c in ("id", "estado", "motivo_rechazo", "veredicto_codigo")}
+
     veredicto = validar_trivia(trivia, articulo["texto"])
     familia = db.familia_versiones(conn, version_de) if version_de else set()
     pregunta = trivia.get("pregunta") or ""

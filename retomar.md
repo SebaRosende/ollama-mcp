@@ -13,7 +13,7 @@ verdad es `docs/SPEC_tp_seminario.md`. El detalle día por día hasta el 2026-12
   Se sumaron controles por código para las nuevas.
 - **Resultados:** H1 se sostiene; H2 no concluyente y en contra (79 % contra 93 %); consistencia κ = 0,23; H3 sin
   resultados. Todo en `docs/informe.md`.
-- **Pruebas:** 213 pasan.
+- **Pruebas:** 216 pasan.
 
 ## Decisiones vigentes del usuario
 
@@ -35,8 +35,8 @@ verdad es `docs/SPEC_tp_seminario.md`. El detalle día por día hasta el 2026-12
 5. Menores: 51 trivias revisadas solo con la evidencia (`datos/rerevisar_ui_ids.json`) sin volver a revisar; 9 artículos
    de la comparación H2 sin generar; proveedor y fecha de entrega a confirmar con el profesor.
 
-6. **Error sin corregir:** si el agente guarda dos veces la misma pregunta en un lote, la segunda sale «duplicada» de sí
-   misma y pisa a la válida (`agente/tools.py`, `evaluar_y_guardar`). En la base hay al menos 2 casos que parecen de esto.
+6. **Corregido (solo local):** guardar dos veces la misma pregunta en un lote la rechazaba como «duplicada» de sí misma y
+   pisaba la válida. No se puede saber si pasó en la base real: los 2 candidatos figuran siempre rechazados.
 7. **Middleware con `--tam 1`:** probado el 2026-12-28 sobre una copia, **no funcionó**: Gemini llegó a su límite, generó un
    modelo de respaldo chico, salieron 5 rechazadas de un solo tema y ningún veredicto quedó guardado. Sin terminar.
 
