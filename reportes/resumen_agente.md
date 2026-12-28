@@ -6,7 +6,7 @@ Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.db`. No editar a
 
 | Brazo | Registros | Rechazo automático | Publicables (humano) | Mismo proveedor | χ² posición (p) |
 |---|---|---|---|---|---|
-| agente | 892 | 140/892 = 16% [13%–18%] | 409/453 = 90% [87%–93%] | 0/748 = 0% [0%–1%] | 2.2 (p=0.52) |
+| agente | 892 | 140/892 = 16% [13%–18%] | 411/456 = 90% [87%–93%] | 0/748 = 0% [0%–1%] | 2.2 (p=0.52) |
 | baseline | 67 | 2/67 = 3% [1%–10%] | 56/67 = 84% [73%–91%] | n/a | 106.6 (p=6.1e-23) |
 
 - **Rechazo automático:** falló un validador de código o el revisor IA, según el veredicto guardado. No incluye decisiones humanas.
@@ -31,22 +31,23 @@ Generado por `evaluacion/evaluar.py` a partir de `datos/trivias.db`. No editar a
 | poco_interesante | 26 |
 | redaccion | 11 |
 | otro | 6 |
+| fuera_de_alcance | 1 |
 | obvia | 1 |
 
 ### Acuerdo revisor LLM vs. humano
 
-Evaluadas por ambos: **435** · **κ de Cohen = -0.009**
+Evaluadas por ambos: **438** · **κ de Cohen = -0.009**
 
 | Revisor \ Humano | Publicar | No publicar |
 |---|---|---|
-| Aprueba (`a_revision`) | 391 | 42 |
+| Aprueba (`a_revision`) | 393 | 43 |
 | Rechaza | 2 | 0 |
 
 Por revisor (`anthropic` es Claude Code, a pedido del usuario):
 
 | Revisor | n | Aprueba y publica | Aprueba y no publica | Rechaza y publica | Rechaza y no publica |
 |---|---|---|---|---|---|
-| anthropic | 55 | 44 | 11 | 0 | 0 |
+| anthropic | 58 | 46 | 12 | 0 | 0 |
 | groq | 235 | 217 | 18 | 0 | 0 |
 | openrouter | 145 | 130 | 13 | 2 | 0 |
 

@@ -2,6 +2,13 @@
 
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
+## 2026-12-28: README, informe y decisiones sobre la auditoría
+- Decisiones del usuario: **no eliminar** las trivias rechazadas que se reactivaron; sí README e informe; **no** unir a `main` ni subir todavía; el clasificador se espera. Preguntó para qué cargar la base desde el export (explicado; sin decidir).
+- Hecho: `README.md` reescrito, `docs/informe.md` nuevo, `reportes/resumen_agente.md` regenerado (456 etiquetadas del agente) y agregado al informe de auditoría. 196 pruebas pasan.
+- Nuevo hallazgo: en un clon, `migrar_baseline.py` reduce el export de 959 a 70 líneas.
+- Consignas del profesor (contra `notas_tp_b7.md`): pendientes el **middleware de reflexión** (conectado, sin corrida real y sin guardar el veredicto) y el clasificador como señal (sin entrenar ni conectar).
+- Pendiente del usuario: decidir el import del export, el middleware, la ronda de consistencia y el push.
+
 ## Auditoría del 2026-12-27 (para mandar el repo al profesor)
 - Pedido del usuario: auditoría completa, con una skill, para mandarle el repo al profesor.
 - Hecha en solo lectura: skill nueva `.claude/skills/auditar-trivias/`, informe en `docs/auditorias/2026-12-27-informe.md` y controles en `2026-12-27-controles.md`. No se corrigió nada ni se subió.
