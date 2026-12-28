@@ -79,7 +79,6 @@ function renderStats() {
     <div class="stat"><div class="stat-value">${r.total_trivias}</div><div class="stat-label">Total trivias</div></div>
     <div class="stat"><div class="stat-value">${(r.por_estado || {}).pendiente || 0}</div><div class="stat-label">Pendiente IA</div></div>
     <div class="stat"><div class="stat-value">${r.a_revision_pendiente || 0}</div><div class="stat-label">Pendiente revisión humana</div></div>
-    <div class="stat"><div class="stat-value">${r.etiquetas_no}</div><div class="stat-label">No publicar (humano)</div></div>
   `;
   document.querySelector("#vista-comparacion").textContent = `Comparación H2 (${r.comparacion_pendiente ?? 0})`;
   syncSelect(filtroLote, r.lotes || [], state.lote);
