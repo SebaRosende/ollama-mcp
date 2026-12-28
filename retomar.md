@@ -2,6 +2,11 @@
 
 Este archivo resume lo que vamos hablando con Claude Code, para poder retomar si se corta el chat. Se actualiza en cada paso. La fuente de verdad sigue siendo `docs/SPEC_tp_seminario.md`.
 
+## 2026-12-28 (tarde): ronda de consistencia
+- El usuario hizo la ronda: 35/40 iguales, κ = 0,23; los 5 desacuerdos son por «poco interesante».
+- **El clasificador no se entrena todavía** (pedido del usuario). Claude Code lo corrió una vez por error antes del pedido; el reporte no está en el repo y el método no cambió (`preregistro.md` §9).
+- Front: se sacó el contador «Clasificar en cola», repetido con «Pendiente revisión humana».
+
 ## 2026-12-28 (después): import del export y middleware
 - El usuario aprobó: comando para cargar la base y arreglar el middleware con 1 prueba real. Preguntó el peso (datos: unos MB, nada en GB) y qué es que la aprobación se apruebe sola (explicado; sin cambios).
 - Hecho: `python -m almacen.importar`; sin base, los programas cortan en vez de pisar el export. En un clon, reportes idénticos.

@@ -49,3 +49,8 @@ Decididas tras la auditoría, **antes** de entrenar o ver un resultado del clasi
 3. **Exploratorio:** lo definen los negativos del brazo agente (hoy 34), también en la variante extendida.
 4. **Respecto del SPEC 4.5:** no se separa un 20 % de prueba final ni se usa *random forest*. Con 34 negativos quedarían unos 7 en la prueba; se usa la validación cruzada de la sección 6.
 5. **Momento:** se entrena después de la ronda de consistencia.
+
+## 9. Registro
+- **2026-12-28:** con la ronda ya hecha, `clasificador/entrenar.py` se ejecutó una vez antes de que el usuario decidiera
+  entrenar. El reporte no se versionó. Desde esa ejecución no cambiaron el método, los rasgos ni los modelos; cualquier
+  cambio posterior se anota acá, porque ya habría un resultado visto.

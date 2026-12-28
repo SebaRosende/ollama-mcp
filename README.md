@@ -54,7 +54,7 @@ python -m agente.revisar --limite 10            # el revisor LLM sobre las pendi
 python scripts/revisar_trivias.py               # panel de revisión: http://127.0.0.1:8000
 python -m juego                                 # juego con ranking local: http://127.0.0.1:8010
 python -m evaluacion.evaluar                    # regenera reportes/
-python -m clasificador.entrenar                 # clasificador (ver docs/preregistro.md antes)
+python -m clasificador.entrenar                 # clasificador (leer docs/preregistro.md antes)
 ```
 
 - `agente.lotes` aprueba solo la pausa previa al guardado. La decisión de publicar se toma después, en el panel.
@@ -88,8 +88,8 @@ tests/           pytest
 evaluación de filtros y de H1 y H2, el servidor MCP contra Wikipedia, la carga de la base en un clon (los reportes salen
 idénticos) y el middleware de rúbrica con una trivia real. Pruebas: 202.
 
-**No ejecutado:** el clasificador con datos reales (H3), la ronda de consistencia del etiquetado y las pruebas de
-accesibilidad y de uso desde un celular.
+**Sin terminar:** el clasificador (H3) no tiene resultados publicados. No se hicieron las pruebas de accesibilidad y de
+uso desde un celular.
 
 ## Baseline
 

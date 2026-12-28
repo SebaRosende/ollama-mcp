@@ -8,7 +8,7 @@ Seminario · Opción 4 (agente propio con DeepAgents), con MCP, skill y un clasi
 - Con la posición de la correcta decidida por código, se distribuye de forma uniforme (**H1 se sostiene**).
 - Sobre los mismos artículos, la aprobación humana fue **menor** que la del baseline (79 % contra 93 %), con un intervalo
   que incluye el cero: **H2 no es concluyente y el signo va en contra**.
-- **H3 (clasificador) todavía no se midió.**
+- **H3 (clasificador) todavía no tiene resultados.**
 
 ## 1. Objetivo
 
@@ -155,11 +155,26 @@ Límites propios de esta comparación:
 (rechaza el 1 %), y la persona rechaza sobre todo por interés y redacción, que el revisor no evalúa. Este número no mide
 si el revisor detecta bien los errores de evidencia: de sus 11 rechazos, solo 2 tienen etiqueta humana.
 
+### Consistencia del etiquetador
+
+La misma persona volvió a decidir 40 trivias al azar (33 del agente y 7 del baseline) el 2026-12-28, sin ver su respuesta
+anterior:
+
+| 1.ª ronda \ 2.ª ronda | Publicar | No publicar |
+|---|---|---|
+| Publicar | 34 | 4 |
+| No publicar | 1 | 1 |
+
+Misma decisión: **35/40 = 88 %** [74–95]. **κ intra-anotador = 0,23**, bajo. Con tan pocos «No publicar» el κ es inestable
+y conviene leerlo junto con la tabla. Los cinco desacuerdos involucran el motivo «poco interesante»: es el criterio menos
+estable, y es también el principal motivo de rechazo. Esto pone un techo a lo que el clasificador puede aprender. De las 40
+primeras etiquetas, 39 se habían puesto antes de que el panel volviera a marcar la opción correcta.
+
 ## 7. Clasificador «¿publicable?»
 
-**Sin resultados todavía.** Se preregistró antes de entrenar ([`preregistro.md`](preregistro.md)) y se entrena después de
-la ronda de consistencia del etiquetado, que está pendiente. Con 45 negativos del agente, el resultado se lee con cautela:
-los intervalos van a ser anchos.
+**Sin resultados publicados.** Se preregistró antes de entrenar ([`preregistro.md`](preregistro.md)). Con la ronda de
+consistencia ya hecha, queda pendiente decidir cuándo entrenar. El código se ejecutó una vez el 2026-12-28, antes de esa
+decisión; el método no se modificó. Con 45 negativos del agente, el resultado se va a leer con cautela.
 
 **Variables** (`clasificador/features.py`, calculadas por código):
 
@@ -179,7 +194,7 @@ instalado). Partición `StratifiedGroupKFold` agrupada por artículo; F1 y PR-AU
 
 ## 8. Límites y amenazas a la validez
 
-- **Un solo etiquetador** y sin ronda de consistencia: no se sabe cuán estable es su criterio.
+- **Un solo etiquetador**, con un criterio poco estable en los rechazos (κ = 0,23, §6).
 - **391 de las 523 etiquetas** se pusieron mientras el panel, por un error ya corregido, no marcaba la opción correcta.
 - **Claude Code como revisor** (autorizado para no depender de cuotas gratuitas) de 366 de 748 trivias. Ese paso no lo
   reproduce el sistema. Queda registrado como `anthropic` en la base.
@@ -220,5 +235,5 @@ trivias), consultas SQL e índices en la generación, y temas que se repiten has
 | Cuotas gratuitas de LLM | Meses o años de generación | API paga y varios procesos |
 | Etiquetado humano | ~555 horas | Etiquetar una muestra y que el clasificador priorice |
 
-**Próximos pasos:** ronda de consistencia, entrenar el clasificador y conectarlo como señal, extender el middleware a lotes
+**Próximos pasos:** entrenar el clasificador y conectarlo como señal, extender el middleware a lotes
 y, para una app, pasar a Postgres.
